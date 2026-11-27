@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { watch } from "node:fs";
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
+import { injectIconSprite } from "./icon-sprite.js";
 
 const assets = new Map([
   ["/", ["index.html", "text/html"]],
@@ -9,6 +10,8 @@ const assets = new Map([
   ["/style.css", ["style.css", "text/css"]],
   ["/app.js", ["app.js", "text/javascript"]],
   ["/planner.js", ["planner.js", "text/javascript"]],
+  ["/planner-tasks.js", ["planner-tasks.js", "text/javascript"]],
+  ["/planner-worker.js", ["planner-worker.js", "text/javascript"]],
   ["/data.js", ["data.js", "text/javascript"]]
 ]);
 
@@ -60,8 +63,9 @@ createServer(async (request, response) => {
   try {
     const [file, type] = asset;
     let body = await readFile(new URL(file, import.meta.url), "utf8");
-    if (dev && type === "text/html") {
-      body = body.replace("</body>", `  <script type="module" src="${clientPath}"></script>\n</body>`);
+    if (type === "text/html") {
+      body = injectIconSprite(body);
+      if (dev) body = body.replace("</body>", `  <script type="module" src="${clientPath}"></script>\n</body>`);
     }
     const headers = { "Content-Type": `${type}; charset=utf-8` };
     if (dev) headers["Cache-Control"] = "no-store";

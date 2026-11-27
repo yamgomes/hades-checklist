@@ -26,8 +26,10 @@ export function groupPicksByPriority(ranked) {
 
 function occupiedSlot(boon, held) {
   if (!boon.slot) return undefined;
-  const id = [...held].find(id => id !== boon.id && byId[id]?.slot === boon.slot);
-  return byId[id];
+  for (const id of held) {
+    const active = byId[id];
+    if (id !== boon.id && active?.slot === boon.slot) return active;
+  }
 }
 
 export function withBoon(held, boon) {
@@ -88,6 +90,11 @@ function distances(held) {
 
 const standardOfferSize = 3;
 const baseSwapChance = 0.10;
+const priorityLinked = new Set(["Static_Discharge", "Hunters_Mark", "Blinding_Flash", "Razor_Shoals"]);
+
+export function goldLaurelTarget(rank = 0) {
+  return (55 + 2 * rank) / 100;
+}
 
 function isPriorityCore(boon) {
   // Calls and these two Cast variants are WeaponUpgrades but absent from PriorityUpgrades.
@@ -105,8 +112,65 @@ function missChance(total, targets, draws) {
   return chance;
 }
 
-export function estimateOffer(god, held, collected) {
-  const eligible = boons.filter(boon => boon.gods.includes(god) && canAppear(boon, held));
+// Each outcome records how many options were drawn from each group. Boons in
+// the same group are interchangeable until we count missing entries or a target.
+function offerOutcomes(totals, reserved, specialRoll, visibleOptions) {
+  const outcomes = new Map();
+  const [core, common, special, linked, swaps] = [0, 1, 2, 3, 4];
+
+  function change(counts, group, amount) {
+    const next = counts.slice();
+    next[group] += amount;
+    return next;
+  }
+
+  function show(counts, slots, weight) {
+    if (slots > visibleOptions) {
+      counts.forEach((count, group) => {
+        if (count) show(change(counts, group, -1), slots - 1, weight * count / slots);
+      });
+      return;
+    }
+    const key = counts.join(",");
+    const previous = outcomes.get(key)?.weight ?? 0;
+    outcomes.set(key, { counts, weight: previous + weight });
+  }
+
+  function fill(counts, slots, weight) {
+    if (slots === standardOfferSize) return show(counts, slots, weight);
+    const remaining = totals.map((total, group) => total - counts[group]);
+    const ordinary = remaining[core] + remaining[common] + remaining[linked];
+    if (!ordinary && !remaining[special]) return show(counts, slots, weight);
+
+    const roll = remaining[special] ? ordinary ? specialRoll : 1 : 0;
+    if (roll) fill(change(counts, special, 1), slots + 1, weight * roll);
+    if (roll < 1) {
+      for (const group of [core, common, linked]) {
+        if (remaining[group]) {
+          fill(change(counts, group, 1), slots + 1, weight * (1 - roll) * remaining[group] / ordinary);
+        }
+      }
+    }
+  }
+
+  function reserveLinked(counts, slots, weight) {
+    if (totals[linked] && slots < standardOfferSize) {
+      fill(change(counts, linked, 1), slots + 1, weight / 2);
+      fill(counts, slots, weight / 2);
+    } else fill(counts, slots, weight);
+  }
+
+  const swapChance = totals[swaps] ? baseSwapChance : 0;
+  reserveLinked([reserved, 0, 0, 0, 0], reserved, 1 - swapChance);
+  if (swapChance) reserveLinked([0, 0, 0, 0, 1], 1, swapChance);
+  return [...outcomes.values()];
+}
+
+export function estimateOffer(god, held, collected, {
+  godsLegacy = 0, approvalProcess = 0, rarityBonus = 0, trial = false
+} = {}) {
+  const eligible = boons.filter(boon => boon.gods.includes(god) &&
+    (!trial || boon.type !== "duo") && canAppear(boon, held));
   const pool = eligible.filter(boon => !held.has(boon.id) && !occupiedSlot(boon, held));
   const core = pool.filter(isPriorityCore);
   const priorityOccupied = eligible.some(boon =>
@@ -114,36 +178,50 @@ export function estimateOffer(god, held, collected) {
   const reserved = Math.min(core.length, priorityOccupied ? 1 : standardOfferSize);
   const swaps = eligible.filter(boon =>
     isPriorityCore(boon) && !held.has(boon.id) && occupiedSlot(boon, held));
-  const swapChance = swaps.length ? baseSwapChance : 0;
+  const isSpecial = boon => boon.type === "duo" || boon.type === "legendary";
+  const linked = pool.filter(boon => priorityLinked.has(boon.id));
+  const special = god === "Chaos" ? [] : pool.filter(isSpecial);
+  const ordinary = pool.filter(boon => !core.includes(boon) && !special.includes(boon) && !linked.includes(boon));
+  const groups = [core, ordinary, special, linked, swaps];
+  const totals = groups.map(group => group.length);
+  const keepsakeBonus = Object.entries(keepsakeGods).some(([id, owner]) => owner === god && held.has(id)) ? 0.10 : 0;
+  const specialRoll = Math.min(1, (god === "Hermes" ? 0.01 : 0.12) + godsLegacy / 100 + rarityBonus / 100 + keepsakeBonus);
+  const options = standardOfferSize - approvalProcess;
+  const outcomes = offerOutcomes(totals, reserved, specialRoll, options);
 
   const fresh = boon => !collected.has(boon.id);
   function appearanceChance(matches) {
-    const hits = pool.filter(matches).length;
-    const priorityHits = core.filter(matches).length;
-    // If the priority draws missed, all matching regular candidates are still in the pool.
-    const regularMiss = missChance(core.length, priorityHits, reserved) *
-      missChance(pool.length - reserved, hits, standardOfferSize - reserved);
-    const swapMiss = missChance(swaps.length, swaps.filter(matches).length, 1) *
-      missChance(pool.length, hits, standardOfferSize - 1);
-    return 1 - ((1 - swapChance) * regularMiss + swapChance * swapMiss);
+    const hits = groups.map(group => group.filter(matches).length);
+    return outcomes.reduce((chance, { counts, weight }) => chance + weight *
+      (1 - counts.reduce((miss, count, group) => miss * missChance(totals[group], hits[group], count), 1)), 0);
   }
 
   return {
+    options,
     eligible: pool.length,
     fresh: pool.filter(fresh).length,
     chance: appearanceChance(fresh),
     coreChance: appearanceChance(boon => boon.slot && fresh(boon)),
-    targets: [...pool, ...swaps].filter(boon => boon.slot && fresh(boon))
-      .map(boon => ({ boon, chance: appearanceChance(candidate => candidate === boon) }))
+    specialChance: appearanceChance(boon => isSpecial(boon) && fresh(boon)),
+    targets: groups.flatMap((boonsInGroup, group) => {
+      if (!totals[group]) return [];
+      const chance = outcomes.reduce((sum, { counts, weight }) => sum + weight * counts[group] / totals[group], 0);
+      return boonsInGroup.filter(fresh).map(boon => ({ boon, chance }));
+    })
   };
 }
 
-export function rankBoons({ god, held, collected, offered, forecastGod,
-  forecast = forecastGod && estimateOffer(forecastGod, held, collected) }) {
+export function targetChance(forecast, target) {
+  return forecast.targets.find(({ boon }) => boon.id === target)?.chance ?? 0;
+}
+
+export function rankBoons({ god, held, collected, offered, forecastGod, modifiers, target,
+  forecast = forecastGod && estimateOffer(forecastGod, held, collected, modifiers) }) {
   const before = distances(held);
   const pending = boons.filter(boon => !collected.has(boon.id) && !held.has(boon.id));
   const visible = offered.length ? new Set(offered) : null;
   const openRoutes = new Map();
+  const routeOptions = { preserveSlots: true, firstMatch: true };
 
   return boons.filter(boon => (!god || boon.gods.includes(god)) &&
     (visible ? visible.has(boon.id) : !held.has(boon.id) && canAppear(boon, held) &&
@@ -181,29 +259,33 @@ export function rankBoons({ god, held, collected, offered, forecastGod,
         ? pending.filter(target => {
           if (!target.requires.length || canAppear(target, next)) return false;
           if (!openRoutes.has(target.id)) {
-            openRoutes.set(target.id, shortestRoutes(target, held, { preserveSlots: true }).length > 0);
+            openRoutes.set(target.id, shortestRoutes(target, held, routeOptions).length > 0);
           }
           return openRoutes.get(target.id) &&
-            !shortestRoutes(target, next, { preserveSlots: true }).length;
+            !shortestRoutes(target, next, routeOptions).length;
         }) : [];
       let nextOffer;
       if (forecastGod) {
-        nextOffer = estimateOffer(forecastGod, next, new Set([...collected, boon.id]));
+        nextOffer = estimateOffer(forecastGod, next, new Set([...collected, boon.id]), modifiers);
         // A future offer is worth less than collecting an inédita on the current screen.
-        score += 2 * (nextOffer.chance - forecast.chance) + 0.5 * (nextOffer.coreChance - forecast.coreChance);
+        const freshDelta = nextOffer.chance - forecast.chance;
+        const coreDelta = nextOffer.coreChance - forecast.coreChance;
+        score += target
+          ? 1.25 * freshDelta + 0.25 * coreDelta + targetChance(nextOffer, target) - targetChance(forecast, target)
+          : 2 * freshDelta + 0.5 * coreDelta;
       }
       return { boon, score, fresh, unlocks, advances, loses, delays, blockedPaths, replaces, needsSwap, nextOffer };
     })
     .sort((a, b) => compareBoonPriority(a, b) || a.boon.name.localeCompare(b.boon.name, "en"));
 }
 
-export function rankRooms({ choices, held, collected }) {
+export function rankRooms({ choices, held, collected, modifiers }) {
   const available = choices.length ? choices : Object.keys(gods);
-  const ranked = rankBoons({ held, collected, offered: [] });
+  const ranked = rankBoons({ god: available.length === 1 ? available[0] : undefined, held, collected, offered: [] });
   return available.map(god => {
     const eligible = ranked.filter(({ boon }) => boon.gods.includes(god));
     const [best, ...other] = eligible;
-    const forecast = estimateOffer(god, held, collected);
+    const forecast = estimateOffer(god, held, collected, modifiers);
     const freshCount = forecast.fresh;
     // Give an advantage to doors with multiple useful offers if the best pick is absent.
     const alternatives = other.slice(0, 2).reduce((sum, pick) => sum + Math.max(0, pick.score), 0);
@@ -270,16 +352,13 @@ export function recommendHammerSetup({ collected, currentWeapon, currentAspect }
     Number(b.aspect === currentAspect) - Number(a.aspect === currentAspect))[0];
 }
 
-export function rankKeepsakeSwaps({ held, collected, current, spent }) {
+export function rankKeepsakeSwaps({ held, collected, current, spent, modifiers }) {
   const withoutCurrent = new Set(held);
   withoutCurrent.delete(current);
   const available = Object.entries(keepsakeGods).filter(([id]) => id !== current && !spent.has(id));
-  const base = rankRooms({ choices: [], held: withoutCurrent, collected });
+  if (!available.length) return [];
   return available.map(([id, god]) => {
-    // Conch Shell is both a way to attract Poseidon and a boon prerequisite.
-    const room = id === "Conch_Shell"
-      ? rankRooms({ choices: [god], held: new Set([...withoutCurrent, id]), collected })[0]
-      : base.find(room => room.god === god);
+    const room = rankRooms({ choices: [god], held: new Set([...withoutCurrent, id]), collected, modifiers })[0];
     return { ...room, keepsake: id };
   }).filter(room => room.score > 0)
     .sort((a, b) => b.score - a.score || b.freshCount - a.freshCount);
@@ -300,15 +379,21 @@ function prerequisitesFor(target) {
   return [...prerequisites];
 }
 
-function shortestRoutes(target, setup, { preserveSlots = false } = {}) {
+function shortestRoutes(target, setup, { preserveSlots = false, firstMatch = false } = {}) {
   const prerequisites = prerequisitesFor(target);
   const visited = new Set();
+  const isComplete = node => canAppear(target, node.held) &&
+    (!preserveSlots || !occupiedSlot(target, node.held));
   let frontier = [{ held: setup, steps: [] }];
 
   while (frontier.length) {
-    const complete = frontier.filter(node => canAppear(target, node.held) &&
-      (!preserveSlots || !occupiedSlot(target, node.held)));
-    if (complete.length) return complete.map(node => [...node.steps, target]);
+    if (firstMatch) {
+      const found = frontier.find(isComplete);
+      if (found) return [[...found.steps, target]];
+    } else {
+      const complete = frontier.filter(isComplete);
+      if (complete.length) return complete.map(node => [...node.steps, target]);
+    }
 
     const nextFrontier = [];
     for (const node of frontier) {
@@ -317,8 +402,9 @@ function shortestRoutes(target, setup, { preserveSlots = false } = {}) {
           (preserveSlots && occupiedSlot(boon, node.held))) continue;
         const held = withBoon(node.held, boon);
         const steps = [...node.steps, boon];
-        // Keep equivalent loadouts separate when they start with different picks.
-        const key = `${steps[0].id}:${[...held].sort().join(",")}`;
+        // Opening recommendations need a route per starting pick.
+        const loadout = [...held].sort().join(",");
+        const key = firstMatch ? loadout : `${steps[0].id}:${loadout}`;
         if (visited.has(key)) continue;
         visited.add(key);
         nextFrontier.push({ held, steps });

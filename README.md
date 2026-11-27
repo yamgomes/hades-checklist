@@ -2,11 +2,15 @@
 
 Checklist de Hades I com progresso salvo localmente.
 
+O **Códice** mostra a coleção permanente e os detalhes de cada bênção. Na **Tentativa atual**, use **Sala** para escolher portas ou comparar ofertas, **Recompensas** para acompanhar a build e a Pool of Purging e **Entre regiões** para trocar de Keepsake.
+
 ## Probabilidade no próximo encontro
 
-No painel de encontro, escolha a divindade que quer encontrar em seguida. A estimativa compara a chance atual de ver pelo menos uma bênção inédita em três opções com a chance após cada escolha. A fração indica quantas inéditas estão entre as opções elegíveis sem trocas. Abra **Chances por bênção core** em uma escolha para ver as probabilidades individuais que mudam.
+Em **Tentativa atual → Sala**, escolha uma porta ou clique em **Já estou no encontro**. No painel de encontro, escolha a divindade da próxima oferta. A estimativa compara a chance de ver pelo menos uma bênção inédita antes e depois de cada escolha. A fração indica quantas inéditas estão entre as opções elegíveis sem trocas. Em **Alvo e condições da próxima oferta**, você pode escolher uma bênção específica para que sua chance individual entre no score.
 
-O modelo usa os pré-requisitos do catálogo, os espaços já ocupados e a prioridade do jogo para os espaços livres. O sorteio restante usa pesos iguais e estima uma chance de troca de 10% quando há candidata. A estimativa simplifica raridades e regras de encontros especiais. Consulte os [scripts de seleção de bênçãos de Hades I](https://github.com/xiaoHEI-312/hades_mod/blob/master/UpgradeChoice.lua) e a [lista de prioridades por divindade](https://github.com/xiaoHEI-312/hades_mod/blob/master/LootData.lua).
+Em **Recompensas → Configuração da tentativa → Probabilidades**, informe os níveis de **Gods’ Legacy**, **Dark Foresight** e **Approval Process**. Gods’ Legacy altera a rolagem de Lendárias e Duplas. Approval Process reduz as opções acessíveis após o sorteio. Dark Foresight eleva o alvo de recompensas de louro dourado, exibido antes de você marcar as portas. A chance dentro de uma oferta continua condicionada à divindade selecionada.
+
+O modelo usa a pool elegível, os espaços ocupados, prioridades vinculadas e uma rolagem separada para Lendárias e Duplas, com o bônus do Keepsake olímpico correspondente. Na simulação de próxima oferta, marque **Trial of the Gods** para excluir Duplas e informe os bônus temporários que estarão ativos. Variações de outras salas, rerrolagens e trocas de último recurso ficam fora da estimativa. Consulte os [scripts de seleção](https://github.com/Weiqian-Ni-29/hades/blob/main/TraitScripts.lua#L1426-L1577), os [dados de prioridades](https://github.com/Weiqian-Ni-29/hades/blob/main/LootData.lua) e o [sorteio de recompensas](https://github.com/xiaoHEI-312/hades_mod/blob/master/RoomManager.lua#L4476-L4495).
 
 ## Levar o progresso para outro navegador ou para o app do Windows
 

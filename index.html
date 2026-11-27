@@ -10,10 +10,11 @@
   <script type="module" src="app.js"></script>
 </head>
 <body>
+  <!-- icon-sprite -->
   <div class="layout">
     <aside class="sidebar">
       <a class="brand" href="./" aria-label="Códice das Bênçãos, início">
-        <span class="brand-mark" aria-hidden="true">✦</span>
+        <span class="brand-mark" aria-hidden="true"><svg class="icon"><use href="#icon-BookOpen"></use></svg></span>
         <span><strong>CÓDICE</strong><small>HADES I</small></span>
       </a>
       <div class="side-progress">
@@ -40,50 +41,16 @@
       </details>
     </aside>
     <main>
+      <nav class="workspace-nav" aria-label="Áreas do Códice">
+        <a class="button" id="back-home" href="#checklist" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#icon-BookOpen"></use></svg>Códice</a>
+        <a class="button" id="open-run" href="#tentativa"><svg class="icon" aria-hidden="true"><use href="#icon-Route"></use></svg>Tentativa atual <span id="run-count" aria-label="Recompensas ativas"></span></a>
+      </nav>
       <div id="home-view">
       <header class="page-heading">
         <div>
           <h1 id="home-title" tabindex="-1">Códice das <em>Bênçãos</em></h1>
         </div>
-        <div class="page-actions">
-          <button class="button primary" id="open-plan" type="button">Planejar nova tentativa</button>
-          <a class="button" id="open-run" href="#tentativa">Tentativa atual <span id="run-count"></span></a>
-        </div>
       </header>
-      <div class="section-switch" role="group" aria-label="Painéis do Códice">
-        <button class="button" type="button" data-pane="home-encounter" aria-controls="home-encounter" aria-pressed="true">Encontro</button>
-        <button class="button" type="button" data-pane="catalog" aria-controls="catalog" aria-pressed="false">Checklist</button>
-      </div>
-      <div class="home-layout" data-active-pane="home-encounter">
-      <div id="home-encounter">
-      <section class="encounter" id="encounter" aria-labelledby="encounter-heading">
-        <div class="encounter-heading">
-          <div class="encounter-id">
-            <span class="god-emblem" id="encounter-icon" aria-hidden="true"></span>
-            <div><p class="eyebrow" id="encounter-context">Encontro atual</p><h2 id="encounter-heading" tabindex="-1"></h2></div>
-          </div>
-          <button class="button" type="button" id="open-offers">Informar opções da tela</button>
-        </div>
-        <div class="hammer-setup" id="hammer-setup" hidden>
-          <label>Arma equipada<select id="hammer-weapon" data-setting="weapon"></select></label>
-          <label>Weapon Aspect<select id="hammer-aspect" data-setting="aspect"></select></label>
-        </div>
-        <div class="offer-forecast" id="offer-forecast" hidden>
-          <div class="forecast-controls">
-            <label for="forecast-god">Próximo encontro</label>
-            <select id="forecast-god"></select>
-            <button class="text-button" type="button" id="forecast-help">Como é calculado</button>
-          </div>
-          <p id="forecast-summary" aria-live="polite"></p>
-        </div>
-        <div class="recommendation-heading">
-          <h3 id="rank-heading">Lista de prioridade</h3>
-          <button class="text-button" id="clear-offers" type="button" hidden>Limpar opções</button>
-        </div>
-        <p class="muted" id="rank-hint"></p>
-        <div class="recommendations" id="recommendations" role="region" aria-labelledby="rank-heading" tabindex="0"></div>
-      </section>
-      </div>
       <section class="catalog" id="catalog" aria-labelledby="catalog-heading">
         <div class="catalog-heading">
           <div><p class="eyebrow">Progresso permanente</p><h2 id="catalog-heading" tabindex="-1">Checklist</h2></div>
@@ -99,16 +66,14 @@
         <div id="catalog-list" role="region" aria-labelledby="catalog-heading" tabindex="0"></div>
       </section>
       </div>
-      </div>
       <div id="run-view" hidden>
         <header class="page-heading run-heading">
           <div>
-            <a class="text-button" id="back-home" href="#checklist">Voltar ao Códice</a>
             <h1 id="run-title" tabindex="-1">Tentativa <em>atual</em></h1>
           </div>
           <div class="page-actions">
-            <button class="button" type="button" id="run-plan">Planejar nova tentativa</button>
-            <button class="button" type="button" id="new-run">Nova tentativa</button>
+            <button class="button" type="button" id="run-plan">Planejar abertura</button>
+            <button class="button" type="button" id="new-run">Iniciar nova tentativa</button>
           </div>
         </header>
         <section class="reset-run" id="reset-run" aria-label="Nova tentativa iniciada" hidden>
@@ -116,20 +81,24 @@
           <button class="button" type="button" id="undo-reset" hidden>Desfazer</button>
         </section>
         <div class="section-switch" role="group" aria-label="Painéis da tentativa">
-          <button class="button" type="button" data-pane="run-rewards" aria-controls="run-rewards" aria-pressed="true">Portas e encontro</button>
-          <button class="button" type="button" data-pane="run-build" aria-controls="run-build" aria-pressed="false">Recompensas ativas</button>
+          <button class="button" type="button" data-pane="run-rewards" aria-controls="run-rewards" aria-pressed="true">Sala</button>
+          <button class="button" type="button" data-pane="run-build" aria-controls="run-build" aria-pressed="false">Recompensas</button>
+          <button class="button" type="button" data-pane="run-break" aria-controls="run-break" aria-pressed="false">Entre regiões</button>
         </div>
-        <div class="run-layout" data-active-pane="run-rewards">
+        <div class="run-layout" id="run-layout" data-active-pane="run-rewards">
           <div class="run-column" id="run-rewards" role="region" aria-label="Portas e encontro" tabindex="0">
             <section class="run-panel" id="door-panel" aria-labelledby="doors-heading">
-              <h2 id="doors-heading" tabindex="-1">Próxima sala</h2>
+              <header class="room-heading">
+                <h2 id="doors-heading" tabindex="-1">Próxima sala</h2>
+                <button class="button" id="open-encounter" type="button">Já estou no encontro</button>
+              </header>
               <fieldset class="door-fieldset">
-                <legend>Quais recompensas aparecem nas portas?</legend>
-                <p class="muted" id="door-help">Marque as opções que o jogo mostrou ou deixe em branco para ver sugestões gerais.</p>
-                <div class="door-choices" id="door-choices" aria-describedby="door-help"></div>
+                <legend>Marque as recompensas que apareceram nas portas</legend>
+                <div class="door-choices" id="door-choices"></div>
                 <button class="text-button" type="button" id="clear-doors" hidden>Limpar portas</button>
               </fieldset>
               <p class="muted" id="door-status" role="status"></p>
+              <p class="muted" id="door-forecast-context"></p>
               <div id="door-results"></div>
             </section>
             <section class="run-panel shop-panel" id="shop-panel" aria-labelledby="shop-heading" hidden>
@@ -150,19 +119,64 @@
               </div>
               <div class="run-actions"><button class="button" type="button" id="leave-shop">Saí da loja</button></div>
             </section>
-            <div id="run-encounter"></div>
+            <section class="encounter" id="encounter" aria-labelledby="encounter-heading" hidden>
+              <header class="room-heading encounter-navigation">
+                <button class="text-button" id="back-room" type="button">Voltar às portas</button>
+                <label id="encounter-source-control">Recompensa do encontro<select id="encounter-source"></select></label>
+              </header>
+              <div class="encounter-heading">
+                <div class="encounter-id">
+                  <span class="god-emblem" id="encounter-icon" aria-hidden="true"></span>
+                  <div><p class="eyebrow" id="encounter-context">Encontro atual</p><h2 id="encounter-heading" tabindex="-1"></h2></div>
+                </div>
+                <button class="button" type="button" id="open-offers">Informar opções da tela</button>
+              </div>
+              <div class="hammer-setup" id="hammer-setup" hidden>
+                <label>Arma equipada<select id="hammer-weapon" data-setting="weapon"></select></label>
+                <label>Weapon Aspect<select id="hammer-aspect" data-setting="aspect"></select></label>
+              </div>
+              <div class="offer-forecast" id="offer-forecast" hidden>
+                <div class="forecast-controls">
+                  <label for="forecast-god">Próximo encontro</label>
+                  <select id="forecast-god"></select>
+                  <button class="text-button" type="button" id="forecast-help">Como é calculado</button>
+                </div>
+                <p id="forecast-summary" aria-live="polite"></p>
+                <details class="forecast-settings">
+                  <summary>Alvo e condições da próxima oferta</summary>
+                  <div class="settings">
+                    <label>Bênção-alvo<select id="forecast-target"></select></label>
+                    <label>Tipo de encontro<select id="forecast-type">
+                      <option value="">Encontro normal</option>
+                      <option value="trial">Trial of the Gods</option>
+                    </select></label>
+                    <label>Bônus temporários de raridade<select id="forecast-bonus">
+                      <option value="0">Nenhum</option>
+                      <option value="10">+10 p.p. · 1 bônus ativo</option>
+                      <option value="20">+20 p.p. · 2 bônus ativos</option>
+                      <option value="30">+30 p.p. · 3 bônus ativos</option>
+                    </select></label>
+                  </div>
+                  <p class="muted">Conte Yarn of Ariadne, Refreshing Nectar e Favor de Caos já ativo que valham para a próxima oferta. Ajuste o Espelho e o Pacto em Recompensas.</p>
+                </details>
+              </div>
+              <div class="recommendation-heading">
+                <h3 id="rank-heading">Lista de prioridade</h3>
+                <button class="text-button" id="clear-offers" type="button" hidden>Limpar opções</button>
+              </div>
+              <p class="muted" id="rank-hint"></p>
+              <div class="recommendations" id="recommendations" role="region" aria-labelledby="rank-heading" tabindex="0"></div>
+            </section>
           </div>
-          <div class="run-column" id="run-build" role="region" aria-label="Recompensas ativas e configuração" tabindex="0">
+          <div class="run-column" id="run-build" role="region" aria-label="Recompensas ativas e configuração" tabindex="0" hidden>
             <section class="run-panel" aria-labelledby="build-heading">
               <h2 id="build-heading" tabindex="-1">Recompensas ativas</h2>
               <div class="active-list" id="active-list"></div>
               <div class="purge-panel" id="purge-panel" hidden>
                 <h3>Pool of Purging <small>Underworld Customs</small></h3>
                 <p class="muted" id="purge-reason" role="status"></p>
-                <ul class="reasons" id="purge-tie-reasons" hidden></ul>
                 <details id="purge-options">
                   <summary>Informar opções da Pool</summary>
-                  <p class="muted">Marque as bênçãos que apareceram no jogo.</p>
                   <div class="purge-options-list" id="purge-options-list" role="group" aria-label="Bênçãos oferecidas pela Pool of Purging"></div>
                 </details>
               </div>
@@ -170,24 +184,28 @@
               <input type="search" id="run-search" placeholder="Buscar pelo nome">
               <div class="option-list" id="run-results"></div>
             </section>
+            <details class="run-panel" id="run-setup">
+              <summary>Configuração da tentativa</summary>
+              <div id="run-settings"></div>
+            </details>
+          </div>
+          <div class="run-column" id="run-break" role="region" aria-label="Entre regiões" tabindex="0" hidden>
             <section class="run-panel keepsake-panel" aria-labelledby="keepsake-heading">
-              <h2 id="keepsake-heading">Depois do chefe</h2>
-              <p class="muted">Com <b>Keepsake Collection, Regional</b> liberado no House Contractor, use o mostruário entre regiões para trocar de Keepsake.</p>
-              <p class="muted">A garantia vale para a próxima oferta olímpica elegível, uma vez por Keepsake na tentativa. Um Keepsake retirado não pode ser equipado de novo nessa tentativa.</p>
+              <h2 id="keepsake-heading">Troca de Keepsake</h2>
               <p class="keepsake-current" id="keepsake-current" tabindex="-1"></p>
               <button class="text-button" type="button" id="use-current-guarantee" hidden>Marcar garantia como usada</button>
               <h3 class="keepsake-swap-heading">Sugestões de troca</h3>
               <div id="keepsake-swaps"></div>
+              <details class="keepsake-help">
+                <summary>Regras da troca</summary>
+                <p class="muted">Libere <b>Keepsake Collection, Regional</b> no House Contractor para usar o mostruário entre regiões. Cada Keepsake olímpico garante uma oferta elegível por tentativa. Um Keepsake retirado só pode ser reequipado na próxima tentativa.</p>
+              </details>
               <details id="keepsake-history">
                 <summary>Garantias já usadas ou Keepsakes retirados</summary>
                 <p class="muted">Marque a garantia quando ela já tiver aparecido no jogo. As trocas registradas aqui marcam automaticamente o Keepsake anterior.</p>
                 <div class="keepsake-history-list" id="keepsake-history-list"></div>
               </details>
             </section>
-            <details class="run-panel" id="run-setup">
-              <summary>Configuração da tentativa</summary>
-              <div id="run-settings"></div>
-            </details>
           </div>
         </div>
       </div>
@@ -195,7 +213,7 @@
     </main>
   </div>
   <dialog id="dialog" aria-labelledby="dialog-title">
-    <div class="dialog-top"><h2 id="dialog-title" tabindex="-1"></h2><button class="icon-button" id="close-dialog" type="button" aria-label="Fechar">×</button></div>
+    <div class="dialog-top"><h2 id="dialog-title" tabindex="-1"></h2><button class="icon-button" id="close-dialog" type="button" aria-label="Fechar"><svg class="icon" aria-hidden="true"><use href="#icon-X"></use></svg></button></div>
     <div id="dialog-content"></div>
   </dialog>
   <p class="toast" id="feedback" role="status" hidden></p>

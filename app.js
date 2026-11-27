@@ -1,11 +1,13 @@
 import { boons, conditions, gods, hammerUpgrades, keepsakeGods, setupOptions, weapons } from "./data.js";
-import { blocked, byId, comparePurgePriority, estimateOffer, groupPicksByPriority, nameOf, rankBoons, rankHammers, rankKeepsakeSwaps, rankPurges, rankRooms, recommendHammerSetup, recommendSetup, unmet, withBoon } from "./planner.js";
+import { blocked, byId, comparePurgePriority, goldLaurelTarget, groupPicksByPriority, nameOf, rankPurges, recommendHammerSetup, recommendSetup, targetChance, unmet, withBoon } from "./planner.js";
+import { runPlanningTask } from "./planner-tasks.js";
 
 const storageKey = "hades-checklist-v1";
 const backupFormat = "hades-checklist";
 const backupVersion = 1;
 const defaults = { god: "Zeus", collected: [], run: [], spentKeepsakes: [], shop: null, sortOffers: false, aspect: "Other_Aspect",
-  cast: "Infernal_Soul", presence: "Shadow_Presence", keepsake: "", weapon: "", hammerEncounter: false };
+  cast: "Infernal_Soul", presence: "Shadow_Presence", keepsake: "", weapon: "", hammerEncounter: false, catalogGod: "",
+  godsLegacy: "0", darkForesight: "0", approvalProcess: "0" };
 const types = { normal: "Comum", legendary: "Lendária", duo: "Dupla", hammer: "Martelo" };
 const slots = { Attack: "Ataque", Special: "Especial", Cast: "Arremesso",
   Dash: "Esquiva", Call: "Chamado" };
@@ -13,13 +15,17 @@ const shopDoor = "Charon";
 const randomOffer = "Random";
 const hammer = "Hammer";
 const hammerLabel = "Daedalus Hammer";
-const reward = id => id === hammer ? [hammerLabel, "⚒", "#f2ca8c"] : gods[id];
+const reward = id => id === hammer ? [hammerLabel, "Hammer", "#f2ca8c"] : gods[id];
 const shopGods = Object.keys(gods).filter(god => god !== "Chaos");
 const shopOffers = [...shopGods, hammer, randomOffer];
 const weaponIds = Object.keys(weapons);
 const allAspects = [...new Set(Object.values(weapons).flatMap(({ aspects }) => aspects))];
 const equipmentName = id => weapons[id]?.name ?? conditions[id] ?? "Outra ou nenhuma";
 const percent = new Intl.NumberFormat("pt-BR", { style: "percent", maximumFractionDigits: 1 });
+
+function renderIcon(name, className = "") {
+  return `<svg class="icon ${className}" aria-hidden="true"><use href="#icon-${name}"></use></svg>`;
+}
 const weaponOptions = ["", ...weaponIds];
 const settings = [
   {
@@ -66,24 +72,39 @@ const settings = [
     ]
   }
 ];
+const ranks = max => Array.from({ length: max + 1 }, (_, rank) => String(rank));
+const probabilityFields = [
+  { key: "godsLegacy", label: "Gods’ Legacy", options: ranks(10),
+    help: "Cada nível soma 1 ponto percentual à rolagem de Lendárias e Duplas elegíveis." },
+  { key: "darkForesight", label: "Dark Foresight", options: ranks(10),
+    help: "Cada nível soma 2 pontos percentuais ao alvo de recompensas de louro dourado." },
+  { key: "approvalProcess", label: "Approval Process", options: ranks(2),
+    help: "Cada nível bloqueia uma das três opções sorteadas." }
+];
 const settingFields = settings.flatMap(group => group.fields);
+const savedSettings = [...settingFields, ...probabilityFields];
 const $ = id => document.getElementById(id);
 const dialog = $("dialog");
 let storageAvailable = true;
 let state = load();
 let offered = [];
 let draftOffers = new Set();
+let comparingEncounter = false;
 const doorChoices = new Set();
 let previousAttempt;
 let dialogMode = "";
 let toastTimer;
 let pendingBackup;
+const planningPanels = new Map();
+const planningRequests = new Map();
+let planningWorker;
+let planningRequestId = 0;
 
 function load() {
   try {
     return normalizeState(JSON.parse(localStorage.getItem(storageKey)) ?? {});
   } catch {
-    return { ...defaults };
+    return normalizeState({});
   }
 }
 
@@ -92,6 +113,8 @@ function normalizeState(saved) {
   clean.god = Object.hasOwn(gods, clean.god) ? clean.god : defaults.god;
   clean.sortOffers = saved.sortOffers === true;
   clean.hammerEncounter = saved.hammerEncounter === true;
+  clean.catalogGod = saved.catalogGod === hammer || Object.hasOwn(gods, saved.catalogGod)
+    ? saved.catalogGod : clean.hammerEncounter ? hammer : clean.god;
   clean.weapon = weaponIds.includes(clean.weapon) ? clean.weapon : "";
   if (!clean.weapon && clean.aspect !== "Zagreus") {
     clean.weapon = weaponIds.find(id => weapons[id].aspects.includes(clean.aspect)) ?? "";
@@ -110,7 +133,7 @@ function normalizeState(saved) {
       revealed: shopGods.includes(clean.shop.revealed) ? clean.shop.revealed : ""
     };
   } else clean.shop = null;
-  for (const { key, options } of settingFields) {
+  for (const { key, options } of savedSettings) {
     if (!options.includes(clean[key])) clean[key] = defaults[key];
   }
   if (clean.weapon && !weapons[clean.weapon].aspects.includes(clean.aspect)) clean.aspect = "Other_Aspect";
@@ -200,6 +223,7 @@ function importProgress() {
   $("reset-run").hidden = true;
   offered = [];
   draftOffers.clear();
+  comparingEncounter = false;
   clearDoors();
   $("purge-options-list").replaceChildren();
   $("purge-options").open = false;
@@ -215,6 +239,83 @@ function runSetup() {
 
 function held() {
   return new Set([...state.run, ...runSetup()]);
+}
+
+function planningInputs() {
+  return [state.run, state.collected, runSetup(), state.godsLegacy, state.darkForesight, state.approvalProcess];
+}
+
+function offerModifiers() {
+  return { godsLegacy: Number(state.godsLegacy), approvalProcess: Number(state.approvalProcess) };
+}
+
+function runAfterPaint(task, options) {
+  return new Promise((resolve, reject) => {
+    requestAnimationFrame(() => setTimeout(() => {
+      try { resolve(runPlanningTask(task, options)); }
+      catch (error) { reject(error); }
+    }, 0));
+  });
+}
+
+function stopPlanningWorker() {
+  planningWorker.terminate();
+  planningWorker = null;
+  for (const { task, options, resolve, reject } of planningRequests.values()) {
+    runAfterPaint(task, options).then(resolve, reject);
+  }
+  planningRequests.clear();
+}
+
+function calculateInBackground(task, options) {
+  if (planningWorker === undefined) {
+    try {
+      planningWorker = new Worker(new URL("./planner-worker.js", import.meta.url), { type: "module" });
+      planningWorker.addEventListener("message", ({ data: { id, result, error } }) => {
+        const request = planningRequests.get(id);
+        planningRequests.delete(id);
+        if (error) request?.reject(new Error(error));
+        else request?.resolve(result);
+      });
+      planningWorker.addEventListener("error", event => {
+        event.preventDefault();
+        if (planningWorker) stopPlanningWorker();
+      });
+    } catch {
+      planningWorker = null;
+    }
+  }
+  if (!planningWorker) return runAfterPaint(task, options);
+  return new Promise((resolve, reject) => {
+    const id = ++planningRequestId;
+    planningRequests.set(id, { task, options, resolve, reject });
+    try { planningWorker.postMessage({ id, task, options }); }
+    catch { stopPlanningWorker(); }
+  });
+}
+
+async function renderPlanning(panel, inputs, task, options, render) {
+  const job = { inputs };
+  planningPanels.set(panel, job);
+  const list = $(panel);
+  if (task) {
+    list.setAttribute("aria-busy", "true");
+    list.innerHTML = '<p class="muted">Calculando sugestões…</p>';
+  }
+  try {
+    const result = task ? await calculateInBackground(task, {
+      weapon: state.weapon, aspect: state.aspect, held: held(), collected: new Set(state.collected),
+      modifiers: offerModifiers(), ...options
+    }) : [];
+    if (planningPanels.get(panel) !== job) return;
+    render(result);
+  } catch (error) {
+    if (planningPanels.get(panel) !== job) return;
+    planningPanels.delete(panel);
+    list.innerHTML = '<p class="empty" role="status">Não foi possível calcular as sugestões.</p>';
+    console.error(error);
+  }
+  list.removeAttribute("aria-busy");
 }
 
 function inShop() {
@@ -277,11 +378,6 @@ function updateEquipment(weapon, aspect) {
   state.aspect = aspect;
 }
 
-function hammerPicks(screen = []) {
-  return rankHammers({ weapon: state.weapon, aspect: state.aspect, held: held(),
-    collected: new Set(state.collected), offered: screen });
-}
-
 function update() {
   const total = boons.length;
   const done = boons.filter(boon => isCollected(boon.id)).length;
@@ -292,21 +388,13 @@ function update() {
   $("run-count").textContent = state.run.length;
   for (const button of $("gods").children) {
     const god = button.dataset.god;
-    button.setAttribute("aria-pressed", String(god === (state.hammerEncounter ? hammer : state.god)));
     const list = god === hammer ? hammerUpgrades : boons.filter(boon => boon.gods.includes(god));
     button.querySelector(".god-count").textContent = `${list.filter(boon => isCollected(boon.id)).length}/${list.length}`;
   }
-  renderRank();
   renderCatalog();
   renderEquipment();
-  for (const { key } of settingFields) $(`setting-${key}`).value = state[key];
-  renderActive();
-  renderRunSearch();
-  if (!$("run-view").hidden) {
-    renderDoors();
-    renderShop();
-    renderKeepsakeSwaps();
-  }
+  for (const { key } of savedSettings) $(`setting-${key}`).value = state[key];
+  renderRunPane();
 }
 
 function summarizeBoons(items) {
@@ -320,22 +408,22 @@ function reason(label, items) {
   return items.length ? `<li><strong>${label}</strong> ${summarizeBoons(items)}</li>` : "";
 }
 
-function offerStats({ fresh, eligible, chance, coreChance }, showCore = coreChance > 0) {
-  return `<strong>${percent.format(chance)}</strong> de ao menos uma inédita
+function offerStats({ fresh, eligible, chance, coreChance, specialChance, options }, showCore = coreChance > 0) {
+  return `<strong>${percent.format(chance)}</strong> de ao menos uma inédita em ${options} ${options === 1 ? "opção" : "opções"}
     <span class="forecast-pool">· ${fresh}/${eligible} no grupo sem trocas</span>${
-      showCore ? ` <span class="forecast-core">· <strong>${percent.format(coreChance)}</strong> de core inédita</span>` : ""}`;
+      showCore ? ` <span class="forecast-core">· <strong>${percent.format(coreChance)}</strong> de core inédita</span>` : ""}${
+      specialChance ? ` <span class="forecast-core">· <strong>${percent.format(specialChance)}</strong> de Lendária/Dupla inédita</span>` : ""}`;
 }
 
-function renderPickForecast(before, after) {
-  const previous = new Map(before.targets.map(({ boon, chance }) => [boon.id, chance]));
-  const remaining = new Map(after.targets.map(({ boon, chance }) => [boon.id, chance]));
+function renderPickForecast(before, after, target) {
   const changed = [...new Set([...before.targets, ...after.targets].map(({ boon }) => boon))].filter(boon =>
-    percent.format(previous.get(boon.id) ?? 0) !== percent.format(remaining.get(boon.id) ?? 0));
+    boon.slot && boon.id !== target && percent.format(targetChance(before, boon.id)) !== percent.format(targetChance(after, boon.id)));
   return `<div class="pick-forecast">
       <p><span class="muted">Se pegar esta</span> ${offerStats(after, before.coreChance > 0 || after.coreChance > 0)}</p>
+      ${target ? `<p>${nameOf(target)} · ${percent.format(targetChance(before, target))} → <strong>${percent.format(targetChance(after, target))}</strong></p>` : ""}
       ${changed.length ? `<details class="forecast-targets">
         <summary>Chances por bênção core</summary>
-        <ul>${changed.map(boon => `<li>${boon.name} · ${percent.format(previous.get(boon.id) ?? 0)} → <strong>${percent.format(remaining.get(boon.id) ?? 0)}</strong></li>`).join("")}</ul>
+        <ul>${changed.map(boon => `<li>${boon.name} · ${percent.format(targetChance(before, boon.id))} → <strong>${percent.format(targetChance(after, boon.id))}</strong></li>`).join("")}</ul>
       </details>` : ""}
     </div>`;
 }
@@ -345,21 +433,28 @@ function renderRank() {
   $("encounter").hidden = !god;
   if (!god) return;
   const isHammer = god === hammer;
+  const forecastGod = isHammer ? undefined : $("forecast-god").value || god;
+  const modifiers = { ...offerModifiers(), trial: $("forecast-type").value === "trial", rarityBonus: Number($("forecast-bonus").value) };
+  const targetSelect = $("forecast-target");
+  const selected = targetSelect.value;
+  const targetOptions = boons.filter(boon => boon.gods.includes(forecastGod) && !isCollected(boon.id))
+    .sort((a, b) => a.name.localeCompare(b.name, "en"));
+  const target = targetOptions.some(boon => boon.id === selected) ? selected : "";
+  const fromShop = inShop();
+  const inputs = JSON.stringify([god, fromShop, forecastGod, offered, target, modifiers, ...planningInputs()]);
+  if (inputs === planningPanels.get("recommendations")?.inputs) return;
+  targetSelect.innerHTML = '<option value="">Qualquer inédita</option>' +
+    targetOptions.map(boon => `<option value="${boon.id}">${boon.name}</option>`).join("");
+  targetSelect.value = target;
   const [godName, icon, accent] = reward(god);
   $("encounter-heading").textContent = godName;
-  $("encounter-icon").textContent = icon;
+  $("encounter-icon").innerHTML = renderIcon(icon);
   $("encounter-icon").style.setProperty("--god", accent);
-  $("encounter-context").textContent = inShop() ? "Recompensa comprada" : "Encontro atual";
+  $("encounter-context").textContent = fromShop ? "Recompensa comprada" : "Encontro atual";
   $("hammer-setup").hidden = !isHammer;
   $("open-offers").hidden = isHammer && !state.weapon;
-  const current = held();
-  const collected = new Set(state.collected);
-  const forecastGod = isHammer ? undefined : $("forecast-god").value || god;
-  const forecast = forecastGod && estimateOffer(forecastGod, current, collected);
-  $("offer-forecast").hidden = !forecast;
-  if (forecast) $("forecast-summary").innerHTML = `<span class="muted">Estimativa atual</span> ${offerStats(forecast)}`;
-  const ranked = isHammer ? hammerPicks(offered) :
-    rankBoons({ god, held: current, collected, offered, forecastGod, forecast });
+  $("offer-forecast").hidden = isHammer;
+  $("forecast-summary").textContent = "";
   $("clear-offers").hidden = !offered.length;
   $("rank-heading").textContent = "Lista de prioridade";
   $("rank-hint").textContent = isHammer
@@ -368,6 +463,19 @@ function renderRank() {
     : offered.length
     ? "Compare o avanço na coleção, os pré-requisitos e o efeito de cada escolha nos espaços ocupados."
     : "Informe as opções do jogo para restringir a comparação.";
+  if (isHammer && !state.weapon) {
+    planningPanels.delete("recommendations");
+    $("recommendations").replaceChildren();
+    $("recommendations").removeAttribute("aria-busy");
+    return;
+  }
+  renderPlanning("recommendations", inputs, "encounter", { god, forecastGod, offered, modifiers, target }, result =>
+    showRankResults(result, isHammer, target));
+}
+
+function showRankResults({ ranked, forecast }, isHammer, target) {
+  if (forecast) $("forecast-summary").innerHTML = `<span class="muted">Estimativa atual</span> ${offerStats(forecast)}${
+    target ? `<br>${nameOf(target)} · <strong>${percent.format(targetChance(forecast, target))}</strong>` : ""}`;
   const groups = groupPicksByPriority(ranked);
   const first = ranked[0];
   const highlightLeading = first && (isHammer
@@ -379,12 +487,12 @@ function renderRank() {
         <h4 id="priority-heading-${index + 1}">Prioridade ${index + 1}</h4>
         ${group.length > 1 ? `<span class="muted">${group.length} opções empatadas</span>` : ""}
       </header>
-      <div class="priority-entries">${group.map(pick => renderPick(pick, isHammer, forecast)).join("")}</div>
-    </section>`).join("") || (isHammer && !state.weapon ? "" :
-    '<p class="empty">Nenhuma sugestão com a configuração registrada. Você pode informar as opções que aparecem no jogo.</p>');
+      <div class="priority-entries">${group.map(pick => renderPick(pick, isHammer, forecast, target)).join("")}</div>
+    </section>`).join("") ||
+    '<p class="empty">Nenhuma sugestão com a configuração registrada. Você pode informar as opções que aparecem no jogo.</p>';
 }
 
-function renderPick({ boon, fresh, unlocks = [], advances = [], loses, delays = [], blockedPaths = [], replaces, needsSwap = [], nextOffer }, isHammer, forecast) {
+function renderPick({ boon, fresh, unlocks = [], advances = [], loses, delays = [], blockedPaths = [], replaces, needsSwap = [], nextOffer }, isHammer, forecast, target) {
   const blocked = [...loses, ...blockedPaths];
   const blockerLabel = isHammer
     ? `Bloqueia ${blocked.length} ${blocked.length === 1 ? "melhoria" : "melhorias"}`
@@ -401,18 +509,20 @@ function renderPick({ boon, fresh, unlocks = [], advances = [], loses, delays = 
         ${badge(boon)}
         <span class="fresh ${fresh ? "is-new" : ""}">${fresh ? "Falta na coleção" : onRun(boon.id) ? "Já está na tentativa" : "Já coletada"}</span>
       </div>
-      ${replaces ? `<p class="slot-impact"><span aria-hidden="true">🔄</span> Substituiria “${replaces.name}” em ${boon.slot}.</p>`
+      ${replaces ? `<p class="slot-impact">${renderIcon("Repeat2")} Substituiria “${replaces.name}” em ${boon.slot}.</p>`
         : needsSwap.length ? `<p class="slot-impact"><strong>Ocupa ${boon.slot}</strong></p>` : ""}
       ${reasons ? `<ul class="reasons">${reasons}</ul>`
         : fresh ? "" : '<p class="fresh">Sem avanço na checklist com as recompensas ativas.</p>'}
-      ${nextOffer ? renderPickForecast(forecast, nextOffer) : ""}
+      ${nextOffer ? renderPickForecast(forecast, nextOffer, target) : ""}
     </div>
     <button class="button pick-button" type="button" data-pick="${boon.id}">${onRun(boon.id) ? "Confirmar escolha" : "Peguei esta"}</button>
   </article>`;
 }
 
 function renderCatalog() {
-  const isHammer = state.hammerEncounter;
+  const god = state.catalogGod;
+  for (const button of $("gods").children) button.setAttribute("aria-pressed", String(button.dataset.god === god));
+  const isHammer = god === hammer;
   const all = $("all-gods").checked;
   const category = isHammer ? "" : $("category").value;
   const weapon = $("catalog-weapon").value;
@@ -424,12 +534,12 @@ function renderCatalog() {
   $("category").hidden = isHammer;
   $("catalog-weapon").hidden = !isHammer;
   const scoped = (isHammer ? hammerUpgrades : boons).filter(boon =>
-    (isHammer ? !weapon || boon.weapon === weapon : all || boon.gods.includes(state.god)) &&
+    (isHammer ? !weapon || boon.weapon === weapon : all || boon.gods.includes(god)) &&
     (!category || boon.type === category));
   const list = scoped.filter(boon => (!status || (status === "done") === isCollected(boon.id)) && matches(boon, query));
   const progressList = isHammer ? scoped : list;
   const count = progressList.filter(boon => isCollected(boon.id)).length;
-  const scope = isHammer ? weapon ? weapons[weapon].name : "Todas as armas" : all ? "Todas as divindades" : gods[state.god][0];
+  const scope = isHammer ? weapon ? weapons[weapon].name : "Todas as armas" : all ? "Todas as divindades" : gods[god][0];
   $("catalog-count").textContent = `${scope} · ${count} de ${progressList.length} coletadas`;
   if (isHammer && list.length) {
     $("catalog-list").innerHTML = weaponIds.map(id => {
@@ -456,7 +566,7 @@ function catalogRow(boon) {
   return `
     <div class="boon-row ${isCollected(boon.id) ? "collected" : ""}">
       <label class="check-control boon-label"><input type="checkbox" data-collected="${boon.id}" ${isCollected(boon.id) ? "checked" : ""}>
-        <span><strong>${boon.name}</strong><small>${godNames(boon)}${boon.slot ? ` · ${slots[boon.slot]}` : ""}${onRun(boon.id) ? " · Na tentativa" : ""}</small></span>
+        <span><strong>${boon.name}</strong><small>${godNames(boon)}${boon.slot ? ` · ${slots[boon.slot]}` : ""}</small></span>
       </label>
       ${badge(boon)}
       <button type="button" class="text-button detail-button" data-detail="${boon.id}" aria-label="Detalhes de ${boon.name}">Detalhes</button>
@@ -485,15 +595,15 @@ function showDetails(boon) {
     <h3>Pré-requisitos</h3>
     ${groups.length ? `<ul class="requirements">${groups.map(group => `<li>
       <strong>${group.missing ? `Falta escolher ${group.missing}` : "Cumprido"} · ${group.count} ${group.choices.length === 1 ? "requisito" : "entre as opções"}</strong>
-      <div>${group.choices.map(id => `<span class="requirement ${current.has(id) ? "met" : ""}">${nameOf(id)}${current.has(id) ? " ✓" : ""}</span>`).join("")}</div>
+      <div>${group.choices.map(id => `<span class="requirement ${current.has(id) ? "met" : ""}">${nameOf(id)}${current.has(id) ? renderIcon("Check") : ""}</span>`).join("")}</div>
     </li>`).join("")}</ul>` : '<p class="muted">Sem pré-requisitos de bênçãos ou talentos.</p>'}
     ${conflicts.length ? `<p class="conflicts">Incompatível com ${conflicts.map(nameOf).join(", ")}.</p>` : ""}
     ${boon.type === "hammer" && boon.blocks.length ? `<p class="muted">Não combina com ${boon.blocks.map(nameOf).join(", ")}.</p>` : ""}
     ${boon.note ? `<p class="muted">${boon.note}</p>` : ""}
     ${locations.map(group => `<p class="location-note"><strong>${group.heading}</strong> · ${group.place} · ${group.fields.map(field => field.label).join(" e ")}</p>`).join("")}
-    <div class="dialog-actions">
+    ${$("run-view").hidden ? "" : `<div class="dialog-actions">
       <button class="button" type="button" data-run-toggle="${boon.id}">${onRun(boon.id) ? "Retirar da tentativa" : "Marcar na tentativa"}</button>
-    </div>`);
+    </div>`}`);
 }
 
 function showOffers() {
@@ -533,25 +643,40 @@ function showDraftCount() {
 
 function showView(focusId) {
   const inRun = location.hash === "#tentativa";
-  const wasInRun = !$("run-view").hidden;
-  if (state.shop && wasInRun !== inRun) offered = [];
   $("home-view").hidden = inRun;
   $("run-view").hidden = !inRun;
-  if (location.hash === "#martelo") selectGod(hammer);
-  if (location.hash === "#bencaos") selectGod(state.god);
-  const mount = $(inRun ? "run-encounter" : "home-encounter");
-  if ($("encounter").parentElement !== mount) mount.append($("encounter"));
-  renderRank();
-  renderCatalog();
-  if (inRun) {
-    renderDoors();
-    renderShop();
+  document.querySelector(".layout").dataset.view = inRun ? "run" : "catalog";
+  $(inRun ? "open-run" : "back-home").setAttribute("aria-current", "page");
+  $(inRun ? "back-home" : "open-run").removeAttribute("aria-current");
+  if (location.hash === "#martelo") selectCatalogGod(hammer);
+  if (location.hash === "#bencaos" && state.catalogGod === hammer) selectCatalogGod(state.god);
+  if (focusId === "setting-presence") selectPane("run-build");
+  else renderRunPane();
+  if (focusId) $(focusId).focus({ preventScroll: focusId === "run-title" || focusId === "home-title" });
+}
+
+function renderRunPane() {
+  if ($("run-view").hidden) return;
+  const pane = $("run-layout").dataset.activePane;
+  if (pane === "run-build") {
+    renderActive();
+    renderRunSearch();
+  } else if (pane === "run-break") {
     renderKeepsakeSwaps();
+  } else {
+    const shop = inShop();
+    const encounter = shop ? Boolean(encounterGod()) : comparingEncounter;
+    $("door-panel").hidden = shop || encounter;
+    $("shop-panel").hidden = !shop || encounter;
+    $("encounter").hidden = !encounter;
+    if (encounter) {
+      $("back-room").textContent = shop ? "Voltar às ofertas" : "Voltar às portas";
+      $("encounter-source-control").hidden = shop;
+      $("encounter-source").value = encounterGod();
+      renderRank();
+    } else if (shop) renderShop();
+    else renderDoors();
   }
-  if (focusId === "catalog-heading") selectPane("catalog");
-  if (focusId === "run-title" || focusId === "home-title") {
-    $(focusId).focus({ preventScroll: true });
-  } else if (focusId) $(focusId).focus();
 }
 
 function selectPane(id) {
@@ -560,47 +685,46 @@ function selectPane(id) {
   for (const button of layout.previousElementSibling.querySelectorAll("[data-pane]")) {
     button.setAttribute("aria-pressed", String(button.dataset.pane === id));
   }
-}
-
-function rankRewards(choices) {
-  const deityChoices = choices.filter(id => id !== hammer);
-  const ranked = deityChoices.length || !choices.length
-    ? rankRooms({ choices: deityChoices, held: held(), collected: new Set(state.collected) }) : [];
-  if (!choices.includes(hammer)) return ranked;
-
-  const picks = hammerPicks();
-  const freshCount = picks.filter(pick => pick.fresh).length;
-  const best = picks[0];
-  const score = freshCount ? 3 + 2 * freshCount / picks.length : 0;
-  return [...ranked, { god: hammer, best: best && { ...best, score, unlocks: [], advances: [] }, freshCount, score }]
-    .sort((a, b) => b.score - a.score || b.freshCount - a.freshCount);
+  for (const pane of layout.children) pane.hidden = pane.id !== id;
+  renderRunPane();
 }
 
 function renderDoors() {
+  if (inShop()) return;
+  const inputs = JSON.stringify([[...doorChoices], ...planningInputs()]);
+  if (inputs === planningPanels.get("door-results")?.inputs) return;
   const choices = [...doorChoices].filter(id => id !== shopDoor);
   const shopMarked = doorChoices.has(shopDoor);
-  const rooms = shopMarked && !choices.length ? [] : rankRewards(choices);
+  const count = doorChoices.size;
+  $("door-forecast-context").hidden = count !== 0;
+  $("door-forecast-context").textContent = `Alvo de louros dourados em salas padrão · ${percent.format(goldLaurelTarget(Number(state.darkForesight)))}`;
+  $("clear-doors").hidden = !count;
+  $("door-status").textContent = "";
+  const task = shopMarked && !choices.length ? null : "rewards";
+  renderPlanning("door-results", inputs, task, { choices }, rooms => showDoorResults(rooms, shopMarked, count));
+}
+
+function showDoorResults(rooms, shopMarked, count) {
   const leader = rooms[0];
   const leaders = rooms.filter(room => room.score > 0 && room.score === leader.score && room.freshCount === leader.freshCount);
-  $("clear-doors").hidden = !doorChoices.size;
   if (leaders.length) {
     const names = new Intl.ListFormat("pt-BR").format(leaders.map(room => reward(room.god)[0]));
     $("door-status").textContent = leaders.length === 1
-      ? `Priorize ${names}${shopMarked ? " entre as recompensas conhecidas" : doorChoices.size ? " entre as portas marcadas" : " se essa opção aparecer"}.`
+      ? `Priorize ${names}${shopMarked ? " entre as recompensas conhecidas" : count ? " entre as portas marcadas" : " se essa opção aparecer"}.`
       : `${names} ${leaders.length === 2 ? "são as duas melhores opções" : "empatam entre as melhores opções"}.`;
   } else {
-    $("door-status").textContent = shopMarked && !choices.length ? "Entre na loja para conferir as ofertas."
+    $("door-status").textContent = shopMarked && count === 1 ? "Entre na loja para conferir as ofertas."
       : state.collected.length === boons.length + hammerUpgrades.length ? "Sua coleção está completa."
       : "Nenhuma dessas portas avança a checklist com as bênçãos registradas.";
   }
-  $("door-results").innerHTML = rooms.slice(0, doorChoices.size || 3).map(({ god, best: pick, freshCount, forecast }) => {
+  $("door-results").innerHTML = rooms.slice(0, count || 3).map(({ god, best: pick, freshCount, forecast }) => {
     const [name, icon, accent] = reward(god);
     const isHammer = god === hammer;
     const fresh = isHammer ? hammerAvailability(freshCount) : `Estimativa · ${offerStats(forecast)}`;
     const preferred = leaders.some(room => room.god === god);
     return `<article class="door-result ${preferred ? "best" : ""}" style="--god:${accent}">
-      <div class="door-name"><span class="god-icon" aria-hidden="true">${icon}</span>
-        <h3>${name}</h3>${preferred ? `<span class="priority">✦ ${leaders.length === 1 ? "Melhor porta" : "Entre as melhores"}</span>` : ""}</div>
+      <div class="door-name">${renderIcon(icon, "god-icon")}
+        <h3>${name}</h3>${preferred ? `<span class="priority">${renderIcon("Sparkles")} ${leaders.length === 1 ? "Melhor porta" : "Entre as melhores"}</span>` : ""}</div>
       <p class="muted">${fresh}</p>
       ${pick?.score > 0 ? `<p>Se aparecer, procure <strong>${pick.boon.name}</strong>.</p>
         <ul class="reasons">${reason("Libera", pick.unlocks)}${reason("Aproxima", pick.advances)}</ul>` : ""}
@@ -608,7 +732,7 @@ function renderDoors() {
     </article>`;
   }).join("") + (shopMarked ? `
     <article class="door-result shop-result">
-      <div class="door-name"><span class="god-icon" aria-hidden="true">◈</span><h3>Loja de Charon</h3></div>
+      <div class="door-name">${renderIcon("Store", "god-icon")}<h3>Loja de Charon</h3></div>
       <p class="muted">As ofertas ficam visíveis depois que você entra.</p>
       <button class="button" type="button" id="enter-shop">Entrei na loja</button>
     </article>` : "");
@@ -626,11 +750,8 @@ function clearDoors() {
 }
 
 function renderShop() {
-  const active = inShop();
-  $("door-panel").hidden = active;
-  $("shop-panel").hidden = !active;
-  if (!active) return;
-
+  const inputs = JSON.stringify([state.shop, ...planningInputs()]);
+  if (inputs === planningPanels.get("shop-results")?.inputs) return;
   const { stock, pending, revealed } = state.shop;
   $("shop-fieldset").hidden = Boolean(pending);
   $("shop-purchase").hidden = !pending;
@@ -644,28 +765,33 @@ function renderShop() {
     $("shop-purchase-title").textContent = god
       ? `Compra de ${reward(god)[0]}. Registre a opção que você pegou no painel abaixo.`
       : "Oferta aleatória comprada. Informe quem apareceu para comparar as bênçãos.";
-    $("shop-results").innerHTML = "";
+    renderPlanning("shop-results", inputs, null, {}, () => $("shop-results").replaceChildren());
     return;
   }
 
   const known = stock.filter(id => id !== randomOffer);
-  const ranked = known.length ? rankRewards(known) : [];
+  const includesRandom = stock.includes(randomOffer);
+  renderPlanning("shop-results", inputs, known.length ? "rewards" : null, { choices: known }, ranked =>
+    showShopResults(ranked, includesRandom));
+}
+
+function showShopResults(ranked, includesRandom) {
   const recommended = ranked[0]?.score > 0 ? ranked[0].score : null;
   const options = ranked.map(({ god, best, freshCount, score, forecast }) => {
     const [name, icon, accent] = reward(god);
     const preferred = score === recommended;
     return `<article class="door-result ${preferred ? "best" : ""}" style="--god:${accent}">
-      <div class="door-name"><span class="god-icon" aria-hidden="true">${icon}</span>
-        <h3>${name}</h3>${preferred ? '<span class="priority">✦ Compra sugerida</span>' : ""}</div>
+      <div class="door-name">${renderIcon(icon, "god-icon")}
+        <h3>${name}</h3>${preferred ? `<span class="priority">${renderIcon("Sparkles")} Compra sugerida</span>` : ""}</div>
       <p class="muted">${god === hammer ? hammerAvailability(freshCount) : `Estimativa · ${offerStats(forecast)}`}</p>
       ${best?.score > 0 ? `<p>Se aparecer, procure <strong>${best.boon.name}</strong>.</p>
         <ul class="reasons">${reason("Libera", best.unlocks)}${reason("Aproxima", best.advances)}</ul>` : ""}
       <button class="button" type="button" data-buy="${god}">Comprei a oferta de ${name}</button>
     </article>`;
   });
-  if (stock.includes(randomOffer)) options.push(`
+  if (includesRandom) options.push(`
     <article class="door-result shop-result">
-      <h3>Oferta aleatória</h3>
+      <div class="door-name">${renderIcon("Shuffle", "god-icon")}<h3>Oferta aleatória</h3></div>
       <p class="muted">A divindade aparece após a compra.</p>
       <button class="button" type="button" data-buy="${randomOffer}">Comprei a oferta aleatória</button>
     </article>`);
@@ -681,11 +807,10 @@ function updateShop(shop, focusId) {
 }
 
 function renderKeepsakeSwaps() {
+  const inputs = JSON.stringify([state.spentKeepsakes, ...planningInputs()]);
+  if (inputs === planningPanels.get("keepsake-swaps")?.inputs) return;
   const spent = new Set(state.spentKeepsakes);
   const current = state.keepsake;
-  const ranked = rankKeepsakeSwaps({
-    held: held(), collected: new Set(state.collected), current, spent
-  });
   $("keepsake-current").textContent = `Equipado no app: ${conditions[current] ?? "Outra ou nenhuma"}${spent.has(current) ? " · garantia já usada" : ""}`;
   const guaranteeButton = $("use-current-guarantee");
   guaranteeButton.hidden = !Object.hasOwn(keepsakeGods, current) || spent.has(current);
@@ -693,6 +818,10 @@ function renderKeepsakeSwaps() {
   for (const input of $("keepsake-history-list").querySelectorAll("input")) {
     input.checked = spent.has(input.dataset.spentKeepsake);
   }
+  renderPlanning("keepsake-swaps", inputs, "keepsakes", { current, spent }, showKeepsakeResults);
+}
+
+function showKeepsakeResults(ranked) {
   $("keepsake-swaps").innerHTML = ranked.slice(0, 3).map(({ keepsake, god, best }, index) => `
     <article class="keepsake-swap ${index === 0 ? "best" : ""}">
       <h4>${conditions[keepsake]} <span class="muted">· ${gods[god][0]}</span></h4>
@@ -715,19 +844,24 @@ function recordKeepsakeSwap(keepsake) {
 
 function startNewRun() {
   const { run, spentKeepsakes, shop, hammerEncounter } = state;
-  if (run.length || spentKeepsakes.length || shop || hammerEncounter || offered.length || doorChoices.size) {
+  if (run.length || spentKeepsakes.length || shop || hammerEncounter || comparingEncounter || offered.length || doorChoices.size) {
     previousAttempt = {
       run, spentKeepsakes, shop, hammerEncounter,
-      offered, doors: [...doorChoices], search: $("run-search").value
+      comparingEncounter, offered, doors: [...doorChoices], search: $("run-search").value,
+      purgeOffers: [...$("purge-options-list").querySelectorAll(":checked")].map(input => input.value)
     };
   }
 
   Object.assign(state, { run: [], spentKeepsakes: [], shop: null, hammerEncounter: false });
   offered = [];
   draftOffers.clear();
+  comparingEncounter = false;
   clearDoors();
+  $("purge-options-list").replaceChildren();
+  $("purge-options").open = false;
   $("run-search").value = "";
   save({ keepResetNotice: true });
+  selectPane("run-rewards");
   update();
   $("reset-run").hidden = false;
   $("undo-reset").hidden = !previousAttempt;
@@ -736,9 +870,11 @@ function startNewRun() {
 
 function undoRunReset() {
   if (!previousAttempt) return;
-  const { offered: previousOffers, doors, search, ...runState } = previousAttempt;
+  const { offered: previousOffers, comparingEncounter: previousEncounter, doors, search, purgeOffers, ...runState } = previousAttempt;
   Object.assign(state, runState);
   offered = previousOffers;
+  comparingEncounter = previousEncounter;
+  renderActive({ shown: new Set(purgeOffers) });
   clearDoors();
   for (const input of $("door-choices").querySelectorAll("input")) {
     input.checked = doors.includes(input.dataset.door);
@@ -751,7 +887,8 @@ function undoRunReset() {
   notify("Tentativa anterior restaurada.");
 }
 
-$("run-settings").innerHTML = settings.map(({ heading, place, instructions, fields }) => `
+$("run-settings").innerHTML = [...settings, { heading: "Probabilidades", place: "Espelho da Noite e Pacto de Punição", fields: probabilityFields }]
+  .map(({ heading, place, instructions, fields }) => `
       <div class="setting-group">
         <h3>${heading}</h3>
         <p class="setting-place">${place}</p>
@@ -759,7 +896,9 @@ $("run-settings").innerHTML = settings.map(({ heading, place, instructions, fiel
         <div class="settings">${fields.map(({ key, label, options, help }) => `<div>
           <label for="setting-${key}">${label}</label>
           <select id="setting-${key}" data-setting="${key}" aria-describedby="setting-help-${key}">
-            ${options.map(option => `<option value="${option}">${key === "weapon" && !option ? "Selecione a arma" : equipmentName(option)}</option>`).join("")}
+            ${options.map(option => `<option value="${option}">${probabilityFields.some(field => field.key === key)
+              ? option === "0" ? "0 · Inativo" : option
+              : key === "weapon" && !option ? "Selecione a arma" : equipmentName(option)}</option>`).join("")}
           </select>
           <p class="setting-help" id="setting-help-${key}">${help}</p>
         </div>`).join("")}</div>
@@ -769,17 +908,17 @@ function choiceChip(id, name, icon, accent, attr) {
   return `
   <label class="door-choice" style="--god:${accent}">
     <input type="checkbox" data-${attr}="${id}">
-    <span class="god-icon" aria-hidden="true">${icon}</span><span>${name}</span>
+    ${renderIcon(icon, "god-icon")}<span>${name}</span>
   </label>`;
 }
 
 $("door-choices").innerHTML = Object.entries(gods).map(([id, [name, icon, accent]]) =>
   choiceChip(id, name, icon, accent, "door")).join("") +
   choiceChip(hammer, ...reward(hammer), "door") +
-  choiceChip(shopDoor, "Loja de Charon", "◈", "#edd09a", "door");
+  choiceChip(shopDoor, "Loja de Charon", "Store", "#edd09a", "door");
 $("shop-stock").innerHTML = shopGods.map(id => choiceChip(id, ...gods[id], "shop-stock")).join("") +
   choiceChip(hammer, ...reward(hammer), "shop-stock") +
-  choiceChip(randomOffer, "Oferta aleatória", "?", "#edd09a", "shop-stock");
+  choiceChip(randomOffer, "Oferta aleatória", "Shuffle", "#edd09a", "shop-stock");
 $("hammer-weapon").innerHTML = $("setting-weapon").innerHTML;
 $("catalog-weapon").innerHTML = '<option value="">Todas as armas</option>' +
   weaponIds.map(id => `<option value="${id}">${weapons[id].name}</option>`).join("");
@@ -824,7 +963,7 @@ function showPlan() {
     const [path, ...otherPaths] = routes.filter(route => route.steps.length > 1);
     return `<article class="opening-card ${index === 0 ? "best" : ""}" style="--god:${accent}">
       <div class="opening-header">
-        <span class="god-icon" aria-hidden="true">${icon}</span>
+        ${renderIcon(icon, "god-icon")}
         <div><p class="eyebrow">${index === 0 ? "Priorize este início" : "Outra opção de início"} · ${godName}</p>
           <h3>${opening.name}</h3></div>
       </div>
@@ -884,27 +1023,28 @@ function purgeImpact({ affected, activeDependencies }) {
   return checklistImpact + buildImpact;
 }
 
-function renderActive({ refreshOptions = true } = {}) {
+function renderActive({ refreshOptions = true, shown } = {}) {
   const options = $("purge-options-list");
-  const shown = new Set([...options.querySelectorAll(":checked")].map(input => input.value));
+  shown ??= new Set([...options.querySelectorAll(":checked")].map(input => input.value));
   const ranked = rankPurges({ held: held(), collected: new Set(state.collected) });
   const visible = ranked.filter(({ boon }) => shown.has(boon.id));
   const candidates = visible.length ? visible : ranked;
   const recommendation = candidates[0];
   const leaders = candidates.filter(pick => comparePurgePriority(pick, recommendation) === 0);
-  const suggestedIds = new Set(leaders.map(({ boon }) => boon.id));
-  const tied = leaders.length > 1;
-  const badgeText = tied ? "Venda sugerida · empate" : "Venda sugerida";
+  const suggestions = new Map(leaders.map(pick => [pick.boon.id, pick]));
 
   const active = state.run.map(id => byId[id]).sort((a, b) => a.name.localeCompare(b.name, "en"));
   $("active-list").innerHTML = active.map(({ id, name }) => {
-    const isSuggested = suggestedIds.has(id);
-    const description = tied ? `purge-reason purge-impact-${id}` : "purge-reason";
-    return `<button class="token${isSuggested ? " purge-suggestion" : ""}" type="button" data-remove="${id}"
-      aria-label="Retirar ${name} da tentativa${isSuggested ? ` (${badgeText.toLowerCase()})` : ""}"
-      ${isSuggested ? `aria-describedby="${description}"` : ""}>
-      ${name} <span aria-hidden="true">×</span>${isSuggested ? `<small class="purge-badge">${badgeText}</small>` : ""}
-    </button>`;
+    const suggestion = suggestions.get(id);
+    const impact = suggestion && purgeImpact(suggestion);
+    return `<div class="active-reward${suggestion ? " purge-suggestion" : ""}">
+      <button class="token" type="button" data-remove="${id}" aria-label="Retirar ${name} da tentativa">
+        ${name} ${renderIcon("X")}
+      </button>
+      ${suggestion ? `<button class="purge-info" type="button" aria-label="Justificativa de venda para ${name}"
+        title="${impact}" aria-describedby="purge-impact-${id}" popovertarget="purge-impact-${id}">${renderIcon("Coins")}</button>
+        <div class="purge-tooltip" popover="auto" role="tooltip" id="purge-impact-${id}">${impact}</div>` : ""}
+    </div>`;
   }).join("") ||
     '<p class="muted">Nenhuma recompensa registrada nesta tentativa.</p>';
 
@@ -914,17 +1054,9 @@ function renderActive({ refreshOptions = true } = {}) {
       .map(boon => `<label><input type="checkbox" value="${boon.id}" ${shown.has(boon.id) ? "checked" : ""}>${boon.name}</label>`).join("");
     if (!recommendation) $("purge-options").open = false;
   }
-  const tieReasons = $("purge-tie-reasons");
-  tieReasons.hidden = !tied;
-  tieReasons.innerHTML = tied ? leaders.map(pick =>
-    `<li id="purge-impact-${pick.boon.id}"><strong>${pick.boon.name}</strong> ${purgeImpact(pick)}</li>`).join("") : "";
-  if (tied) {
-    const offerHint = visible.length ? "Você pode vender qualquer uma das destacadas." : "Venda uma das destacadas se aparecer na Pool.";
-    $("purge-reason").textContent = `${leaders.length} bênçãos empatadas na melhor prioridade. ${offerHint}`;
-  } else if (recommendation) {
-    const offerHint = visible.length ? "" : " se aparecer na Pool";
-    $("purge-reason").textContent = `Venda ${recommendation.boon.name}${offerHint}. ${purgeImpact(recommendation)}`;
-  }
+  const summary = leaders.length > 1 ? `${leaders.length} sugestões empatadas` : "Venda sugerida";
+  $("purge-reason").textContent = recommendation ?
+    `${summary} · ${visible.length ? "entre as opções marcadas" : "se disponível na Pool"}` : "";
 }
 
 function renderRunSearch() {
@@ -949,38 +1081,57 @@ $("gods").innerHTML = [...Object.keys(gods), hammer].map(id => {
   const [name, icon, accent] = reward(id);
   return `
   <button type="button" class="god-button" data-god="${id}" style="--god:${accent}">
-    <span class="god-icon" aria-hidden="true">${icon}</span><span>${name}</span><span class="god-count"></span>
+    ${renderIcon(icon, "god-icon")}<span>${name}</span><span class="god-count"></span>
   </button>`;
 }).join("");
 $("forecast-god").innerHTML = '<option value="">Mesma divindade</option>' +
   Object.entries(gods).map(([id, [name]]) => `<option value="${id}">${name}</option>`).join("");
+$("encounter-source").innerHTML = [...Object.keys(gods), hammer]
+  .map(id => `<option value="${id}">${reward(id)[0]}</option>`).join("");
 
-function selectGod(god) {
-  const isHammer = god === hammer;
-  if (god === (state.hammerEncounter ? hammer : state.god)) return;
-  if (state.hammerEncounter !== isHammer) {
+function selectCatalogGod(god) {
+  if (state.catalogGod === god) return;
+  if ((state.catalogGod === hammer) !== (god === hammer)) {
     $("search").value = "";
     $("status").value = "";
   }
-  state.hammerEncounter = isHammer;
-  if (!isHammer) {
-    state.god = god;
-    if (location.hash === "#martelo") history.replaceState(null, "", "#checklist");
-  } else if (location.hash === "#bencaos") {
+  state.catalogGod = god;
+  if ((location.hash === "#martelo" && god !== hammer) || (location.hash === "#bencaos" && god === hammer)) {
     history.replaceState(null, "", "#checklist");
   }
-  if (!inShop()) offered = [];
+  persist(state);
+  renderCatalog();
+  $("catalog-list").scrollTop = 0;
+}
+
+function enterEncounter(god) {
+  comparingEncounter = true;
+  offered = [];
+  state.hammerEncounter = god === hammer;
+  if (!state.hammerEncounter) state.god = god;
   save();
   update();
-  $("recommendations").scrollTop = 0;
-  $("catalog-list").scrollTop = 0;
 }
 
 $("gods").addEventListener("click", event => {
   const button = event.target.closest("[data-god]");
-  if (button) selectGod(button.dataset.god);
+  if (button) selectCatalogGod(button.dataset.god);
 });
-$("open-plan").addEventListener("click", showPlan);
+$("open-encounter").addEventListener("click", () => {
+  comparingEncounter = true;
+  renderRunPane();
+  $("encounter-source").focus();
+});
+$("encounter-source").addEventListener("change", event => enterEncounter(event.target.value));
+$("back-room").addEventListener("click", () => {
+  if (inShop()) {
+    updateShop({ ...state.shop, pending: "", revealed: "" }, "shop-heading");
+  } else {
+    comparingEncounter = false;
+    renderRunPane();
+    $("doors-heading").focus();
+  }
+});
 $("export-progress").addEventListener("click", exportProgress);
 $("choose-backup").addEventListener("click", () => $("backup-file").click());
 $("backup-file").addEventListener("change", previewBackup);
@@ -991,14 +1142,17 @@ $("cancel-backup").addEventListener("click", () => {
   $("choose-backup").focus();
 });
 $("run-plan").addEventListener("click", showPlan);
-$("forecast-god").addEventListener("change", () => {
-  renderRank();
-  $("recommendations").scrollTop = 0;
-});
+for (const control of ["forecast-god", "forecast-target", "forecast-type", "forecast-bonus"]) {
+  $(control).addEventListener("change", () => {
+    renderRank();
+    $("recommendations").scrollTop = 0;
+  });
+}
 $("forecast-help").addEventListener("click", () => openDialog("forecast", "Como a chance é calculada", `
-  <p>A estimativa é para um encontro com a divindade selecionada, com três opções. A fração mostra quantas bênçãos inéditas estão entre as elegíveis sem trocas. Cada escolha simulada atualiza a coleção, os espaços ocupados e os pré-requisitos.</p>
+  <p>A estimativa vale para uma oferta da divindade selecionada. A fração indica quantas inéditas estão entre as elegíveis sem trocas. O Pacto pode reduzir quantas opções ficam disponíveis depois do sorteio. Cada escolha recalcula a pool, e uma bênção-alvo selecionada passa a pesar no score pela própria chance.</p>
   <p>Core inclui Ataque, Especial, Arremesso, Esquiva e Chamado. O grupo prioritário do sorteio usa Ataque, Especial, Esquiva e os Arremessos definidos por cada divindade. Quando um espaço prioritário já está ocupado, o modelo reserva uma opção para os espaços prioritários livres. Com todos livres, pode reservar até três.</p>
-  <p>O restante é sorteado sem repetição e com pesos iguais. O modelo usa 10% para uma troca quando há candidata e supõe que a raridade da bênção ocupante permite a troca. Rolagens de raridade, pesos de bênçãos vinculadas, trocas de último recurso, rerrolagens, reduções de opções e regras de salas especiais ficam fora da estimativa.</p>
+  <p>O modelo dá prioridade a certas bênçãos vinculadas e separa o sorteio de Lendárias e Duplas. Gods’ Legacy, o Keepsake olímpico da divindade e os bônus temporários informados alteram essa rolagem. Trial of the Gods exclui Duplas. Dark Foresight altera o alvo de louros dourados nas salas.</p>
+  <p>O modelo usa 10% para uma troca quando há candidata e supõe que a raridade permite a troca. Outras variações de raridade e sala, rerrolagens e trocas de último recurso ficam fora da estimativa.</p>
 `));
 $("run-search").addEventListener("input", renderRunSearch);
 $("purge-options-list").addEventListener("change", () => renderActive({ refreshOptions: false }));
@@ -1028,9 +1182,18 @@ document.addEventListener("click", event => {
   if (!button) return;
   const { detail, pick, runToggle, remove, planGod, roomGod, equipKeepsake, useGuarantee, buy } = button.dataset;
   if (button.dataset.pane) selectPane(button.dataset.pane);
+  if (button.classList.contains("purge-info")) {
+    const tooltip = $(button.getAttribute("popovertarget"));
+    const bounds = button.getBoundingClientRect();
+    const width = Math.min(320, window.innerWidth - 24);
+    tooltip.style.left = `${Math.min(Math.max(12, bounds.left), window.innerWidth - width - 12)}px`;
+    tooltip.style.top = bounds.bottom + 120 < window.innerHeight ? `${bounds.bottom + 6}px` : "auto";
+    tooltip.style.bottom = tooltip.style.top === "auto" ? `${window.innerHeight - bounds.top + 6}px` : "auto";
+  }
   if (button.id === "enter-shop") {
     clearDoors();
     state.hammerEncounter = false;
+    comparingEncounter = false;
     updateShop({ stock: [], pending: "", revealed: "" }, "shop-heading");
   }
   if (button.id === "leave-shop") updateShop(null, "doors-heading");
@@ -1050,20 +1213,15 @@ document.addEventListener("click", event => {
   }
   if (roomGod) {
     clearDoors();
-    offered = [];
-    if (roomGod === hammer) state.hammerEncounter = true;
-    else {
-      state.hammerEncounter = false;
-      state.god = roomGod;
-    }
-    save();
-    update();
+    enterEncounter(roomGod);
     $(roomGod === hammer && !state.weapon ? "hammer-weapon" : "encounter-heading").focus();
   }
   if (planGod) {
-    selectGod(planGod);
-    selectPane($("run-view").hidden ? "home-encounter" : "run-rewards");
     dialog.close();
+    if (location.hash !== "#tentativa") history.pushState(null, "", "#tentativa");
+    if (!inShop()) enterEncounter(planGod);
+    showView();
+    selectPane("run-rewards");
     (inShop() && !encounterGod() ? $("shop-heading") : $("open-offers")).focus();
   }
   if (detail) showDetails(byId[detail]);
@@ -1074,10 +1232,11 @@ document.addEventListener("click", event => {
       updateShop({ stock, pending: "", revealed: "" }, "shop-heading");
     } else {
       offered = [];
+      comparingEncounter = false;
       clearDoors();
       save();
       update();
-      ($("run-view").hidden ? $("open-offers") : $("doors-heading")).focus();
+      $("doors-heading").focus();
     }
   }
   if (runToggle || remove) {

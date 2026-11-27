@@ -3,52 +3,52 @@
 export const gods = {
   "Aphrodite": [
     "Afrodite",
-    "♡",
+    "Heart",
     "#ef9ab2"
   ],
   "Ares": [
     "Ares",
-    "†",
+    "Swords",
     "#f08a77"
   ],
   "Artemis": [
     "Ártemis",
-    "☾",
+    "BowArrow",
     "#a4c790"
   ],
   "Athena": [
     "Atena",
-    "◇",
+    "Shield",
     "#ecc589"
   ],
   "Demeter": [
     "Deméter",
-    "❄",
+    "Snowflake",
     "#9bc9dc"
   ],
   "Dionysus": [
     "Dionísio",
-    "✿",
+    "Wine",
     "#cc9cde"
   ],
   "Hermes": [
     "Hermes",
-    "≋",
+    "Feather",
     "#eab280"
   ],
   "Poseidon": [
     "Poseidon",
-    "♆",
+    "Waves",
     "#82cbba"
   ],
   "Zeus": [
     "Zeus",
-    "ϟ",
+    "Zap",
     "#f3ca78"
   ],
   "Chaos": [
     "Caos",
-    "◉",
+    "Eclipse",
     "#b6a4d9"
   ]
 };
