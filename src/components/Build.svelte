@@ -1,0 +1,126 @@
+<script lang="ts">
+  import { boons, hammerUpgrades } from "../../data.js";
+  import { byId, comparePurgePriority, rankPurges } from "../../planner.js";
+  import type { Checklist } from "../checklist.svelte";
+  import type { Collectible, Purge, Setting } from "../domain";
+  import { aspectOptions, byName, equipmentName, godNames, matches, settings, summarize } from "../progress";
+  import Badge from "./Badge.svelte";
+  import Icon from "./Icon.svelte";
+
+  let { model }: { model: Checklist } = $props();
+  let ranked = $derived(model.inRun && model.pane === "run-build" ? rankPurges(model.context) : []);
+  let shown = $derived(ranked.filter(({ boon }) => model.purgeOffers.includes(boon.id)));
+  let candidates = $derived(shown.length ? shown : ranked);
+  let recommendation = $derived(candidates[0]);
+  let leaders = $derived(recommendation ? candidates.filter(item => recommendation && comparePurgePriority(item, recommendation) === 0) : []);
+  let suggestions = $derived(new Map(leaders.map(item => [item.boon.id, item])));
+  let active = $derived(model.progress.run.map(id => byId[id]).filter((entry): entry is Collectible => Boolean(entry)).sort(byName));
+  let entries = $derived([...boons, ...hammerUpgrades.filter(entry => entry.weapon === model.progress.weapon)]);
+  let results = $derived(model.runSearch.trim()
+    ? entries.filter(entry => !model.progress.run.includes(entry.id) && matches(entry, model.runSearch)).slice(0, 12) : []);
+
+  $effect(() => {
+    if (model.inRun && model.pane === "run-build" && !recommendation) model.purgeOpen = false;
+  });
+
+  function impact({ affected, activeDependencies }: Purge) {
+    return (affected.length ? "Dificulta conseguir " + summarize(affected) + "."
+      : "Preserva os pré-requisitos das bênçãos que faltam na checklist.") +
+      (activeDependencies.length ? " É pré-requisito de " + summarize(activeDependencies) + " na tentativa." : "");
+  }
+
+  function positionTooltip(button: HTMLButtonElement, id: string) {
+    const tooltip = document.getElementById(id);
+    if (!tooltip) return;
+    const bounds = button.getBoundingClientRect();
+    const width = Math.min(320, window.innerWidth - 24);
+    tooltip.style.left = Math.min(Math.max(12, bounds.left), window.innerWidth - width - 12) + "px";
+    tooltip.style.top = bounds.bottom + 120 < window.innerHeight ? (bounds.bottom + 6) + "px" : "auto";
+    tooltip.style.bottom = tooltip.style.top === "auto" ? (window.innerHeight - bounds.top + 6) + "px" : "auto";
+  }
+
+  function markPurge(id: string, checked: boolean) {
+    model.purgeOffers = checked ? [...model.purgeOffers, id] : model.purgeOffers.filter(entry => entry !== id);
+  }
+
+  function optionLabel(key: Setting, option: string) {
+    if (key === "godsLegacy" || key === "darkForesight" || key === "approvalProcess") return option === "0" ? "0 · Inativo" : option;
+    if (key === "weapon" && !option) return "Selecione a arma";
+    return equipmentName(option);
+  }
+</script>
+
+<section class="run-panel" aria-labelledby="build-heading">
+  <h2 id="build-heading" tabindex="-1">Recompensas ativas</h2>
+  <div class="active-list" id="active-list">
+    {#each active as entry (entry.id)}
+      {@const suggestion = suggestions.get(entry.id)}
+      <div class="active-reward" class:purge-suggestion={Boolean(suggestion)}>
+        <button class="token" type="button" data-remove={entry.id} aria-label={"Retirar " + entry.name + " da tentativa"}
+          onclick={() => model.toggleActive(entry)}>{entry.name} <Icon name="X" /></button>
+        {#if suggestion}
+          {@const message = impact(suggestion)}
+          {@const id = "purge-impact-" + entry.id}
+          <button class="purge-info" type="button" aria-label={"Justificativa de venda para " + entry.name}
+            title={message} aria-describedby={id} popovertarget={id}
+            onclick={event => positionTooltip(event.currentTarget, id)}><Icon name="Coins" /></button>
+          <div class="purge-tooltip" popover="auto" role="tooltip" {id}>{message}</div>
+        {/if}
+      </div>
+    {:else}
+      <p class="muted">Nenhuma recompensa registrada nesta tentativa.</p>
+    {/each}
+  </div>
+  <div class="purge-panel" id="purge-panel" hidden={!recommendation}>
+    <h3>Pool of Purging <small>Underworld Customs</small></h3>
+    <p class="muted" id="purge-reason" role="status">{recommendation
+      ? (leaders.length > 1 ? leaders.length + " sugestões empatadas" : "Venda sugerida") +
+        (shown.length ? " · entre as opções marcadas" : " · se disponível na Pool") : ""}</p>
+    <details id="purge-options" bind:open={model.purgeOpen}>
+      <summary>Informar opções da Pool</summary>
+      <div class="purge-options-list" id="purge-options-list" role="group" aria-label="Bênçãos oferecidas pela Pool of Purging">
+        {#each ranked.map(item => item.boon).sort(byName) as boon (boon.id)}
+          <label><input type="checkbox" value={boon.id} checked={model.purgeOffers.includes(boon.id)}
+            onchange={event => markPurge(boon.id, event.currentTarget.checked)}>{boon.name}</label>
+        {/each}
+      </div>
+    </details>
+  </div>
+  <label class="add-label" for="run-search">Adicionar bênção ou melhoria do martelo</label>
+  <input type="search" id="run-search" placeholder="Buscar pelo nome" bind:value={model.runSearch}>
+  <div class="option-list" id="run-results">
+    {#each results as entry (entry.id)}
+      <button class="option token" type="button" data-run-toggle={entry.id} onclick={() => model.toggleActive(entry)}>
+        <span>{entry.name}<small>{godNames(entry)}</small></span><Badge type={entry.type} />
+      </button>
+    {:else}
+      {#if model.runSearch.trim()}<p class="empty">Nenhuma recompensa disponível com esse nome.</p>{/if}
+    {/each}
+  </div>
+</section>
+<details class="run-panel" id="run-setup" bind:open={model.settingsOpen}>
+  <summary>Configuração da tentativa</summary>
+  <div id="run-settings">
+    {#each settings as group (group.heading)}
+      <div class="setting-group">
+        <h3>{group.heading}</h3>
+        <p class="setting-place">{group.place}</p>
+        {#if group.instructions}<p class="setting-help">{group.instructions}</p>{/if}
+        <div class="settings">
+          {#each group.fields as { key, label, options, help } (key)}
+            <div>
+              <label for={"setting-" + key}>{label}</label>
+              <select id={"setting-" + key} value={model.progress[key]} aria-describedby={"setting-help-" + key}
+                onchange={event => model.setSetting(key, event.currentTarget.value)}>
+                {#each key === "aspect" ? aspectOptions(model.progress.weapon) : options as option (option)}
+                  <option value={option}>{optionLabel(key, option)}</option>
+                {/each}
+              </select>
+              <p class="setting-help" id={"setting-help-" + key}>{help}</p>
+            </div>
+          {/each}
+        </div>
+      </div>
+    {/each}
+  </div>
+</details>

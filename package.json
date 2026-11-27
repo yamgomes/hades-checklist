@@ -4,16 +4,22 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "start": "node server.js",
-    "dev": "node --watch server.js --dev",
+    "start": "npm run build:web && vite preview",
+    "dev": "vite",
     "test": "node --test planner.test.js",
-    "build:web": "node build-web.js",
+    "build:web": "vite build",
     "tauri": "tauri",
     "desktop:dev": "tauri dev",
-    "desktop:build": "tauri build"
+    "desktop:build": "tauri build",
+    "check": "svelte-check --tsconfig ./tsconfig.json"
   },
   "devDependencies": {
-    "@tauri-apps/cli": "^2.12.6"
+    "@sveltejs/vite-plugin-svelte": "^7.3.2",
+    "@tauri-apps/cli": "^2.12.6",
+    "svelte": "^5.59.2",
+    "svelte-check": "^4.7.8",
+    "typescript": "^6.0.3",
+    "vite": "^8.4.0"
   },
   "dependencies": {
     "lucide-static": "^1.81.0"

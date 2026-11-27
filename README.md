@@ -21,7 +21,7 @@ O modelo usa a pool elegível, os espaços ocupados, prioridades vinculadas e um
 
 ## Windows com Tauri
 
-Para gerar o instalador, instale o Node.js e siga os [pré-requisitos do Tauri](https://v2.tauri.app/start/prerequisites/) para Windows, incluindo Rust com a toolchain MSVC e as ferramentas de compilação C++.
+Para gerar o instalador, use Node.js 20.19+ na linha 20, 22.12+ na linha 22 ou 24+. Siga os [pré-requisitos do Tauri](https://v2.tauri.app/start/prerequisites/) para Windows, incluindo Rust com a toolchain MSVC e as ferramentas de compilação C++.
 
 ```powershell
 npm.cmd ci
@@ -30,4 +30,12 @@ npm.cmd run desktop:build
 
 O instalador NSIS fica em `src-tauri/target/release/bundle/nsis/`. Após instalar, abra **Códice das Bênçãos** pelo menu Iniciar. O aplicativo instalado usa os arquivos empacotados e funciona offline sem iniciar o servidor web.
 
-Para desenvolver no navegador, use `npm.cmd run dev`. Para desenvolver na janela desktop com hot reload, use `npm.cmd run desktop:dev`, que inicia o servidor local na porta 4173. Encerre uma instância de desenvolvimento que já esteja nessa porta antes de executar o segundo comando.
+## Desenvolvimento
+
+- `npm.cmd run dev` inicia o Vite em `http://127.0.0.1:4173` com atualização automática. Use `npm.cmd run desktop:dev` para desenvolver na janela do Tauri. Ambos usam a mesma porta.
+- `npm.cmd run check` verifica os tipos TypeScript e os componentes Svelte. `npm.cmd test` executa os testes do planejador.
+- `npm.cmd run build:web` gera os arquivos estáticos em `dist/`. `npm.cmd start` compila e serve uma prévia local desses arquivos.
+
+O frontend usa Svelte com TypeScript estrito em `src/`. O motor de cálculo e o catálogo continuam nos módulos `planner.js` e `data.js`, com declarações de tipos para o frontend. O progresso continua na chave `hades-checklist-v1`, e os backups exportados continuam na versão 1.
+
+Uma cópia do frontend anterior à migração está em [`legacy/`](./legacy/README.md).

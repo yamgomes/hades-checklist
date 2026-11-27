@@ -1,0 +1,304 @@
+import { tick } from "svelte";
+import { keepsakeGods, weapons } from "../data.js";
+import { byId, nameOf, withBoon } from "../planner.js";
+import type { Collectible, Door, Progress, Reward, Setting, Shop, ShopOffer, Weapon } from "./domain";
+import { Planner } from "./planning";
+import { isWeapon, loadProgress, storeProgress } from "./progress";
+
+export type Pane = "run-rewards" | "run-build" | "run-break";
+export type DialogContent =
+  { kind: "detail"; entry: Collectible } | { kind: "offers" | "plan" | "forecast" };
+
+interface AttemptSnapshot {
+  saved: Pick<Progress, "run" | "spentKeepsakes" | "shop" | "hammerEncounter">;
+  comparing: boolean;
+  offered: string[];
+  doors: Door[];
+  search: string;
+  purgeOffers: string[];
+}
+
+export async function focus(id: string, preventScroll = false) {
+  await tick();
+  document.getElementById(id)?.focus({ preventScroll });
+}
+
+export class Checklist {
+  private initial = loadProgress();
+  progress = $state<Progress>(this.initial.progress);
+  storageAvailable = $state(this.initial.available);
+  hash = $state(location.hash);
+  pane = $state<Pane>("run-rewards");
+  dialog = $state<DialogContent | null>(null);
+  settingsOpen = $state(false);
+  doors = $state<Door[]>([]);
+  offered = $state<string[]>([]);
+  comparing = $state(false);
+  resetNotice = $state(false);
+  previous = $state<AttemptSnapshot>();
+  runSearch = $state("");
+  purgeOpen = $state(false);
+  purgeOffers = $state<string[]>([]);
+  notice = $state("");
+  private noticeTimer: ReturnType<typeof setTimeout> | undefined;
+  readonly planner = new Planner();
+
+  inRun = $derived(this.hash === "#tentativa");
+  inShop = $derived(this.inRun && this.progress.shop !== null);
+  selectedReward = $derived<Reward>(this.progress.hammerEncounter ? "Hammer" : this.progress.god);
+  encounter = $derived(this.inShop
+    ? this.progress.shop?.pending === "Random" ? this.progress.shop.revealed : this.progress.shop?.pending || ""
+    : this.selectedReward);
+  collected = $derived(new Set(this.progress.collected));
+  held = $derived(new Set([
+    ...this.progress.run, this.progress.presence, this.progress.cast,
+    this.progress.aspect, this.progress.keepsake, this.progress.weapon
+  ].filter(Boolean)));
+  modifiers = $derived({
+    godsLegacy: Number(this.progress.godsLegacy),
+    approvalProcess: Number(this.progress.approvalProcess)
+  });
+  context = $derived({
+    weapon: this.progress.weapon, aspect: this.progress.aspect,
+    collected: this.collected, held: this.held, modifiers: this.modifiers
+  });
+
+  save(keepResetNotice = false) {
+    if (!keepResetNotice) {
+      this.previous = undefined;
+      this.resetNotice = false;
+    }
+    this.storageAvailable = storeProgress(this.progress);
+  }
+
+  importProgress(progress: Progress) {
+    this.storageAvailable = storeProgress(progress);
+    if (!this.storageAvailable) return false;
+    this.progress = progress;
+    this.previous = undefined;
+    this.resetNotice = false;
+    this.clearRoom();
+    this.clearBuildInputs();
+    this.notify("Progresso importado.");
+    return true;
+  }
+
+  private clearRoom() {
+    this.offered = [];
+    this.comparing = false;
+    this.doors = [];
+  }
+
+  private clearBuildInputs() {
+    this.runSearch = "";
+    this.purgeOffers = [];
+    this.purgeOpen = false;
+  }
+
+  notify(message: string) {
+    this.notice = message;
+    clearTimeout(this.noticeTimer);
+    this.noticeTimer = setTimeout(() => { this.notice = ""; }, 4100);
+  }
+
+  onHashChange(moveFocus: boolean) {
+    this.hash = location.hash;
+    if (this.hash === "#martelo") this.selectCatalog("Hammer", false);
+    if (this.hash === "#bencaos" && this.progress.catalogGod === "Hammer") this.selectCatalog(this.progress.god, false);
+    if (!moveFocus) return;
+    if (this.inRun) void focus("run-title", true);
+    else if (["#martelo", "#bencaos", "#catalog-heading"].includes(this.hash)) void focus("catalog-heading");
+    else void focus("home-title", true);
+  }
+
+  selectCatalog(id: Reward, adjustHash = true) {
+    if (this.progress.catalogGod === id) return;
+    this.progress.catalogGod = id;
+    if (adjustHash && ((this.hash === "#martelo" && id !== "Hammer") || (this.hash === "#bencaos" && id === "Hammer"))) {
+      history.replaceState(null, "", "#checklist");
+      this.hash = location.hash;
+    }
+    this.storageAvailable = storeProgress(this.progress);
+  }
+
+  private goToRun(pane: Pane) {
+    if (!this.inRun) history.pushState(null, "", "#tentativa");
+    this.hash = location.hash;
+    this.pane = pane;
+  }
+
+  selectPlanGod(god: Reward) {
+    this.goToRun("run-rewards");
+    if (!this.inShop) this.enterEncounter(god);
+    void focus(this.inShop && !this.encounter ? "shop-heading" : "open-offers");
+  }
+
+  showSetup() {
+    this.goToRun("run-build");
+    this.settingsOpen = true;
+    void focus("setting-presence");
+  }
+
+  setCollected(id: string, checked: boolean) {
+    this.progress.collected = checked ? [...this.progress.collected, id] : this.progress.collected.filter(item => item !== id);
+    this.save();
+  }
+
+  setEquipment(weapon: Weapon | "", aspect: string) {
+    if (weapon !== this.progress.weapon) {
+      this.progress.run = this.progress.run.filter(id => {
+        const entry = byId[id];
+        return entry?.type !== "hammer" || entry.weapon === weapon;
+      });
+      this.offered = [];
+    }
+    this.progress.weapon = weapon;
+    this.progress.aspect = aspect;
+  }
+
+  setSetting(key: Setting, value: string) {
+    if (key === "weapon") {
+      const weapon = isWeapon(value) ? value : "";
+      this.setEquipment(weapon, weapon ? "Zagreus" : "Other_Aspect");
+    } else this.progress[key] = value;
+    this.save();
+  }
+
+  setDoor(id: Door, checked: boolean) {
+    this.doors = checked ? [...this.doors, id] : this.doors.filter(door => door !== id);
+  }
+
+  enterEncounter(reward: Reward) {
+    this.comparing = true;
+    this.offered = [];
+    this.progress.hammerEncounter = reward === "Hammer";
+    if (reward !== "Hammer") this.progress.god = reward;
+    this.save();
+  }
+
+  enterRoom(reward: Reward) {
+    this.doors = [];
+    this.enterEncounter(reward);
+    void focus(reward === "Hammer" && !this.progress.weapon ? "hammer-weapon" : "encounter-heading");
+  }
+
+  enterShop() {
+    this.clearRoom();
+    this.progress.hammerEncounter = false;
+    this.updateShop({ stock: [], pending: "", revealed: "" }, "shop-heading");
+  }
+
+  updateShop(shop: Shop | null, focusId: string) {
+    this.progress.shop = shop;
+    this.offered = [];
+    this.save();
+    void focus(focusId);
+  }
+
+  setStock(id: ShopOffer, checked: boolean) {
+    const shop = this.progress.shop;
+    if (!shop) return;
+    shop.stock = checked ? [...shop.stock, id] : shop.stock.filter(item => item !== id);
+    this.save();
+  }
+
+  buy(id: ShopOffer) {
+    const shop = this.progress.shop;
+    if (shop) this.updateShop({ ...shop, pending: id, revealed: "" }, id === "Random" ? "shop-reveal" : "encounter-heading");
+  }
+
+  backToRoom() {
+    const shop = this.progress.shop;
+    if (this.inShop && shop) {
+      this.updateShop({ ...shop, pending: "", revealed: "" }, "shop-heading");
+    } else {
+      this.comparing = false;
+      void focus("doors-heading");
+    }
+  }
+
+  private register(entry: Collectible, collect: boolean) {
+    if (entry.type === "hammer" && entry.weapon !== this.progress.weapon) this.setEquipment(entry.weapon, "Other_Aspect");
+    const previous = this.progress.run;
+    this.progress.run = [...withBoon(new Set(previous), entry)];
+    if (collect && !this.collected.has(entry.id)) this.progress.collected.push(entry.id);
+    const removed = previous.find(id => !this.progress.run.includes(id));
+    this.notify(removed
+      ? entry.name + " substituiu " + (nameOf(removed) ?? removed) + " nesta tentativa."
+      : entry.name + " registrada na tentativa.");
+  }
+
+  pick(entry: Collectible) {
+    this.register(entry, true);
+    const shop = this.progress.shop;
+    if (this.inShop && shop) {
+      const stock = shop.stock.filter(id => id !== shop.pending);
+      this.updateShop({ stock, pending: "", revealed: "" }, "shop-heading");
+    } else {
+      this.clearRoom();
+      this.save();
+      void focus("doors-heading");
+    }
+  }
+
+  toggleActive(entry: Collectible, focusSearch = true) {
+    if (this.progress.run.includes(entry.id)) {
+      this.progress.run = this.progress.run.filter(id => id !== entry.id);
+      this.notify(entry.name + " retirada da tentativa.");
+    } else this.register(entry, false);
+    this.save();
+    if (focusSearch) void focus("run-search");
+  }
+
+  markKeepsake(id: string, checked: boolean) {
+    this.progress.spentKeepsakes = checked
+      ? [...this.progress.spentKeepsakes, id] : this.progress.spentKeepsakes.filter(item => item !== id);
+    this.save();
+  }
+
+  swapKeepsake(id: string) {
+    const current = this.progress.keepsake;
+    const spent = this.progress.spentKeepsakes;
+    if (current === id || spent.includes(id)) return;
+    if (Object.hasOwn(keepsakeGods, current) && !spent.includes(current)) spent.push(current);
+    this.progress.keepsake = id;
+    this.save();
+    void focus("keepsake-current");
+  }
+
+  newRun() {
+    const { run, spentKeepsakes, shop, hammerEncounter } = $state.snapshot(this.progress);
+    if (run.length || spentKeepsakes.length || shop || hammerEncounter || this.comparing || this.offered.length || this.doors.length) {
+      this.previous = {
+        saved: { run, spentKeepsakes, shop, hammerEncounter }, comparing: this.comparing,
+        offered: [...this.offered], doors: [...this.doors], search: this.runSearch, purgeOffers: [...this.purgeOffers]
+      };
+    }
+    Object.assign(this.progress, { run: [], spentKeepsakes: [], shop: null, hammerEncounter: false });
+    this.clearRoom();
+    this.clearBuildInputs();
+    this.save(true);
+    this.pane = "run-rewards";
+    this.resetNotice = true;
+    void focus("reset-status");
+  }
+
+  undoRun() {
+    if (!this.previous) return;
+    const { saved, comparing, offered, doors, search, purgeOffers } = this.previous;
+    Object.assign(this.progress, saved);
+    this.offered = offered;
+    this.comparing = comparing;
+    this.doors = doors;
+    this.runSearch = search;
+    this.purgeOffers = purgeOffers;
+    this.save();
+    this.notify("Tentativa anterior restaurada.");
+    void focus("new-run");
+  }
+
+  dispose() {
+    clearTimeout(this.noticeTimer);
+    this.planner.dispose();
+  }
+}

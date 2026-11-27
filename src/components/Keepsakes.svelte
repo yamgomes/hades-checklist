@@ -1,0 +1,64 @@
+<script lang="ts">
+  import { conditions, gods, keepsakeGods } from "../../data.js";
+  import { focus, type Checklist } from "../checklist.svelte";
+  import type { RankedKeepsake } from "../domain";
+  import { startPlanning, type PanelResult } from "../planning";
+  import PlanningStatus from "./PlanningStatus.svelte";
+  import Reason from "./Reason.svelte";
+
+  let { model }: { model: Checklist } = $props();
+  const keepsakes = Object.keys(keepsakeGods);
+  let current = $derived(model.progress.keepsake);
+  let spent = $derived(new Set(model.progress.spentKeepsakes));
+  let historyOpen = $state(false);
+  let result = $state.raw<PanelResult<RankedKeepsake[]>>({ status: "loading" });
+
+  $effect(() => {
+    if (!model.inRun || model.pane !== "run-break") return;
+    return startPlanning(model.planner, "keepsakes", { ...model.context, current, spent }, value => { result = value; });
+  });
+
+  function useGuarantee() {
+    model.markKeepsake(current, true);
+    historyOpen = true;
+    void focus("spent-" + current);
+  }
+</script>
+
+<section class="run-panel keepsake-panel" aria-labelledby="keepsake-heading">
+  <h2 id="keepsake-heading">Troca de Keepsake</h2>
+  <p class="keepsake-current" id="keepsake-current" tabindex="-1">Equipado no app: {conditions[current] ?? "Outra ou nenhuma"}{spent.has(current) ? " · garantia já usada" : ""}</p>
+  <button class="text-button" type="button" id="use-current-guarantee" hidden={!keepsakeGods[current] || spent.has(current)}
+    onclick={useGuarantee}>Marcar garantia como usada</button>
+  <h3 class="keepsake-swap-heading">Sugestões de troca</h3>
+  <div id="keepsake-swaps" aria-busy={result.status === "loading"}>
+    <PlanningStatus status={result.status} />
+    {#if result.status === "ready"}
+      {#each result.value.slice(0, 3) as { keepsake, god, best }, index (keepsake)}
+        {#if best}
+          <article class="keepsake-swap" class:best={index === 0}>
+            <h4>{conditions[keepsake]} <span class="muted">· {gods[god][0]}</span></h4>
+            <p class="muted">Equipe para atrair {gods[god][0]} e procure <strong>{best.boon.name}</strong>.</p>
+            <ul class="reasons"><Reason label="Libera" entries={best.unlocks} /><Reason label="Aproxima" entries={best.advances} /></ul>
+            <button class="button" type="button" onclick={() => model.swapKeepsake(keepsake)}>Equipei {conditions[keepsake]}</button>
+          </article>
+        {/if}
+      {:else}
+        <p class="muted">Nenhuma troca disponível ajuda a avançar a checklist agora.</p>
+      {/each}
+    {/if}
+  </div>
+  <details class="keepsake-help">
+    <summary>Regras da troca</summary>
+    <p class="muted">Libere <b>Keepsake Collection, Regional</b> no House Contractor para usar o mostruário entre regiões. Cada Keepsake olímpico garante uma oferta elegível por tentativa. Um Keepsake retirado só pode ser reequipado na próxima tentativa.</p>
+  </details>
+  <details id="keepsake-history" bind:open={historyOpen}>
+    <summary>Garantias já usadas ou Keepsakes retirados</summary>
+    <p class="muted">Marque a garantia quando ela já tiver aparecido no jogo. As trocas registradas aqui marcam automaticamente o Keepsake anterior.</p>
+    <div class="keepsake-history-list" id="keepsake-history-list">
+      {#each keepsakes as id (id)}
+        <label class="check-control"><input type="checkbox" id={"spent-" + id} checked={spent.has(id)} onchange={event => model.markKeepsake(id, event.currentTarget.checked)}> {conditions[id]}</label>
+      {/each}
+    </div>
+  </details>
+</section>

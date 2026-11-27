@@ -1,0 +1,19 @@
+import type { Collectible, Forecast, Opening, Pick, Purge, Requirement, Setup, Weapon } from "./src/domain";
+
+export const byId: Readonly<Record<string, Collectible | undefined>>;
+export function nameOf(id: string): string | undefined;
+export function blocked(boon: Collectible, held: ReadonlySet<string>): string[];
+export function unmet(boon: Collectible, held: ReadonlySet<string>): (Requirement & { missing: number })[];
+export function withBoon(held: ReadonlySet<string>, boon: Collectible): Set<string>;
+export function groupPicksByPriority(ranked: Pick[]): Pick[][];
+export function goldLaurelTarget(rank?: number): number;
+export function targetChance(forecast: Forecast, target: string): number;
+export function comparePurgePriority(a: Purge, b: Purge): number;
+export function rankPurges(context: { held: ReadonlySet<string>; collected: ReadonlySet<string> }): Purge[];
+export function recommendSetup(options: { collected: ReadonlySet<string>; current: Setup }):
+  { config: Setup; ranked: Opening[] } | undefined;
+export function recommendHammerSetup(options: {
+  collected: ReadonlySet<string>;
+  currentWeapon: Weapon | "";
+  currentAspect: string;
+}): { weapon: Weapon; aspect: string; missing: Pick[] } | undefined;

@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#181419">
+  <meta name="description" content="Checklist das bênçãos de Hades I com sugestões para completar a coleção.">
+  <title>Códice das Bênçãos · Hades I</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <!-- icon-sprite -->
+  <div class="layout">
+    <aside class="sidebar">
+      <a class="brand" href="./" aria-label="Códice das Bênçãos, início">
+        <span class="brand-mark" aria-hidden="true"><svg class="icon"><use href="#icon-BookOpen"></use></svg></span>
+        <span><strong>CÓDICE</strong><small>HADES I</small></span>
+      </a>
+      <div class="side-progress">
+        <div class="eyebrow">Sua coleção</div>
+        <div class="progress-count" id="progress-count"></div>
+        <progress id="progress" aria-label="Progresso da coleção"></progress>
+      </div>
+      <div class="eyebrow god-heading" id="god-heading">Divindades e martelo</div>
+      <nav id="gods" aria-labelledby="god-heading" tabindex="0"></nav>
+      <details class="backup-menu">
+      <summary>Dados locais</summary>
+      <p class="storage" id="storage">Progresso salvo no navegador</p>
+      <div class="backup-actions" aria-label="Backup do progresso" role="group">
+        <button class="text-button" type="button" id="export-progress">Exportar progresso</button>
+        <button class="text-button" type="button" id="choose-backup">Importar progresso</button>
+        <input type="file" id="backup-file" accept=".json,application/json" hidden>
+        <p id="backup-error" role="status" hidden></p>
+        <div id="backup-preview" hidden>
+          <p id="backup-summary"></p>
+          <button class="text-button" type="button" id="confirm-backup">Substituir progresso</button>
+          <button class="text-button" type="button" id="cancel-backup">Cancelar</button>
+        </div>
+      </div>
+      </details>
+    </aside>
+    <main>
+      <nav class="workspace-nav" aria-label="Áreas do Códice">
+        <a class="button" id="back-home" href="#checklist" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#icon-BookOpen"></use></svg>Códice</a>
+        <a class="button" id="open-run" href="#tentativa"><svg class="icon" aria-hidden="true"><use href="#icon-Route"></use></svg>Tentativa atual <span id="run-count" aria-label="Recompensas ativas"></span></a>
+      </nav>
+      <div id="home-view">
+      <header class="page-heading">
+        <div>
+          <h1 id="home-title" tabindex="-1">Códice das <em>Bênçãos</em></h1>
+        </div>
+      </header>
+      <section class="catalog" id="catalog" aria-labelledby="catalog-heading">
+        <div class="catalog-heading">
+          <div><p class="eyebrow">Progresso permanente</p><h2 id="catalog-heading" tabindex="-1">Checklist</h2></div>
+          <label class="check-control" id="god-filter"><input type="checkbox" id="all-gods"> Todas as divindades</label>
+        </div>
+        <div class="catalog-controls">
+          <input type="search" id="search" aria-label="Buscar bênção" placeholder="Buscar bênção pelo nome">
+          <select id="category" aria-label="Tipo de bênção"><option value="">Todas as bênçãos</option><option value="normal">Comuns</option><option value="legendary">Lendárias</option><option value="duo">Duplas</option></select>
+          <select id="status" aria-label="Filtrar por progresso"><option value="">Qualquer progresso</option><option value="missing">Faltantes</option><option value="done">Coletadas</option></select>
+          <select id="catalog-weapon" aria-label="Filtrar melhorias por arma" hidden></select>
+        </div>
+        <p class="muted" id="catalog-count"></p>
+        <div id="catalog-list" role="region" aria-labelledby="catalog-heading" tabindex="0"></div>
+      </section>
+      </div>
+      <div id="run-view" hidden>
+        <header class="page-heading run-heading">
+          <div>
+            <h1 id="run-title" tabindex="-1">Tentativa <em>atual</em></h1>
+          </div>
+          <div class="page-actions">
+            <button class="button" type="button" id="run-plan">Planejar abertura</button>
+            <button class="button" type="button" id="new-run">Iniciar nova tentativa</button>
+          </div>
+        </header>
+        <section class="reset-run" id="reset-run" aria-label="Nova tentativa iniciada" hidden>
+          <p id="reset-status" role="status" tabindex="-1">Nova tentativa iniciada. As recompensas ativas foram limpas e a checklist continua salva.</p>
+          <button class="button" type="button" id="undo-reset" hidden>Desfazer</button>
+        </section>
+        <div class="section-switch" role="group" aria-label="Painéis da tentativa">
+          <button class="button" type="button" data-pane="run-rewards" aria-controls="run-rewards" aria-pressed="true">Sala</button>
+          <button class="button" type="button" data-pane="run-build" aria-controls="run-build" aria-pressed="false">Recompensas</button>
+          <button class="button" type="button" data-pane="run-break" aria-controls="run-break" aria-pressed="false">Entre regiões</button>
+        </div>
+        <div class="run-layout" id="run-layout" data-active-pane="run-rewards">
+          <div class="run-column" id="run-rewards" role="region" aria-label="Portas e encontro" tabindex="0">
+            <section class="run-panel" id="door-panel" aria-labelledby="doors-heading">
+              <header class="room-heading">
+                <h2 id="doors-heading" tabindex="-1">Próxima sala</h2>
+                <button class="button" id="open-encounter" type="button">Já estou no encontro</button>
+              </header>
+              <fieldset class="door-fieldset">
+                <legend>Marque as recompensas que apareceram nas portas</legend>
+                <div class="door-choices" id="door-choices"></div>
+                <button class="text-button" type="button" id="clear-doors" hidden>Limpar portas</button>
+              </fieldset>
+              <p class="muted" id="door-status" role="status"></p>
+              <p class="muted" id="door-forecast-context"></p>
+              <div id="door-results"></div>
+            </section>
+            <section class="run-panel shop-panel" id="shop-panel" aria-labelledby="shop-heading" hidden>
+              <h2 id="shop-heading" tabindex="-1">Loja de Charon</h2>
+              <p class="muted">Marque as bênçãos e os martelos que você pode comprar. Compras na loja não gastam a garantia de um Keepsake olímpico.</p>
+              <fieldset class="door-fieldset" id="shop-fieldset">
+                <legend>Ofertas à venda</legend>
+                <div class="door-choices" id="shop-stock"></div>
+              </fieldset>
+              <div id="shop-results"></div>
+              <div class="shop-purchase" id="shop-purchase" hidden>
+                <p id="shop-purchase-title"></p>
+                <div id="shop-reveal-control" hidden>
+                  <label for="shop-reveal">Qual divindade apareceu após a compra?</label>
+                  <select id="shop-reveal"></select>
+                </div>
+                <button class="text-button" type="button" id="cancel-purchase">Voltar às ofertas</button>
+              </div>
+              <div class="run-actions"><button class="button" type="button" id="leave-shop">Saí da loja</button></div>
+            </section>
+            <section class="encounter" id="encounter" aria-labelledby="encounter-heading" hidden>
+              <header class="room-heading encounter-navigation">
+                <button class="text-button" id="back-room" type="button">Voltar às portas</button>
+                <label id="encounter-source-control">Recompensa do encontro<select id="encounter-source"></select></label>
+              </header>
+              <div class="encounter-heading">
+                <div class="encounter-id">
+                  <span class="god-emblem" id="encounter-icon" aria-hidden="true"></span>
+                  <div><p class="eyebrow" id="encounter-context">Encontro atual</p><h2 id="encounter-heading" tabindex="-1"></h2></div>
+                </div>
+                <button class="button" type="button" id="open-offers">Informar opções da tela</button>
+              </div>
+              <div class="hammer-setup" id="hammer-setup" hidden>
+                <label>Arma equipada<select id="hammer-weapon" data-setting="weapon"></select></label>
+                <label>Weapon Aspect<select id="hammer-aspect" data-setting="aspect"></select></label>
+              </div>
+              <div class="offer-forecast" id="offer-forecast" hidden>
+                <div class="forecast-controls">
+                  <label for="forecast-god">Próximo encontro</label>
+                  <select id="forecast-god"></select>
+                  <button class="text-button" type="button" id="forecast-help">Como é calculado</button>
+                </div>
+                <p id="forecast-summary" aria-live="polite"></p>
+                <details class="forecast-settings">
+                  <summary>Alvo e condições da próxima oferta</summary>
+                  <div class="settings">
+                    <label>Bênção-alvo<select id="forecast-target"></select></label>
+                    <label>Tipo de encontro<select id="forecast-type">
+                      <option value="">Encontro normal</option>
+                      <option value="trial">Trial of the Gods</option>
+                    </select></label>
+                    <label>Bônus temporários de raridade<select id="forecast-bonus">
+                      <option value="0">Nenhum</option>
+                      <option value="10">+10 p.p. · 1 bônus ativo</option>
+                      <option value="20">+20 p.p. · 2 bônus ativos</option>
+                      <option value="30">+30 p.p. · 3 bônus ativos</option>
+                    </select></label>
+                  </div>
+                  <p class="muted">Conte Yarn of Ariadne, Refreshing Nectar e Favor de Caos já ativo que valham para a próxima oferta. Ajuste o Espelho e o Pacto em Recompensas.</p>
+                </details>
+              </div>
+              <div class="recommendation-heading">
+                <h3 id="rank-heading">Lista de prioridade</h3>
+                <button class="text-button" id="clear-offers" type="button" hidden>Limpar opções</button>
+              </div>
+              <p class="muted" id="rank-hint"></p>
+              <div class="recommendations" id="recommendations" role="region" aria-labelledby="rank-heading" tabindex="0"></div>
+            </section>
+          </div>
+          <div class="run-column" id="run-build" role="region" aria-label="Recompensas ativas e configuração" tabindex="0" hidden>
+            <section class="run-panel" aria-labelledby="build-heading">
+              <h2 id="build-heading" tabindex="-1">Recompensas ativas</h2>
+              <div class="active-list" id="active-list"></div>
+              <div class="purge-panel" id="purge-panel" hidden>
+                <h3>Pool of Purging <small>Underworld Customs</small></h3>
+                <p class="muted" id="purge-reason" role="status"></p>
+                <details id="purge-options">
+                  <summary>Informar opções da Pool</summary>
+                  <div class="purge-options-list" id="purge-options-list" role="group" aria-label="Bênçãos oferecidas pela Pool of Purging"></div>
+                </details>
+              </div>
+              <label class="add-label" for="run-search">Adicionar bênção ou melhoria do martelo</label>
+              <input type="search" id="run-search" placeholder="Buscar pelo nome">
+              <div class="option-list" id="run-results"></div>
+            </section>
+            <details class="run-panel" id="run-setup">
+              <summary>Configuração da tentativa</summary>
+              <div id="run-settings"></div>
+            </details>
+          </div>
+          <div class="run-column" id="run-break" role="region" aria-label="Entre regiões" tabindex="0" hidden>
+            <section class="run-panel keepsake-panel" aria-labelledby="keepsake-heading">
+              <h2 id="keepsake-heading">Troca de Keepsake</h2>
+              <p class="keepsake-current" id="keepsake-current" tabindex="-1"></p>
+              <button class="text-button" type="button" id="use-current-guarantee" hidden>Marcar garantia como usada</button>
+              <h3 class="keepsake-swap-heading">Sugestões de troca</h3>
+              <div id="keepsake-swaps"></div>
+              <details class="keepsake-help">
+                <summary>Regras da troca</summary>
+                <p class="muted">Libere <b>Keepsake Collection, Regional</b> no House Contractor para usar o mostruário entre regiões. Cada Keepsake olímpico garante uma oferta elegível por tentativa. Um Keepsake retirado só pode ser reequipado na próxima tentativa.</p>
+              </details>
+              <details id="keepsake-history">
+                <summary>Garantias já usadas ou Keepsakes retirados</summary>
+                <p class="muted">Marque a garantia quando ela já tiver aparecido no jogo. As trocas registradas aqui marcam automaticamente o Keepsake anterior.</p>
+                <div class="keepsake-history-list" id="keepsake-history-list"></div>
+              </details>
+            </section>
+          </div>
+        </div>
+      </div>
+      <footer>Catálogo de Hades I com os nomes em inglês do Códice. <a href="https://hades.wiki.gg/wiki/Hades:Boon_list" target="_blank" rel="noreferrer">Referência das bênçãos</a> · <a href="https://hades.fandom.com/wiki/Daedalus_Hammer" target="_blank" rel="noreferrer">Daedalus Hammer</a></footer>
+    </main>
+  </div>
+  <dialog id="dialog" aria-labelledby="dialog-title">
+    <div class="dialog-top"><h2 id="dialog-title" tabindex="-1"></h2><button class="icon-button" id="close-dialog" type="button" aria-label="Fechar"><svg class="icon" aria-hidden="true"><use href="#icon-X"></use></svg></button></div>
+    <div id="dialog-content"></div>
+  </dialog>
+  <p class="toast" id="feedback" role="status" hidden></p>
+</body>
+</html>
