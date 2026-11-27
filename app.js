@@ -81,8 +81,9 @@ const probabilityFields = [
   { key: "approvalProcess", label: "Approval Process", options: ranks(2),
     help: "Cada nível bloqueia uma das três opções sorteadas." }
 ];
+const settingsGroups = [...settings, { heading: "Probabilidades", place: "Espelho da Noite e Pacto de Punição", fields: probabilityFields }];
 const settingFields = settings.flatMap(group => group.fields);
-const savedSettings = [...settingFields, ...probabilityFields];
+const savedSettings = settingsGroups.flatMap(group => group.fields);
 const $ = id => document.getElementById(id);
 const dialog = $("dialog");
 let storageAvailable = true;
@@ -409,7 +410,7 @@ function reason(label, items) {
 }
 
 function offerStats({ fresh, eligible, chance, coreChance, specialChance, options }, showCore = coreChance > 0) {
-  return `<strong>${percent.format(chance)}</strong> de ao menos uma inédita em ${options} ${options === 1 ? "opção" : "opções"}
+  return `<strong>${percent.format(chance)}</strong> de ao menos uma inédita disponível em ${options} ${options === 1 ? "opção" : "opções"}
     <span class="forecast-pool">· ${fresh}/${eligible} no grupo sem trocas</span>${
       showCore ? ` <span class="forecast-core">· <strong>${percent.format(coreChance)}</strong> de core inédita</span>` : ""}${
       specialChance ? ` <span class="forecast-core">· <strong>${percent.format(specialChance)}</strong> de Lendária/Dupla inédita</span>` : ""}`;
@@ -887,8 +888,7 @@ function undoRunReset() {
   notify("Tentativa anterior restaurada.");
 }
 
-$("run-settings").innerHTML = [...settings, { heading: "Probabilidades", place: "Espelho da Noite e Pacto de Punição", fields: probabilityFields }]
-  .map(({ heading, place, instructions, fields }) => `
+$("run-settings").innerHTML = settingsGroups.map(({ heading, place, instructions, fields }) => `
       <div class="setting-group">
         <h3>${heading}</h3>
         <p class="setting-place">${place}</p>

@@ -192,8 +192,9 @@ export function estimateOffer(god, held, collected, {
   const fresh = boon => !collected.has(boon.id);
   function appearanceChance(matches) {
     const hits = groups.map(group => group.filter(matches).length);
-    return outcomes.reduce((chance, { counts, weight }) => chance + weight *
+    const chance = outcomes.reduce((sum, { counts, weight }) => sum + weight *
       (1 - counts.reduce((miss, count, group) => miss * missChance(totals[group], hits[group], count), 1)), 0);
+    return Math.min(chance, 1);
   }
 
   return {
