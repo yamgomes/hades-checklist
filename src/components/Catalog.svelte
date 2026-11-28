@@ -102,7 +102,7 @@
     <Badge type={entry.type} />
     <Button
       type="button"
-      variant="link" size="sm" class="text-button detail-button"
+      variant="link" size="sm" class="detail-button"
       aria-label={"Detalhes de " + entry.name}
       onclick={() => {
         model.dialog = { kind: "detail", entry };
@@ -162,7 +162,7 @@
           >{/each}
       </NativeSelect>
     </div>
-    <p class="muted" id="catalog-count">
+    <p class="text-muted-foreground" id="catalog-count">
       {scope} · {count} de {counted.length} coletadas
     </p>
     <!-- svelte-ignore a11y_no_noninteractive_tabindex (A lista é rolável pelo teclado.) -->
@@ -186,7 +186,7 @@
             <section class="weapon-checklist" aria-labelledby={"weapon-" + id}>
               <div class="weapon-checklist-heading">
                 <h3 id={"weapon-" + id}>{weapons[id].name}</h3>
-                <span class="muted"
+                <span class="text-muted-foreground"
                   >{entries.filter((entry) => model.collected.has(entry.id))
                     .length}/{entries.length} coletadas</span
                 >

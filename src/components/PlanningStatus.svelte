@@ -3,7 +3,7 @@
 </script>
 
 {#if status === "loading"}
-  <p class="muted">Calculando sugestões…</p>
+  <p class="text-muted-foreground">Calculando sugestões…</p>
 {:else if status === "error"}
   <p class="empty" role="status">Não foi possível calcular as sugestões.</p>
 {/if}

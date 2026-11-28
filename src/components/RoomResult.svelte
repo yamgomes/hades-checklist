@@ -22,7 +22,7 @@
     <h3>{name}</h3>
     {#if priority}<span class="priority"><Icon name="Sparkles" /> {priority}</span>{/if}
   </div>
-  <p class="muted">
+  <p class="text-muted-foreground">
     {#if room.forecast}Estimativa · <ForecastStats forecast={room.forecast} />
     {:else}{availability}{/if}
   </p>

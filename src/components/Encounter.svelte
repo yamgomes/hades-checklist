@@ -67,7 +67,7 @@
 
 <Card as="section" class="encounter" id="encounter" aria-labelledby="encounter-heading" hidden={!visible}>
   <header class="room-heading encounter-navigation">
-    <Button variant="link" size="sm" class="text-button" id="back-room" type="button" onclick={() => model.backToRoom()}>{model.inShop ? "Voltar às ofertas" : "Voltar às portas"}</Button>
+    <Button variant="link" size="sm" id="back-room" type="button" onclick={() => model.backToRoom()}>{model.inShop ? "Voltar às ofertas" : "Voltar às portas"}</Button>
     <label id="encounter-source-control" hidden={model.inShop}>
       Recompensa do encontro
       <NativeSelect id="encounter-source" value={model.selectedReward}
@@ -101,18 +101,18 @@
     </label>
   </div>
   <details class="offer-forecast" id="offer-forecast" bind:open={forecastOpen} hidden={isHammer}>
-    <summary>Simular uma oferta futura <span class="muted">(opcional)</span></summary>
+    <summary>Simular uma oferta futura <span class="text-muted-foreground">(opcional)</span></summary>
     <div class="forecast-controls">
       <label for="forecast-god">Divindade para simular</label>
       <NativeSelect id="forecast-god" bind:value={forecastGod} onchange={() => { list.scrollTop = 0; }}>
         <option value="">Selecione uma divindade</option>
         {#each godIds as god (god)}<option value={god}>{reward(god)[0]}</option>{/each}
       </NativeSelect>
-      <Button variant="link" size="sm" class="text-button" type="button" id="forecast-help" onclick={() => { model.dialog = { kind: "forecast" }; }}>Como é calculado</Button>
+      <Button variant="link" size="sm" type="button" id="forecast-help" onclick={() => { model.dialog = { kind: "forecast" }; }}>Como é calculado</Button>
     </div>
     <div id="forecast-summary" aria-live="polite">
       {#if forecast}
-        <span class="muted">Estimativa atual</span> <ForecastStats {forecast} />
+        <span class="text-muted-foreground">Estimativa atual</span> <ForecastStats {forecast} />
         {#if chosenTarget}<br>{nameOf(chosenTarget)} · <strong>{percent.format(targetChance(forecast, chosenTarget))}</strong>{/if}
       {/if}
     </div>
@@ -136,14 +136,14 @@
           </NativeSelect>
         </label>
       </div>
-      <p class="muted">Conte Yarn of Ariadne, Refreshing Nectar e Favor de Caos já ativo que valham para a próxima oferta. Ajuste o Espelho e o Pacto em Configuração da tentativa.</p>
+      <p class="text-muted-foreground">Conte Yarn of Ariadne, Refreshing Nectar e Favor de Caos já ativo que valham para a próxima oferta. Ajuste o Espelho e o Pacto em Configuração da tentativa.</p>
     </div>
   </details>
   <div class="recommendation-heading">
     <h3 id="rank-heading">Lista de prioridade</h3>
-    <Button variant="link" size="sm" class="text-button" type="button" id="clear-offers" hidden={!model.offered.length} onclick={clearOffers}>Limpar opções</Button>
+    <Button variant="link" size="sm" type="button" id="clear-offers" hidden={!model.offered.length} onclick={clearOffers}>Limpar opções</Button>
   </div>
-  <p class="muted" id="rank-hint">{isHammer
+  <p class="text-muted-foreground" id="rank-hint">{isHammer
     ? model.progress.weapon ? "Priorize melhorias faltantes que preservam outras opções para esta tentativa."
       : "Selecione sua arma para consultar as melhorias do martelo."
     : model.offered.length ? "Compare o avanço na coleção, os pré-requisitos e o efeito de cada escolha nos espaços ocupados."
@@ -158,7 +158,7 @@
           <Card as="section" class={["priority-group", { leading: index === 0 && leading }]} aria-labelledby={"priority-heading-" + (index + 1)}>
             <header class="priority-group-heading">
               <h4 id={"priority-heading-" + (index + 1)}>Prioridade {index + 1}</h4>
-              {#if group.length > 1}<span class="muted">{group.length} opções empatadas</span>{/if}
+              {#if group.length > 1}<span class="text-muted-foreground">{group.length} opções empatadas</span>{/if}
             </header>
             <div class="priority-entries">
               {#each group as pick (pick.boon.id)}

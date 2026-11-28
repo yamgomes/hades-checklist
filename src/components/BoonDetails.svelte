@@ -32,10 +32,10 @@
       </li>
     {/each}
   </ul>
-{:else}<p class="muted">Sem pré-requisitos de bênçãos ou talentos.</p>{/if}
+{:else}<p class="text-muted-foreground">Sem pré-requisitos de bênçãos ou talentos.</p>{/if}
 {#if conflicts.length}<p class="conflicts">Incompatível com {conflicts.map(nameOf).join(", ")}.</p>{/if}
-{#if entry.type === "hammer" && entry.blocks.length}<p class="muted">Não combina com {entry.blocks.map(nameOf).join(", ")}.</p>{/if}
-{#if entry.note}<p class="muted">{entry.note}</p>{/if}
+{#if entry.type === "hammer" && entry.blocks.length}<p class="text-muted-foreground">Não combina com {entry.blocks.map(nameOf).join(", ")}.</p>{/if}
+{#if entry.note}<p class="text-muted-foreground">{entry.note}</p>{/if}
 {#each locations as group (group.heading)}
   <p class="location-note"><strong>{group.heading}</strong> · {group.place} · {group.fields.map(field => field.label).join(" e ")}</p>
 {/each}

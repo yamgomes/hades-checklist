@@ -48,7 +48,7 @@
     {:else if !fresh}<p class="fresh">Sem avanço na checklist com as recompensas ativas.</p>{/if}
     {#if forecast && nextOffer}
       <div class="pick-forecast">
-        <p><span class="muted">Se pegar esta</span> <ForecastStats forecast={nextOffer} showCore={forecast.coreChance > 0 || nextOffer.coreChance > 0} /></p>
+        <p><span class="text-muted-foreground">Se pegar esta</span> <ForecastStats forecast={nextOffer} showCore={forecast.coreChance > 0 || nextOffer.coreChance > 0} /></p>
         {#if target}<p>{nameOf(target)} · {percent.format(targetChance(forecast, target))} → <strong>{percent.format(targetChance(nextOffer, target))}</strong></p>{/if}
         {#if changed.length}
           <details class="forecast-targets">

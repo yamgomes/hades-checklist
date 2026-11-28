@@ -20,7 +20,7 @@
 
 <span
 	class={cn(
-		"group/native-select relative block w-fit has-[select:disabled]:opacity-50",
+		"group/native-select relative block w-full min-w-0 has-[select:disabled]:opacity-50",
 		className
 	)}
 	data-slot="native-select-wrapper"

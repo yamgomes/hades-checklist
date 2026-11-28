@@ -66,19 +66,19 @@
         {#if suggestion}
           {@const message = impact(suggestion)}
           {@const id = "purge-impact-" + entry.id}
-          <Button variant="outline" class="purge-info" type="button" aria-label={"Justificativa de venda para " + entry.name}
+          <Button variant="outline" class="purge-info h-auto" type="button" aria-label={"Justificativa de venda para " + entry.name}
             title={message} aria-describedby={id} popovertarget={id}
             onclick={event => positionTooltip(event.currentTarget, id)}><Icon name="Coins" /></Button>
           <div class="purge-tooltip" popover="auto" role="tooltip" {id}>{message}</div>
         {/if}
       </div>
     {:else}
-      <p class="muted">Nenhuma recompensa registrada nesta tentativa.</p>
+      <p class="text-muted-foreground">Nenhuma recompensa registrada nesta tentativa.</p>
     {/each}
   </div>
   <div class="purge-panel" id="purge-panel" hidden={!recommendation}>
     <h3>Pool of Purging <small>Underworld Customs</small></h3>
-    <p class="muted" id="purge-reason" role="status">{recommendation
+    <p class="text-muted-foreground" id="purge-reason" role="status">{recommendation
       ? (leaders.length > 1 ? leaders.length + " sugestões empatadas" : "Venda sugerida") +
         (shown.length ? " · entre as opções marcadas" : " · se disponível na Pool") : ""}</p>
     <details id="purge-options" bind:open={model.purgeOpen}>

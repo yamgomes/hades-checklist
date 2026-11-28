@@ -79,13 +79,13 @@
           change={checked => model.setDoor(door, checked)} />
       {/each}
     </div>
-    <Button variant="link" size="sm" class="text-button" type="button" id="clear-doors" hidden={!doorCount} onclick={() => {
+    <Button variant="link" size="sm" type="button" id="clear-doors" hidden={!doorCount} onclick={() => {
       model.doors = [];
       document.querySelector<HTMLInputElement>("#door-choices input")?.focus();
     }}>Limpar portas</Button>
   </fieldset>
-  <p class="muted" id="door-status" role="status">{doorMessage}</p>
-  <p class="muted" id="door-forecast-context" hidden={doorCount !== 0}>Alvo de louros dourados em salas padrão · {percent.format(goldLaurelTarget(Number(model.progress.darkForesight)))}</p>
+  <p class="text-muted-foreground" id="door-status" role="status">{doorMessage}</p>
+  <p class="text-muted-foreground" id="door-forecast-context" hidden={doorCount !== 0}>Alvo de louros dourados em salas padrão · {percent.format(goldLaurelTarget(Number(model.progress.darkForesight)))}</p>
   <!-- svelte-ignore a11y_no_noninteractive_tabindex (A lista é rolável pelo teclado.) -->
   <div id="door-results" role="region" aria-label="Recomendações de próxima sala" tabindex="0" aria-busy={doorResult.status === "loading"}>
     <PlanningStatus status={doorResult.status} />
@@ -97,7 +97,7 @@
     {#if shopMarked && doorResult.status === "ready"}
       <Card as="article" class="door-result shop-result">
         <div class="door-name"><Icon name="Store" class="god-icon" /><h3>Loja de Charon</h3></div>
-        <p class="muted">As ofertas ficam visíveis depois que você entra.</p>
+        <p class="text-muted-foreground">As ofertas ficam visíveis depois que você entra.</p>
         <Button variant="outline" type="button" id="enter-shop" onclick={() => model.enterShop()}>Entrei na loja</Button>
       </Card>
     {/if}
@@ -105,7 +105,7 @@
 </Card>
 <Card as="section" class="run-panel shop-panel" id="shop-panel" aria-labelledby="shop-heading" hidden={!model.inShop || comparing}>
   <h2 id="shop-heading" tabindex="-1">Loja de Charon</h2>
-  <p class="muted">Marque as bênçãos e os martelos que você pode comprar. Compras na loja não gastam a garantia de um Keepsake olímpico.</p>
+  <p class="text-muted-foreground">Marque as bênçãos e os martelos que você pode comprar. Compras na loja não gastam a garantia de um Keepsake olímpico.</p>
   {#if shop}
     <fieldset class="door-fieldset" id="shop-fieldset" hidden={Boolean(shop.pending)}>
       <legend>Ofertas à venda</legend>
@@ -129,10 +129,10 @@
           {#if shop.stock.includes("Random")}
             <Card as="article" class="door-result shop-result">
               <div class="door-name"><Icon name="Shuffle" class="god-icon" /><h3>Oferta aleatória</h3></div>
-              <p class="muted">A divindade aparece após a compra.</p>
+              <p class="text-muted-foreground">A divindade aparece após a compra.</p>
               <Button variant="outline" type="button" data-buy="Random" onclick={() => model.buy("Random")}>Comprei a oferta aleatória</Button>
             </Card>
-          {:else if !rooms.length}<p class="muted">Marque uma ou mais ofertas para ver as sugestões.</p>{/if}
+          {:else if !rooms.length}<p class="text-muted-foreground">Marque uma ou mais ofertas para ver as sugestões.</p>{/if}
         {/if}
       {/if}
     </div>
@@ -150,7 +150,7 @@
             </NativeSelect>
           </div>
         {/if}
-        <Button variant="link" size="sm" class="text-button" type="button" id="cancel-purchase" onclick={() => model.backToRoom()}>Voltar às ofertas</Button>
+        <Button variant="link" size="sm" type="button" id="cancel-purchase" onclick={() => model.backToRoom()}>Voltar às ofertas</Button>
       </div>
     {/if}
   {/if}

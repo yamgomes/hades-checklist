@@ -38,7 +38,7 @@
   }
 </script>
 
-<p class="muted">Marque {hammer ? "as melhorias" : "as bênçãos"} oferecidas no jogo para comparar só essas opções.</p>
+<p class="text-muted-foreground">Marque {hammer ? "as melhorias" : "as bênçãos"} oferecidas no jogo para comparar só essas opções.</p>
 <div class="offer-controls">
   <Input type="search" id="offer-search" aria-label="Buscar nas opções" placeholder="Buscar pelo nome" bind:value={query} />
   <Button type="button" variant="outline" id="sort-offers" aria-pressed={model.progress.sortOffers} onclick={sort}>Ordem alfabética</Button>

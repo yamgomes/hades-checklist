@@ -104,7 +104,7 @@
           {:else}{text}{/if}
           {#if marked}
             <span class="plan-mark" title="Recomendado"
-              ><Icon name="Sparkles" /><span class="plan-sr-only">
+              ><Icon name="Sparkles" /><span class="sr-only">
                 (recomendado)</span
               ></span
             >
@@ -115,7 +115,7 @@
         <span class="plan-recommendation"
           ><Icon name="Sparkles" />
           <span
-            ><span class="plan-recommendation-prefix"
+            ><span class="max-[460px]:max-h-[480px]:sr-only"
               >Recomendado:
             </span>{aspectName(suggestion.aspect)} ({shortWeaponName(
               suggestion.weapon,
@@ -171,7 +171,7 @@
           <span class="plan-recommendation"
             ><Icon name="Sparkles" />
             <span
-              ><span class="plan-recommendation-prefix"
+              ><span class="max-[460px]:max-h-[480px]:sr-only"
                 >Recomendado:
               </span>{equipmentName(suggestion.keepsake)}</span
             ></span
@@ -200,7 +200,7 @@
       equipmentName,
     )}
   </div>
-  <p class="plan-status muted" role="status">
+  <p class="plan-status text-muted-foreground" role="status">
     {suggestion ? status : "Nenhuma recomendação para esta configuração."}
   </p>
   <div class="plan-actions">

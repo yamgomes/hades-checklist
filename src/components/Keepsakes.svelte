@@ -31,7 +31,7 @@
 <Card as="section" class="run-panel keepsake-panel" aria-labelledby="keepsake-heading">
   <h2 id="keepsake-heading">Troca de Keepsake</h2>
   <p class="keepsake-current" id="keepsake-current" tabindex="-1">Equipado no app: {conditions[current] ?? "Outra ou nenhuma"}{spent.has(current) ? " · garantia já usada" : ""}</p>
-  <Button variant="link" size="sm" class="text-button" type="button" id="use-current-guarantee" hidden={!keepsakeGods[current] || spent.has(current)}
+  <Button variant="link" size="sm" type="button" id="use-current-guarantee" hidden={!keepsakeGods[current] || spent.has(current)}
     onclick={useGuarantee}>Marcar garantia como usada</Button>
   <h3 class="keepsake-swap-heading">Sugestões de troca</h3>
   <div id="keepsake-swaps" aria-busy={result.status === "loading"}>
@@ -40,24 +40,24 @@
       {#each result.value.slice(0, 3) as { keepsake, god, best }, index (keepsake)}
         {#if best}
           <Card as="article" class={["keepsake-swap", { best: index === 0 }]}>
-            <h4>{conditions[keepsake]} <span class="muted">· {gods[god][0]}</span></h4>
-            <p class="muted">Equipe para atrair {gods[god][0]} e procure <strong>{best.boon.name}</strong>.</p>
+            <h4>{conditions[keepsake]} <span class="text-muted-foreground">· {gods[god][0]}</span></h4>
+            <p class="text-muted-foreground">Equipe para atrair {gods[god][0]} e procure <strong>{best.boon.name}</strong>.</p>
             <ul class="reasons"><Reason label="Libera" entries={best.unlocks} /><Reason label="Aproxima" entries={best.advances} /></ul>
             <Button variant="outline" type="button" onclick={() => model.swapKeepsake(keepsake)}>Equipei {conditions[keepsake]}</Button>
           </Card>
         {/if}
       {:else}
-        <p class="muted">Nenhuma troca disponível ajuda a avançar a checklist agora.</p>
+        <p class="text-muted-foreground">Nenhuma troca disponível ajuda a avançar a checklist agora.</p>
       {/each}
     {/if}
   </div>
   <details class="keepsake-help">
     <summary>Regras da troca</summary>
-    <p class="muted">Libere <b>Keepsake Collection, Regional</b> no House Contractor para usar o mostruário entre regiões. Cada Keepsake olímpico garante uma oferta elegível por tentativa. Um Keepsake retirado só pode ser reequipado na próxima tentativa.</p>
+    <p class="text-muted-foreground">Libere <b>Keepsake Collection, Regional</b> no House Contractor para usar o mostruário entre regiões. Cada Keepsake olímpico garante uma oferta elegível por tentativa. Um Keepsake retirado só pode ser reequipado na próxima tentativa.</p>
   </details>
   <details id="keepsake-history" bind:open={historyOpen}>
     <summary>Garantias já usadas ou Keepsakes retirados</summary>
-    <p class="muted">Marque a garantia quando ela já tiver aparecido no jogo. As trocas registradas aqui marcam automaticamente o Keepsake anterior.</p>
+    <p class="text-muted-foreground">Marque a garantia quando ela já tiver aparecido no jogo. As trocas registradas aqui marcam automaticamente o Keepsake anterior.</p>
     <div class="keepsake-history-list" id="keepsake-history-list">
       {#each keepsakes as id (id)}
         <label class="check-control" for={"spent-" + id}><Checkbox id={"spent-" + id} checked={spent.has(id)}
