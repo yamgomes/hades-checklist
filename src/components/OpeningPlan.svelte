@@ -1,120 +1,218 @@
 <script lang="ts">
   import { untrack } from "svelte";
-  import { boons, conditions, gods, keepsakeGods, setupOptions, weapons } from "../../data.js";
-  import { recommendHammerSetup, recommendSetup } from "../../planner.js";
-  import { focus, type Checklist } from "../checklist.svelte";
-  import type { God } from "../domain";
-  import { godNames } from "../progress";
+  import { setupOptions } from "../../data.js";
+  import { recommendEquipment } from "../../planner.js";
+  import type { AttemptSetup, Checklist } from "../checklist.svelte";
+  import type { Weapon } from "../domain";
+  import {
+    aspectOptions,
+    equipmentName,
+    isWeapon,
+    weaponIds,
+  } from "../progress";
   import Icon from "./Icon.svelte";
 
   let { model, close }: { model: Checklist; close: () => void } = $props();
-  const recommendation = untrack(() => recommendSetup({ collected: model.collected, current: model.progress }));
-  const hammerPlan = untrack(() => recommendHammerSetup({
-    collected: model.collected, currentWeapon: model.progress.weapon, currentAspect: model.progress.aspect
-  }));
-  let config = $derived(recommendation?.config ?? model.progress);
-  let useAspect = $derived(config.aspect === "Other_Aspect" && !["Beowulf", "Hera"].includes(model.progress.aspect)
-    ? model.progress.aspect : config.aspect);
-  let useWeapon = $derived(config.aspect === "Beowulf" ? "Shield" : config.aspect === "Hera" ? "Bow" : model.progress.weapon);
-  let changes = $derived(useWeapon !== model.progress.weapon || useAspect !== model.progress.aspect ||
-    config.presence !== model.progress.presence || config.cast !== model.progress.cast || config.keepsake !== model.progress.keepsake);
-  let appliedHammer = $state(false);
-  let keepsakeGod = $derived(keepsakeGods[config.keepsake]);
-  let keepsakeHint = $derived(keepsakeGod ? "Atrai " + gods[keepsakeGod][0] + " na próxima oferta olímpica elegível."
-    : config.keepsake === "Cosmic_Egg" ? "Facilita a entrada nos Chaos Gates e favorece bênçãos de Caos mais raras." : "");
-  let aspect = $derived(config.aspect === "Other_Aspect" ? "Qualquer um, exceto Aspect of Beowulf ou Aspect of Hera" : conditions[config.aspect]);
-  const mirrorKeys = ["presence", "cast"] as const;
-  const distinctGods = new Set<God>();
-  const starts = (recommendation?.ranked ?? []).flatMap(start => {
-    const god = start.opening.gods[0];
-    if (!god || distinctGods.has(god)) return [];
-    distinctGods.add(god);
-    return [{ ...start, god }];
-  }).slice(0, 3);
+  const weaponLabels: Record<Weapon, string> = {
+    Sword: "Espada",
+    Spear: "Lança",
+    Shield: "Escudo",
+    Bow: "Arco",
+    Fists: "Punhos",
+    Rail: "Canhão",
+  };
+  const current: AttemptSetup = untrack(() => {
+    const { weapon, aspect, presence, cast, keepsake } = model.progress;
+    return {
+      weapon,
+      aspect: weapon ? aspect : "Other_Aspect",
+      presence,
+      cast,
+      keepsake,
+    };
+  });
+  let setup = $state({ ...current });
+  let status = $state("");
+  let suggestion = $derived(
+    recommendEquipment({
+      collected: model.collected,
+      current: { ...current, presence: setup.presence, cast: setup.cast },
+    }),
+  );
+  let suggestedAspect = $derived(
+    suggestion?.weapon === setup.weapon ? suggestion?.aspect : undefined,
+  );
 
-  function apply() {
-    model.setEquipment(useWeapon, useAspect);
-    const { presence, cast, keepsake } = config;
-    Object.assign(model.progress, { presence, cast, keepsake });
-    model.save();
-    void focus("plan-setup");
-    model.notify("Configuração aplicada no app.");
+  function chooseWeapon(value: string) {
+    setup.weapon = isWeapon(value) ? value : "";
+    if (!aspectOptions(setup.weapon).includes(setup.aspect)) {
+      setup.aspect = setup.weapon ? "Zagreus" : "Other_Aspect";
+    }
   }
 
-  function applyHammer() {
-    if (!hammerPlan) return;
-    model.setEquipment(hammerPlan.weapon, hammerPlan.aspect);
-    model.save();
-    appliedHammer = true;
-    void focus("dialog-title");
-    model.notify("Arma e aspecto atualizados no app.");
+  function aspectName(id: string) {
+    return id === "Other_Aspect"
+      ? "Não informado"
+      : equipmentName(id).replace(/^Aspect of /, "");
+  }
+
+  function shortWeaponName(id: string) {
+    return isWeapon(id) ? weaponLabels[id] : "Não definida";
+  }
+
+  function applySuggestion() {
+    if (!suggestion) return;
+    Object.assign(setup, suggestion);
+    status = "Equipamento recomendado aplicado.";
   }
 </script>
 
-{#if recommendation}
-  <div class="plan-setup">
-    <h3>Configuração recomendada</h3>
-    <p class="setting-help">Equipe no jogo o que estiver disponível antes de sair. No Espelho, escolha os lados entre colchetes.</p>
-    <p><b>Espelho:</b>
-      {#each mirrorKeys as key, index (key)}
-        {#if index > 0} e {/if}
-        <span class="mirror-pair">
-          {#each setupOptions[key] as id, index (id)}
-            {#if index > 0} / {/if}
-            {#if config[key] === id}<strong>[{conditions[id]}]</strong>{:else}{conditions[id]}{/if}
-          {/each}
-        </span>
+{#snippet options(
+  key: string,
+  label: string,
+  choices: readonly string[],
+  selected: string,
+  choose: (id: string) => void,
+  name: (id: string) => string,
+  recommended?: string,
+  shortName?: (id: string) => string,
+)}
+  <div class="plan-row" role="group" aria-labelledby={"plan-" + key}>
+    <span class="plan-label" id={"plan-" + key}>{label}</span>
+    <div class="plan-options">
+      {#each choices as id (id)}
+        {@const marked = id === recommended}
+        {@const text = name(id)}
+        <label
+          class="plan-option"
+          class:recommended={marked}
+          title={shortName ? text : undefined}
+        >
+          <input
+            type="radio"
+            name={"plan-" + key}
+            value={id}
+            checked={id === selected}
+            onchange={() => choose(id)}
+          />
+          {#if shortName}
+            <span class="plan-option-full">{text}</span><span
+              class="plan-option-short">{shortName(id)}</span
+            >
+          {:else}{text}{/if}
+          {#if marked}
+            <span class="plan-mark" title="Recomendado"
+              ><Icon name="Sparkles" /><span class="plan-sr-only">
+                (recomendado)</span
+              ></span
+            >
+          {/if}
+        </label>
       {/each}
-    </p>
-    <p><b>Keepsake:</b> {conditions[config.keepsake] ?? "À sua escolha"}{keepsakeHint ? " · " + keepsakeHint : ""}</p>
-    <p><b>Weapon Aspect:</b> {aspect}</p>
-    <div class="plan-actions">
-      {#if changes && !model.progress.run.length}
-        <button class="button" type="button" id="apply-plan" onclick={apply}>Usar configuração no app</button>
+      {#if key === "aspect" && suggestion?.weapon && suggestion.weapon !== setup.weapon}
+        <span class="plan-recommendation"
+          ><Icon name="Sparkles" />
+          <span
+            ><span class="plan-recommendation-prefix"
+              >Recomendado:
+            </span>{aspectName(suggestion.aspect)} ({shortWeaponName(
+              suggestion.weapon,
+            )})</span
+          ></span
+        >
       {/if}
-      <button class="text-button" type="button" id="plan-setup" onclick={() => {
-        close();
-        model.showSetup();
-      }}>Onde equipar e editar</button>
     </div>
   </div>
-{/if}
-{#if hammerPlan}
+{/snippet}
+
+<form
+  onchange={() => {
+    status = "";
+  }}
+  onsubmit={(event) => {
+    event.preventDefault();
+    model.newRun(setup);
+    close();
+  }}
+>
   <div class="plan-setup">
-    <h3>Para buscar melhorias do martelo</h3>
-    <p><b>Arma:</b> {weapons[hammerPlan.weapon].name}</p>
-    <p><b>Weapon Aspect:</b> {conditions[hammerPlan.aspect]}</p>
-    <p class="muted">{hammerPlan.missing.length} {hammerPlan.missing.length === 1 ? "melhoria faltante compatível" : "melhorias faltantes compatíveis"}. Procure {hammerPlan.missing.slice(0, 3).map(({ boon }) => boon.name).join(", ")}.</p>
-    {#if !model.progress.run.length && !appliedHammer}
-      <div class="plan-actions"><button class="button" type="button" id="apply-hammer-plan" onclick={applyHammer}>Usar arma e aspecto no app</button></div>
-    {/if}
-  </div>
-{/if}
-<div class="opening-list">
-  {#each starts as { opening, routes, god }, index (opening.id)}
-    {@const [name, icon, accent] = gods[god]}
-    {@const [path, ...others] = routes.filter(route => route.steps.length > 1)}
-    {@const collected = model.collected.has(opening.id)}
-    <article class="opening-card" class:best={index === 0} style:--god={accent}>
-      <div class="opening-header">
-        <Icon name={icon} class="god-icon" />
-        <div><p class="eyebrow">{index === 0 ? "Priorize este início" : "Outra opção de início"} · {name}</p><h3>{opening.name}</h3></div>
+    {@render options(
+      "weapon",
+      "Arma",
+      ["", ...weaponIds],
+      setup.weapon,
+      chooseWeapon,
+      (id) => (id ? equipmentName(id) : "Não definida"),
+      suggestion?.weapon,
+      shortWeaponName,
+    )}
+    {@render options(
+      "aspect",
+      "Aspecto",
+      aspectOptions(setup.weapon),
+      setup.aspect,
+      (id) => {
+        setup.aspect = id;
+      },
+      aspectName,
+      suggestedAspect,
+    )}
+    <div class="plan-row">
+      <label class="plan-label" for="plan-keepsake">Keepsake</label>
+      <div class="plan-options">
+        <select id="plan-keepsake" bind:value={setup.keepsake}>
+          {#each setupOptions.keepsake as id (id)}<option value={id}
+              >{equipmentName(id)}</option
+            >{/each}
+        </select>
+        {#if suggestion}
+          <span class="plan-recommendation"
+            ><Icon name="Sparkles" />
+            <span
+              ><span class="plan-recommendation-prefix"
+                >Recomendado:
+              </span>{equipmentName(suggestion.keepsake)}</span
+            ></span
+          >
+        {/if}
       </div>
-      <p class="fresh" class:is-new={!collected}>{collected ? "Já coletada, mas abre caminho para bênçãos faltantes" : "Falta na coleção"}</p>
-      {#if path}
-        <ol class="opening-path" start="2">
-          {#each path.steps.slice(1) as step (step.id)}<li><strong>{step.name}</strong> <small>{godNames(step)}</small></li>{/each}
-        </ol>
-      {/if}
-      {#if others.length}
-        <p class="muted opening-alternatives"><strong>Também ajuda a buscar</strong> {others.slice(0, 3).map(route => route.target.name).join(", ")}{others.length > 3 ? " e mais " + (others.length - 3) : ""}.</p>
-      {/if}
-      <button class="button" type="button" data-plan-god={god} onclick={() => {
-        close();
-        model.selectPlanGod(god);
-      }}>Selecionar {name}</button>
-    </article>
-  {:else}
-    <p class="empty">{boons.every(boon => model.collected.has(boon.id)) ? "Você já coletou todas as bênçãos." : "Nenhuma combinação abre caminho para as bênçãos faltantes."}</p>
-  {/each}
-</div>
+    </div>
+    {@render options(
+      "presence",
+      "Espelho · 1ª linha",
+      setupOptions.presence,
+      setup.presence,
+      (id) => {
+        setup.presence = id;
+      },
+      equipmentName,
+    )}
+    {@render options(
+      "cast",
+      "Espelho · 6ª linha",
+      setupOptions.cast,
+      setup.cast,
+      (id) => {
+        setup.cast = id;
+      },
+      equipmentName,
+    )}
+  </div>
+  <p class="plan-status muted" role="status">
+    {suggestion ? status : "Nenhuma recomendação para esta configuração."}
+  </p>
+  <div class="plan-actions">
+    <button
+      class="button"
+      type="button"
+      id="recommend-equipment"
+      disabled={!suggestion}
+      onclick={applySuggestion}
+    >
+      <Icon name="Sparkles" /> Aplicar recomendado
+    </button>
+    <button class="button primary" type="submit" id="confirm-new-run"
+      >Iniciar tentativa</button
+    >
+  </div>
+</form>

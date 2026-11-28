@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { boons } from "./data.js";
-import { estimateOffer, goldLaurelTarget, targetChance } from "./planner.js";
+import { boons, hammerUpgrades } from "./data.js";
+import { estimateOffer, goldLaurelTarget, recommendEquipment, targetChance } from "./planner.js";
 import { runPlanningTask } from "./planner-tasks.js";
 
 const held = new Set(["Frost_Strike", "Static_Discharge", "Infernal_Soul", "Shadow_Presence"]);
@@ -56,4 +56,20 @@ test("a tracked target enters the pick score with its own probability", () => {
 test("Dark Foresight adjusts the room reward target", () => {
   close(goldLaurelTarget(), 0.55);
   close(goldLaurelTarget(10), 0.75);
+});
+
+test("equipment suggestions keep the weapon aspect required by a missing boon", () => {
+  const current = { weapon: "Rail", aspect: "Lucifer", keepsake: "", presence: "Shadow_Presence", cast: "Infernal_Soul" };
+  const completed = new Set([...boons.filter(boon => boon.id !== "Passion_Flare"),
+    ...hammerUpgrades.filter(boon => boon.weapon !== "Rail")].map(boon => boon.id));
+  assert.deepEqual(recommendEquipment({ collected: completed, current }), {
+    weapon: "Shield", aspect: "Beowulf", keepsake: "Eternal_Rose"
+  });
+});
+
+test("equipment suggestions respect the selected Mirror talent", () => {
+  const current = { weapon: "Rail", aspect: "Lucifer", keepsake: "", presence: "Shadow_Presence", cast: "Infernal_Soul" };
+  const completed = new Set([...boons.filter(boon => boon.id !== "Auto_Reload"), ...hammerUpgrades].map(boon => boon.id));
+  assert.equal(recommendEquipment({ collected: completed, current }), undefined);
+  assert.ok(recommendEquipment({ collected: completed, current: { ...current, cast: "Stygian_Soul" } }));
 });

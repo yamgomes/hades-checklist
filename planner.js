@@ -341,12 +341,13 @@ export function rankHammers({ weapon, aspect, held, collected, offered = [] }) {
   }).sort((a, b) => compareHammerPriority(a, b) || a.boon.name.localeCompare(b.boon.name, "en"));
 }
 
-export function recommendHammerSetup({ collected, currentWeapon, currentAspect }) {
-  const choices = Object.entries(weapons).flatMap(([weapon, { aspects }]) => aspects.map(aspect => {
-    const ranked = rankHammers({ weapon, aspect, held: new Set(), collected });
-    const missing = ranked.filter(entry => entry.fresh);
-    return { weapon, aspect, missing, share: missing.length / ranked.length };
-  }));
+export function recommendHammerSetup({ collected, currentWeapon, currentAspect, allowedAspects }) {
+  const choices = Object.entries(weapons).flatMap(([weapon, { aspects }]) => aspects
+    .filter(aspect => !allowedAspects || allowedAspects.includes(aspect)).map(aspect => {
+      const ranked = rankHammers({ weapon, aspect, held: new Set(), collected });
+      const missing = ranked.filter(entry => entry.fresh);
+      return { weapon, aspect, missing, share: missing.length / ranked.length };
+    }));
   return choices.filter(choice => choice.missing.length).sort((a, b) => b.share - a.share ||
     b.missing.length - a.missing.length ||
     Number(b.weapon === currentWeapon) - Number(a.weapon === currentWeapon) ||
@@ -461,10 +462,10 @@ function keepsakeBenefit(keepsake, opening) {
   return 0;
 }
 
-export function recommendSetup({ collected, current }) {
+export function recommendSetup({ collected, current, equipmentOnly = false }) {
   let best;
-  for (const presence of setupOptions.presence) {
-    for (const cast of setupOptions.cast) {
+  for (const presence of equipmentOnly ? [current.presence] : setupOptions.presence) {
+    for (const cast of equipmentOnly ? [current.cast] : setupOptions.cast) {
       for (const aspect of setupOptions.aspect) {
         const openingsByRequirement = new Map();
         for (const keepsake of setupOptions.keepsake) {
@@ -485,9 +486,9 @@ export function recommendSetup({ collected, current }) {
           const coverage = new Set(ranked.flatMap(start => start.routes.map(route => route.target.id))).size;
           const changes = Object.keys(config).filter(key => config[key] !== current[key]).length;
 
-          if (!best || score > best.score ||
-            (score === best.score && (coverage > best.coverage ||
-              (coverage === best.coverage && changes < best.changes)))) {
+          const order = best && (equipmentOnly ? coverage - best.coverage || score - best.score
+            : score - best.score || coverage - best.coverage);
+          if (!best || order > 0 || (order === 0 && changes < best.changes)) {
             best = { config, ranked, score, coverage, changes };
           }
         }
@@ -495,4 +496,23 @@ export function recommendSetup({ collected, current }) {
     }
   }
   return best;
+}
+
+export function recommendEquipment({ collected, current }) {
+  const boonSetup = recommendSetup({ collected, current, equipmentOnly: true })?.config;
+  const weaponEntries = Object.entries(weapons);
+  const requiredAspect = boonSetup && boonSetup.aspect !== "Other_Aspect" ? boonSetup.aspect : undefined;
+  const specialAspects = setupOptions.aspect.filter(aspect => aspect !== "Other_Aspect");
+  const allowedAspects = requiredAspect ? [requiredAspect] : boonSetup
+    ? weaponEntries.flatMap(([, { aspects }]) => aspects.filter(aspect => !specialAspects.includes(aspect)))
+    : undefined;
+  const hammerSetup = recommendHammerSetup({ collected, currentWeapon: current.weapon, currentAspect: current.aspect, allowedAspects });
+  if (!boonSetup && !hammerSetup) return undefined;
+
+  const requiredWeapon = requiredAspect && weaponEntries.find(([, { aspects }]) => aspects.includes(requiredAspect))?.[0];
+  return {
+    weapon: hammerSetup?.weapon ?? (requiredWeapon || current.weapon),
+    aspect: hammerSetup?.aspect ?? (requiredAspect || (specialAspects.includes(current.aspect) ? "Other_Aspect" : current.aspect)),
+    keepsake: boonSetup?.keepsake ?? current.keepsake
+  };
 }

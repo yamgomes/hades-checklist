@@ -10,10 +10,15 @@ export function goldLaurelTarget(rank?: number): number;
 export function targetChance(forecast: Forecast, target: string): number;
 export function comparePurgePriority(a: Purge, b: Purge): number;
 export function rankPurges(context: { held: ReadonlySet<string>; collected: ReadonlySet<string> }): Purge[];
-export function recommendSetup(options: { collected: ReadonlySet<string>; current: Setup }):
+export function recommendSetup(options: { collected: ReadonlySet<string>; current: Setup; equipmentOnly?: boolean }):
   { config: Setup; ranked: Opening[] } | undefined;
 export function recommendHammerSetup(options: {
   collected: ReadonlySet<string>;
   currentWeapon: Weapon | "";
   currentAspect: string;
+  allowedAspects?: readonly string[];
 }): { weapon: Weapon; aspect: string; missing: Pick[] } | undefined;
+export function recommendEquipment(options: {
+  collected: ReadonlySet<string>;
+  current: Setup & { weapon: Weapon | "" };
+}): Pick<Setup, "aspect" | "keepsake"> & { weapon: Weapon | "" } | undefined;
