@@ -18,7 +18,6 @@
   const listFormat = new Intl.ListFormat("pt-BR");
   let shop = $derived(model.progress.shop);
   let comparing = $derived(model.inShop ? Boolean(model.encounter) : model.comparing);
-  let active = $derived(model.inRun && model.pane === "run-rewards");
   let doorResult = $state.raw<PanelResult<RankedRoom[]>>({ status: "loading" });
   let shopResult = $state.raw<PanelResult<RankedRoom[]>>({ status: "loading" });
   let shopMarked = $derived(model.doors.includes("Charon"));
@@ -35,7 +34,7 @@
     : "Nenhuma dessas portas avança a checklist com as bênçãos registradas.");
 
   $effect(() => {
-    if (!active || model.inShop || comparing) return;
+    if (!model.inRoomPane || model.inShop || comparing) return;
     const choices = model.doors.filter(door => door !== "Charon");
     if (shopMarked && !choices.length) {
       doorResult = { status: "ready", value: [] };
@@ -45,7 +44,7 @@
   });
 
   $effect(() => {
-    if (!active || !shop || shop.pending) return;
+    if (!model.inRoomPane || !shop || shop.pending) return;
     const choices = shop.stock.filter(offer => offer !== "Random");
     if (!choices.length) {
       shopResult = { status: "ready", value: [] };
@@ -84,7 +83,8 @@
   </fieldset>
   <p class="muted" id="door-status" role="status">{doorMessage}</p>
   <p class="muted" id="door-forecast-context" hidden={doorCount !== 0}>Alvo de louros dourados em salas padrão · {percent.format(goldLaurelTarget(Number(model.progress.darkForesight)))}</p>
-  <div id="door-results" aria-busy={doorResult.status === "loading"}>
+  <!-- svelte-ignore a11y_no_noninteractive_tabindex (A lista é rolável pelo teclado.) -->
+  <div id="door-results" role="region" aria-label="Recomendações de próxima sala" tabindex="0" aria-busy={doorResult.status === "loading"}>
     <PlanningStatus status={doorResult.status} />
     {#each ranked.slice(0, doorCount || 3) as room (room.god)}
       <RoomResult {room} weapon={model.progress.weapon}
@@ -153,4 +153,4 @@
   {/if}
   <div class="run-actions"><button class="button" type="button" id="leave-shop" onclick={() => model.updateShop(null, "doors-heading")}>Saí da loja</button></div>
 </section>
-<Encounter {model} enabled={active && comparing} visible={comparing} />
+<Encounter {model} enabled={model.inRoomPane && comparing} visible={comparing} />

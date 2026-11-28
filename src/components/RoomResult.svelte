@@ -25,7 +25,6 @@
     {:else}{availability}{/if}
   </p>
   {#if best && (best.score ?? 0) > 0}
-    <p>Se aparecer, procure <strong>{best.boon.name}</strong>.</p>
     <ul class="reasons"><Reason label="Libera" entries={best.unlocks} /><Reason label="Aproxima" entries={best.advances} /></ul>
   {/if}
   <button class="button" type="button" onclick={choose} data-buy={shop ? room.god : undefined}

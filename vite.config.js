@@ -4,11 +4,11 @@ import { injectIconSprite } from "./icon-sprite.js";
 
 const server = {
   host: "127.0.0.1",
-  port: Number(process.env.HADES_CHECKLIST_PORT ?? 4173),
   strictPort: true
 };
+const webPort = Number(process.env.HADES_CHECKLIST_PORT ?? 4173);
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
   base: "./",
   plugins: [
     svelte(),
@@ -16,13 +16,16 @@ export default defineConfig({
   ],
   server: {
     ...server,
-    watch: { ignored: ["**/src-tauri/**", "**/legacy/**"] },
+    port: mode === "desktop"
+      ? Number(process.env.WAILS_VITE_PORT ?? 4174)
+      : webPort,
+    watch: { ignored: ["**/bin/**", "**/build/**", "**/src-tauri/**", "**/legacy/**"] },
     fs: {
       deny: [
-        "**/legacy/**", "**/src-tauri/**", ".env", ".env.*",
+        "**/bin/**", "**/build/**", "**/legacy/**", "**/src-tauri/**", ".env", ".env.*",
         "*.{crt,pem}", "**/.git/**"
       ]
     }
   },
-  preview: server
-});
+  preview: { ...server, port: webPort }
+}));

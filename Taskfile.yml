@@ -1,0 +1,43 @@
+version: '3'
+
+vars:
+  APP_NAME: hades-checklist
+  BIN_DIR: bin
+  WINDOWS_ASSETS: build/windows
+
+tasks:
+  build:
+    desc: Compila o executável Windows x64
+    platforms: [windows]
+    env:
+      GOOS: windows
+      GOARCH: amd64
+      CGO_ENABLED: '0'
+    cmds:
+      - npm run build:web
+      - wails3 generate syso -arch amd64 -icon "{{.WINDOWS_ASSETS}}/icon.ico" -manifest "{{.WINDOWS_ASSETS}}/app.manifest" -info "{{.WINDOWS_ASSETS}}/info.json" -out wails_windows_amd64.syso
+      - defer: powershell -NoProfile -Command "Remove-Item -LiteralPath 'wails_windows_amd64.syso'"
+      - go build -tags production -trimpath -ldflags="-s -w -H windowsgui" -o "{{.BIN_DIR}}/{{.APP_NAME}}.exe" .
+
+  package:
+    desc: Gera o instalador NSIS para Windows x64
+    platforms: [windows]
+    cmds:
+      - task: build
+      - wails3 generate webview2bootstrapper -dir "{{.BIN_DIR}}"
+      - makensis -INPUTCHARSET UTF8 "{{.WINDOWS_ASSETS}}/installer.nsi"
+
+  build:dev:
+    platforms: [windows]
+    cmds:
+      - npm run build:web
+      - go build -o "{{.BIN_DIR}}/{{.APP_NAME}}-dev.exe" .
+
+  common:dev:frontend:
+    cmds:
+      - npm exec -- vite --mode desktop
+
+  run:dev:
+    platforms: [windows]
+    cmds:
+      - '"./{{.BIN_DIR}}/{{.APP_NAME}}-dev.exe"'

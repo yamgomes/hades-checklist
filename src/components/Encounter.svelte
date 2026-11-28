@@ -11,15 +11,19 @@
   import PlanningStatus from "./PlanningStatus.svelte";
 
   let { model, enabled, visible }: { model: Checklist; enabled: boolean; visible: boolean } = $props();
+  let forecastOpen = $state(false);
   let forecastGod = $state<God | "">("");
   let target = $state("");
   let kind = $state("");
   let bonus = $state("0");
   let encounter = $derived(model.encounter);
   let isHammer = $derived(encounter === "Hammer");
-  let nextGod = $derived(encounter && encounter !== "Hammer" ? forecastGod || encounter : undefined);
-  let targetOptions = $derived(nextGod ? boons.filter(boon => nextGod && boon.gods.includes(nextGod) && !model.collected.has(boon.id)).sort(byName) : []);
-  let chosenTarget = $derived(targetOptions.some(boon => boon.id === target) ? target : "");
+  let nextGod = $derived(forecastOpen && encounter && !isHammer ? forecastGod || undefined : undefined);
+  let targetOptions = $derived.by(() => {
+    const god = forecastGod;
+    return god ? boons.filter(boon => boon.gods.includes(god) && !model.collected.has(boon.id)).sort(byName) : [];
+  });
+  let chosenTarget = $derived(nextGod && targetOptions.some(boon => boon.id === target) ? target : "");
   let result = $state.raw<PanelResult<TaskResult<"encounter">>>({ status: "loading" });
   let ranked = $derived(result.status === "ready" ? result.value.ranked : []);
   let forecast = $derived(result.status === "ready" ? result.value.forecast : undefined);
@@ -31,7 +35,17 @@
   let list: HTMLDivElement;
 
   $effect(() => {
-    if (target !== chosenTarget) target = chosenTarget;
+    if (!visible || isHammer) {
+      forecastOpen = false;
+      forecastGod = "";
+      target = "";
+      kind = "";
+      bonus = "0";
+    }
+  });
+
+  $effect(() => {
+    if (target && !targetOptions.some(boon => boon.id === target)) target = "";
   });
 
   $effect(() => {
@@ -83,23 +97,23 @@
       </select>
     </label>
   </div>
-  <div class="offer-forecast" id="offer-forecast" hidden={isHammer}>
+  <details class="offer-forecast" id="offer-forecast" bind:open={forecastOpen} hidden={isHammer}>
+    <summary>Simular uma oferta futura <span class="muted">(opcional)</span></summary>
     <div class="forecast-controls">
-      <label for="forecast-god">Próximo encontro</label>
+      <label for="forecast-god">Divindade para simular</label>
       <select id="forecast-god" bind:value={forecastGod} onchange={() => { list.scrollTop = 0; }}>
-        <option value="">Mesma divindade</option>
+        <option value="">Selecione uma divindade</option>
         {#each godIds as god (god)}<option value={god}>{reward(god)[0]}</option>{/each}
       </select>
       <button class="text-button" type="button" id="forecast-help" onclick={() => { model.dialog = { kind: "forecast" }; }}>Como é calculado</button>
     </div>
-    <p id="forecast-summary" aria-live="polite">
+    <div id="forecast-summary" aria-live="polite">
       {#if forecast}
         <span class="muted">Estimativa atual</span> <ForecastStats {forecast} />
         {#if chosenTarget}<br>{nameOf(chosenTarget)} · <strong>{percent.format(targetChance(forecast, chosenTarget))}</strong>{/if}
       {/if}
-    </p>
-    <details class="forecast-settings">
-      <summary>Alvo e condições da próxima oferta</summary>
+    </div>
+    <div class="forecast-settings" hidden={!forecastGod}>
       <div class="settings">
         <label>Bênção-alvo
           <select id="forecast-target" bind:value={target} onchange={() => { list.scrollTop = 0; }}>
@@ -119,9 +133,9 @@
           </select>
         </label>
       </div>
-      <p class="muted">Conte Yarn of Ariadne, Refreshing Nectar e Favor de Caos já ativo que valham para a próxima oferta. Ajuste o Espelho e o Pacto em Recompensas.</p>
-    </details>
-  </div>
+      <p class="muted">Conte Yarn of Ariadne, Refreshing Nectar e Favor de Caos já ativo que valham para a próxima oferta. Ajuste o Espelho e o Pacto em Configuração da tentativa.</p>
+    </div>
+  </details>
   <div class="recommendation-heading">
     <h3 id="rank-heading">Lista de prioridade</h3>
     <button class="text-button" type="button" id="clear-offers" hidden={!model.offered.length} onclick={clearOffers}>Limpar opções</button>

@@ -1,4 +1,6 @@
 /dist/
+/bin/
+/wails_windows_amd64.syso
 /node_modules/
 /legacy/node_modules/
 /legacy/dist/

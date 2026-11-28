@@ -31,6 +31,13 @@ test("Approval Process hides options after the draw", () => {
   }
 });
 
+test("encounter recommendations work without a future deity", () => {
+  const offer = runPlanningTask("encounter", { god: "Zeus", held, collected, offered: ["Thunder_Flourish"] });
+  assert.equal(offer.forecast, undefined);
+  assert.deepEqual(offer.ranked.map(({ boon }) => boon.id), ["Thunder_Flourish"]);
+  assert.equal(offer.ranked[0].nextOffer, undefined);
+});
+
 test("a tracked target enters the pick score with its own probability", () => {
   const args = { god: "Zeus", forecastGod: "Zeus", held, collected,
     offered: ["Thunder_Flourish"], modifiers: { godsLegacy: 10 } };

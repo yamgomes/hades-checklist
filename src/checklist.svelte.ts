@@ -5,7 +5,7 @@ import type { Collectible, Door, Progress, Reward, Setting, Shop, ShopOffer, Wea
 import { Planner } from "./planning";
 import { isWeapon, loadProgress, storeProgress } from "./progress";
 
-export type Pane = "run-rewards" | "run-build" | "run-break";
+export type Pane = "run-rewards" | "run-break";
 export type DialogContent =
   { kind: "detail"; entry: Collectible } | { kind: "offers" | "plan" | "forecast" };
 
@@ -44,6 +44,7 @@ export class Checklist {
   readonly planner = new Planner();
 
   inRun = $derived(this.hash === "#tentativa");
+  inRoomPane = $derived(this.inRun && this.pane === "run-rewards");
   inShop = $derived(this.inRun && this.progress.shop !== null);
   selectedReward = $derived<Reward>(this.progress.hammerEncounter ? "Hammer" : this.progress.god);
   encounter = $derived(this.inShop
@@ -106,9 +107,9 @@ export class Checklist {
     if (this.hash === "#martelo") this.selectCatalog("Hammer", false);
     if (this.hash === "#bencaos" && this.progress.catalogGod === "Hammer") this.selectCatalog(this.progress.god, false);
     if (!moveFocus) return;
-    if (this.inRun) void focus("run-title", true);
+    if (this.inRun) void focus("open-run", true);
     else if (["#martelo", "#bencaos", "#catalog-heading"].includes(this.hash)) void focus("catalog-heading");
-    else void focus("home-title", true);
+    else void focus("back-home", true);
   }
 
   selectCatalog(id: Reward, adjustHash = true) {
@@ -121,20 +122,20 @@ export class Checklist {
     this.storageAvailable = storeProgress(this.progress);
   }
 
-  private goToRun(pane: Pane) {
+  private goToRoomPane() {
     if (!this.inRun) history.pushState(null, "", "#tentativa");
     this.hash = location.hash;
-    this.pane = pane;
+    this.pane = "run-rewards";
   }
 
   selectPlanGod(god: Reward) {
-    this.goToRun("run-rewards");
+    this.goToRoomPane();
     if (!this.inShop) this.enterEncounter(god);
     void focus(this.inShop && !this.encounter ? "shop-heading" : "open-offers");
   }
 
   showSetup() {
-    this.goToRun("run-build");
+    this.goToRoomPane();
     this.settingsOpen = true;
     void focus("setting-presence");
   }

@@ -8,7 +8,7 @@
   import Icon from "./Icon.svelte";
 
   let { model }: { model: Checklist } = $props();
-  let ranked = $derived(model.inRun && model.pane === "run-build" ? rankPurges(model.context) : []);
+  let ranked = $derived(model.inRoomPane ? rankPurges(model.context) : []);
   let shown = $derived(ranked.filter(({ boon }) => model.purgeOffers.includes(boon.id)));
   let candidates = $derived(shown.length ? shown : ranked);
   let recommendation = $derived(candidates[0]);
@@ -20,7 +20,7 @@
     ? entries.filter(entry => !model.progress.run.includes(entry.id) && matches(entry, model.runSearch)).slice(0, 12) : []);
 
   $effect(() => {
-    if (model.inRun && model.pane === "run-build" && !recommendation) model.purgeOpen = false;
+    if (model.inRoomPane && !recommendation) model.purgeOpen = false;
   });
 
   function impact({ affected, activeDependencies }: Purge) {

@@ -59,7 +59,6 @@
 {/snippet}
 
 <div id="home-view" hidden={model.inRun}>
-  <header class="page-heading"><div><h1 id="home-title" tabindex="-1">Códice das <em>Bênçãos</em></h1></div></header>
   <section class="catalog" id="catalog" aria-labelledby="catalog-heading">
     <div class="catalog-heading">
       <div><p class="eyebrow">Progresso permanente</p><h2 id="catalog-heading" tabindex="-1">Checklist</h2></div>
