@@ -12,7 +12,7 @@
   let { model, pick, forecast, target, highlighted }: {
     model: Checklist; pick: Pick; forecast?: Forecast; target: string; highlighted: boolean;
   } = $props();
-  let { boon, fresh, unlocks = [], advances = [], loses, delays = [], blockedPaths = [], replaces, needsSwap = [], nextOffer } = $derived(pick);
+  let { boon, fresh, unlocks = [], advances = [], loses, delays = [], blockedPaths = [], replaces, needsSwap = [], nextOffer, futureOffer } = $derived(pick);
   let inRun = $derived(model.progress.run.includes(boon.id));
   let blocked = $derived([...loses, ...blockedPaths]);
   let approaching = $derived(advances.filter(entry => !needsSwap.includes(entry)));
@@ -46,7 +46,15 @@
         <Reason label="Pode exigir troca para buscar" entries={needsSwap} />
       </ul>
     {:else if !fresh}<p class="fresh">Sem avanço na checklist com as recompensas ativas.</p>{/if}
-    {#if forecast && nextOffer}
+    {#if futureOffer}
+      <p class="pick-forecast">
+        Média por oferta olímpica após escolher esta bênção
+        <strong>{percent.format(futureOffer.chance)}</strong> de uma inédita
+        {#if futureOffer.specialChance}
+          · <strong>{percent.format(futureOffer.specialChance)}</strong> de uma Lendária ou Dupla inédita
+        {/if}
+      </p>
+    {:else if forecast && nextOffer}
       <div class="pick-forecast">
         <p><span class="text-muted-foreground">Se pegar esta</span> <ForecastStats forecast={nextOffer} showCore={forecast.coreChance > 0 || nextOffer.coreChance > 0} /></p>
         {#if target}<p>{nameOf(target)} · {percent.format(targetChance(forecast, target))} → <strong>{percent.format(targetChance(nextOffer, target))}</strong></p>{/if}

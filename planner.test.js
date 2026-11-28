@@ -31,11 +31,27 @@ test("Approval Process hides options after the draw", () => {
   }
 });
 
-test("encounter recommendations work without a future deity", () => {
+test("encounter recommendations automatically account for future offers", () => {
   const offer = runPlanningTask("encounter", { god: "Zeus", held, collected, offered: ["Thunder_Flourish"] });
   assert.equal(offer.forecast, undefined);
   assert.deepEqual(offer.ranked.map(({ boon }) => boon.id), ["Thunder_Flourish"]);
   assert.equal(offer.ranked[0].nextOffer, undefined);
+  assert.ok(offer.ranked[0].futureOffer.chance > 0);
+
+  const missingSeaStorm = new Set(boons.map(({ id }) => id).filter(id => id !== "Sea_Storm"));
+  const seaStormSetup = {
+    god: "Zeus",
+    held: new Set(["Tempest_Strike"]),
+    collected: missingSeaStorm,
+    offered: ["Thunder_Flourish", "Lightning_Reflexes"],
+  };
+  const automatic = runPlanningTask("encounter", seaStormSetup).ranked;
+  const boosted = runPlanningTask("encounter", { ...seaStormSetup, modifiers: { godsLegacy: 10 } }).ranked;
+  assert.equal(automatic[0].boon.id, "Thunder_Flourish");
+  assert.ok(automatic[0].futureOffer.specialChance > 0);
+  assert.equal(automatic[1].futureOffer.specialChance, 0);
+  assert.ok(boosted[0].futureOffer.specialChance > automatic[0].futureOffer.specialChance);
+  assert.ok(boosted[0].score > automatic[0].score);
 });
 
 test("a tracked target enters the pick score with its own probability", () => {

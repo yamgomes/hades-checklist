@@ -93,7 +93,13 @@
         <AttemptSettings {model} />
       {:else if content?.kind === "forecast"}
         <p>
-          A estimativa vale para uma oferta da divindade selecionada. A fração
+          No cálculo automático, o app simula uma oferta de cada um dos oito
+          olimpianos regulares após cada escolha. Dá o mesmo peso a cada
+          divindade e usa a média para ajustar a prioridade. Os percentuais
+          valem para uma oferta de bênçãos. Hermes e Caos ficam fora dessa média.
+        </p>
+        <p>
+          Ao testar uma divindade específica, a estimativa vale para uma oferta dela. A fração
           indica quantas inéditas estão entre as elegíveis sem trocas. O Pacto
           pode reduzir quantas opções ficam disponíveis depois do sorteio. Cada
           escolha recalcula a pool, e uma bênção-alvo selecionada passa a pesar no

@@ -46,7 +46,7 @@
   }
 </script>
 
-<Card as="section" class="run-panel" aria-labelledby="build-heading">
+<Card as="section" class="run-panel active-rewards" aria-labelledby="build-heading">
   <h2 id="build-heading" tabindex="-1">Recompensas ativas</h2>
   {#if ranked.length}
     <p id="purge-help" class="text-sm text-muted-foreground">
@@ -56,9 +56,11 @@
       {leaders.length ? "Sugestão de venda: " + leaders.map(({ boon }) => boon.name).join(", ") : ""}
     </p>
   {/if}
-  <div class="active-list">
+  <div class="active-list" class:show-purge={ranked.length > 0}>
     {#if model.hasSigil}
-      <span class="rounded-lg border border-border bg-secondary px-2.5 py-1.5 text-sm">Hades’ Aid · Chamado</span>
+      <div class="active-reward">
+        <span class="active-call rounded-lg border border-border bg-secondary px-2.5 py-1.5 text-sm">Hades’ Aid · Chamado</span>
+      </div>
     {/if}
     {#each active as entry (entry.id)}
       {@const suggestion = suggestions.get(entry.id)}
@@ -73,7 +75,7 @@
           />
         {/if}
         <Button variant="outline" class="token" type="button" data-remove={entry.id} aria-label={"Retirar " + entry.name + " da tentativa"}
-          onclick={() => model.toggleActive(entry)}>{entry.name} <Icon name="X" /></Button>
+          onclick={() => model.toggleActive(entry)}><span>{entry.name}</span><Icon name="X" /></Button>
         {#if suggestion}
           {@const message = impact(suggestion)}
           {@const id = "purge-impact-" + entry.id}
@@ -85,7 +87,7 @@
       </div>
     {:else}
       {#if !model.hasSigil}
-        <p class="text-muted-foreground">Nenhuma recompensa registrada nesta tentativa.</p>
+        <p class="col-span-full text-muted-foreground">Nenhuma recompensa registrada nesta tentativa.</p>
       {/if}
     {/each}
   </div>
@@ -105,15 +107,22 @@
   @reference "../../style.css";
 
   .run-results :global(button.option) { @apply mb-1 flex items-center justify-between; }
-  .active-list { @apply flex flex-wrap; gap: .4rem; margin: .5rem 0 1rem; }
+  :global(.active-rewards) { container-type: inline-size; }
+  .active-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: .4rem .6rem; margin: .5rem 0 1rem; }
+  @container (min-width: 27rem) {
+    .active-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+
+  .active-reward { display: grid; grid-template-columns: 0 minmax(0, 1fr) 0; }
+  .show-purge .active-reward { grid-template-columns: 1.9rem minmax(0, 1fr) 2.25rem; }
   .active-reward :global(.token), .run-results :global(.token) { @apply h-auto px-2.5 py-1.5 whitespace-normal; }
-  .active-reward :global(.token .icon) { color: var(--coral); margin-left: .2rem; }
+  .active-reward :global(.token), .active-call { grid-column: 2; min-width: 0; overflow-wrap: anywhere; }
+  .active-reward :global(.token) { @apply justify-between text-left; }
+  .active-reward :global(.token .icon) { color: var(--coral); }
   :global(.token) small { @apply block text-muted-foreground font-normal; margin-top: .1rem; font-size: .8rem; }
-  .active-reward { @apply inline-flex max-w-full items-stretch; }
-  .active-reward :global(.purge-checkbox) { @apply mr-2 ml-1 size-5 self-center after:-inset-x-1; }
-  .active-reward :global(.token) { @apply min-w-0 shrink; }
-  .purge-suggestion :global(.token) { @apply rounded-l-lg rounded-r-none text-left; border-color: #806344; }
-  .active-reward :global(.purge-info) { @apply grid min-w-9 flex-none place-items-center rounded-l-none rounded-r-lg px-2 py-1; border: 1px solid #806344; border-left: 0; color: var(--gold); background: #403029; }
+  .active-reward :global(.purge-checkbox) { grid-column: 1; @apply ml-1 size-5 self-center after:-inset-x-1; }
+  .purge-suggestion :global(.token) { @apply rounded-l-lg rounded-r-none; border-color: #806344; }
+  .active-reward :global(.purge-info) { grid-column: 3; @apply grid place-items-center rounded-l-none rounded-r-lg px-2 py-1; border: 1px solid #806344; border-left: 0; color: var(--gold); background: #403029; }
   .active-reward :global(.purge-info:hover), .active-reward :global(.purge-info:focus-visible) { background: #594434; }
   .purge-tooltip { @apply fixed inset-auto m-0 text-foreground; width: min(320px, calc(100vw - 24px)); padding: .6rem .75rem; border: 1px solid #806344; border-radius: .55rem; background: #352832; box-shadow: 0 .4rem 1rem #130c14b3; font-size: .86rem; }
 </style>

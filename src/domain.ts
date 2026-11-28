@@ -93,6 +93,7 @@ export interface Pick {
   replaces?: Collectible;
   needsSwap?: Boon[];
   nextOffer?: Forecast;
+  futureOffer?: { chance: number; specialChance: number };
 }
 
 export interface RankedRoom {

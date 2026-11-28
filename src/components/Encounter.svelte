@@ -5,7 +5,7 @@
   import { boons } from "../../data.js";
   import { blockedBySigil, groupPicksByPriority, nameOf, targetChance } from "../../planner.js";
   import { focus, type Checklist } from "../checklist.svelte";
-  import type { God, Reward, TaskResult } from "../domain";
+  import type { God, TaskResult } from "../domain";
   import { startPlanning, type PanelResult } from "../planning";
   import { aspectOptions, byName, equipmentName, godIds, percent, reward, rewardIds, weaponIds } from "../progress";
   import ForecastStats from "./ForecastStats.svelte";
@@ -69,13 +69,26 @@
 <Card as="section" class="encounter" aria-labelledby="encounter-heading" hidden={!visible}>
   <header class="room-heading encounter-navigation">
     <Button variant="link" size="sm" type="button" onclick={() => model.backToRoom()}>{model.inShop ? "Voltar às ofertas" : "Voltar às portas"}</Button>
-    <label hidden={model.inShop}>
-      Recompensa do encontro
-      <NativeSelect id="encounter-source" value={model.selectedReward}
-        onchange={event => model.enterEncounter(event.currentTarget.value as Reward)}>
-        {#each rewardIds as id (id)}<option value={id}>{reward(id)[0]}</option>{/each}
-      </NativeSelect>
-    </label>
+    {#if !model.inShop}
+      <fieldset class="encounter-sources">
+        <legend>Recompensa do encontro</legend>
+        <div class="mt-1 flex flex-wrap gap-1">
+          {#each rewardIds as id (id)}
+            <label class="choice-button">
+              <input
+                id={"encounter-source-" + id}
+                type="radio"
+                name="encounter-source"
+                value={id}
+                checked={model.selectedReward === id}
+                onchange={() => model.enterEncounter(id)}
+              />
+              {reward(id)[0]}
+            </label>
+          {/each}
+        </div>
+      </fieldset>
+    {/if}
   </header>
   {#if encounter}
     {@const [name, icon, accent] = reward(encounter)}
@@ -102,7 +115,7 @@
     </label>
   </div>
   <details class="offer-forecast" bind:open={forecastOpen} hidden={isHammer}>
-    <summary>Simular uma oferta futura <span class="text-muted-foreground">(opcional)</span></summary>
+    <summary>Testar uma divindade específica <span class="text-muted-foreground">(opcional)</span></summary>
     <div class="forecast-controls">
       <label for="forecast-god">Divindade para simular</label>
       <NativeSelect id="forecast-god" bind:value={forecastGod} onchange={() => { list.scrollTop = 0; }}>
@@ -148,7 +161,11 @@
     ? model.progress.weapon ? "Priorize melhorias faltantes que preservam outras opções para esta tentativa."
       : "Selecione sua arma para consultar as melhorias do martelo."
     : model.offered.length ? "Compare o avanço na coleção, os pré-requisitos e o efeito de cada escolha nos espaços ocupados."
-      : "Informe as opções do jogo para restringir a comparação."}</p>
+      : "Informe as opções do jogo para restringir a comparação."}
+    {#if !isHammer && !nextGod}
+      A prioridade já considera como cada escolha afeta futuras ofertas olímpicas.
+    {/if}
+  </p>
   <!-- svelte-ignore a11y_no_noninteractive_tabindex (A lista é rolável pelo teclado.) -->
   <div class="recommendations" role="region" aria-labelledby="rank-heading" tabindex="0" bind:this={list}
     aria-busy={(!isHammer || Boolean(model.progress.weapon)) && result.status === "loading"}>
@@ -203,6 +220,6 @@
   .hammer-setup { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); gap: .6rem; margin-bottom: .85rem; }
   .hammer-setup label { font-size: .88rem; }
   .encounter-navigation { border-bottom: 1px solid var(--line); margin-bottom: .65rem; padding-bottom: .65rem; }
-  .encounter-navigation label { font-size: .85rem; }
-  .encounter-navigation :global([data-slot="native-select-wrapper"]) { margin-top: .22rem; }
+  .encounter-sources { @apply w-full min-w-0; }
+  .encounter-sources legend { font-size: .85rem; }
 </style>

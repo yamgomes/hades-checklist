@@ -3,6 +3,7 @@ import { boons, conditions, gods, hammerUpgrades, keepsakeGods, setupOptions, si
 export const byId = Object.fromEntries([...boons, ...hammerUpgrades].map(entry => [entry.id, entry]));
 export const nameOf = id => byId[id]?.name ?? conditions[id];
 const olympianCalls = boons.filter(boon => boon.slot === "Call");
+const regularOlympians = Object.keys(gods).filter(god => god !== "Chaos" && god !== "Hermes");
 
 export function olympianCall(active) {
   return olympianCalls.find(boon => active.has(boon.id));
@@ -225,13 +226,28 @@ export function targetChance(forecast, target) {
   return forecast.targets.find(({ boon }) => boon.id === target)?.chance ?? 0;
 }
 
-export function rankBoons({ god, held, collected, offered, forecastGod, modifiers, target,
+function averageOlympianOffer(held, collected, { godsLegacy, approvalProcess } = {}) {
+  let chance = 0;
+  let specialChance = 0;
+  for (const god of regularOlympians) {
+    const offer = estimateOffer(god, held, collected, { godsLegacy, approvalProcess });
+    chance += offer.chance;
+    specialChance += offer.specialChance;
+  }
+  return {
+    chance: chance / regularOlympians.length,
+    specialChance: specialChance / regularOlympians.length,
+  };
+}
+
+export function rankBoons({ god, held, collected, offered, forecastGod, modifiers, target, automaticForecast,
   forecast = forecastGod && estimateOffer(forecastGod, held, collected, modifiers) }) {
   const before = distances(held);
   const pending = boons.filter(boon => !collected.has(boon.id) && !held.has(boon.id));
   const visible = offered.length ? new Set(offered) : null;
   const openRoutes = new Map();
   const routeOptions = { preserveSlots: true, firstMatch: true };
+  const baseline = automaticForecast && !forecastGod ? averageOlympianOffer(held, collected, modifiers) : undefined;
 
   return boons.filter(boon => (!god || boon.gods.includes(god)) &&
     (visible ? visible.has(boon.id) && !blockedBySigil(boon, held) : !held.has(boon.id) && canAppear(boon, held) &&
@@ -275,6 +291,7 @@ export function rankBoons({ god, held, collected, offered, forecastGod, modifier
             !shortestRoutes(target, next, routeOptions).length;
         }) : [];
       let nextOffer;
+      let futureOffer;
       if (forecastGod) {
         nextOffer = estimateOffer(forecastGod, next, new Set([...collected, boon.id]), modifiers);
         // A future offer is worth less than collecting an inédita on the current screen.
@@ -283,8 +300,12 @@ export function rankBoons({ god, held, collected, offered, forecastGod, modifier
         score += target
           ? 1.25 * freshDelta + 0.25 * coreDelta + targetChance(nextOffer, target) - targetChance(forecast, target)
           : 2 * freshDelta + 0.5 * coreDelta;
+      } else if (baseline) {
+        futureOffer = averageOlympianOffer(next, new Set([...collected, boon.id]), modifiers);
+        score += 2 * (futureOffer.chance - baseline.chance) +
+          2 * (futureOffer.specialChance - baseline.specialChance);
       }
-      return { boon, score, fresh, unlocks, advances, loses, delays, blockedPaths, replaces, needsSwap, nextOffer };
+      return { boon, score, fresh, unlocks, advances, loses, delays, blockedPaths, replaces, needsSwap, nextOffer, futureOffer };
     })
     .sort((a, b) => compareBoonPriority(a, b) || a.boon.name.localeCompare(b.boon.name, "en"));
 }

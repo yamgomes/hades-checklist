@@ -5,7 +5,9 @@ export function runPlanningTask(task, { weapon, aspect, held, collected, modifie
     const { god, forecastGod, offered, target } = options;
     if (god === "Hammer") return { ranked: rankHammers({ weapon, aspect, held, collected, offered }) };
     const forecast = forecastGod ? estimateOffer(forecastGod, held, collected, modifiers) : undefined;
-    return { forecast, ranked: rankBoons({ god, held, collected, offered, forecastGod, forecast, modifiers, target }) };
+    return { forecast, ranked: rankBoons({
+      god, held, collected, offered, forecastGod, forecast, modifiers, target, automaticForecast: true
+    }) };
   }
   if (task === "keepsakes") {
     return rankKeepsakeSwaps({ held, collected, current: options.current, spent: options.spent, modifiers });

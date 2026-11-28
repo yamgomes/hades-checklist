@@ -68,7 +68,7 @@
     <h2 id="doors-heading" tabindex="-1">Próxima sala</h2>
     <Button variant="outline" type="button" onclick={() => {
       model.comparing = true;
-      void focus("encounter-source");
+      void focus("encounter-source-" + model.selectedReward);
     }}>Já estou no encontro</Button>
   </header>
   <fieldset class="door-fieldset">
