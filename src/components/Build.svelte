@@ -1,4 +1,9 @@
 <script lang="ts">
+  import { Card } from "$lib/components/ui/card/index.js";
+  import { Button } from "$lib/components/ui/button/index.js";
+  import { Input } from "$lib/components/ui/input/index.js";
+  import { NativeSelect } from "$lib/components/ui/native-select/index.js";
+  import { Checkbox } from "$lib/components/ui/checkbox/index.js";
   import { boons, hammerUpgrades } from "../../data.js";
   import { byId, comparePurgePriority, rankPurges } from "../../planner.js";
   import type { Checklist } from "../checklist.svelte";
@@ -29,7 +34,7 @@
       (activeDependencies.length ? " É pré-requisito de " + summarize(activeDependencies) + " na tentativa." : "");
   }
 
-  function positionTooltip(button: HTMLButtonElement, id: string) {
+  function positionTooltip(button: HTMLElement, id: string) {
     const tooltip = document.getElementById(id);
     if (!tooltip) return;
     const bounds = button.getBoundingClientRect();
@@ -50,20 +55,20 @@
   }
 </script>
 
-<section class="run-panel" aria-labelledby="build-heading">
+<Card as="section" class="run-panel" aria-labelledby="build-heading">
   <h2 id="build-heading" tabindex="-1">Recompensas ativas</h2>
   <div class="active-list" id="active-list">
     {#each active as entry (entry.id)}
       {@const suggestion = suggestions.get(entry.id)}
       <div class="active-reward" class:purge-suggestion={Boolean(suggestion)}>
-        <button class="token" type="button" data-remove={entry.id} aria-label={"Retirar " + entry.name + " da tentativa"}
-          onclick={() => model.toggleActive(entry)}>{entry.name} <Icon name="X" /></button>
+        <Button variant="outline" class="token" type="button" data-remove={entry.id} aria-label={"Retirar " + entry.name + " da tentativa"}
+          onclick={() => model.toggleActive(entry)}>{entry.name} <Icon name="X" /></Button>
         {#if suggestion}
           {@const message = impact(suggestion)}
           {@const id = "purge-impact-" + entry.id}
-          <button class="purge-info" type="button" aria-label={"Justificativa de venda para " + entry.name}
+          <Button variant="outline" class="purge-info" type="button" aria-label={"Justificativa de venda para " + entry.name}
             title={message} aria-describedby={id} popovertarget={id}
-            onclick={event => positionTooltip(event.currentTarget, id)}><Icon name="Coins" /></button>
+            onclick={event => positionTooltip(event.currentTarget, id)}><Icon name="Coins" /></Button>
           <div class="purge-tooltip" popover="auto" role="tooltip" {id}>{message}</div>
         {/if}
       </div>
@@ -80,24 +85,24 @@
       <summary>Informar opções da Pool</summary>
       <div class="purge-options-list" id="purge-options-list" role="group" aria-label="Bênçãos oferecidas pela Pool of Purging">
         {#each ranked.map(item => item.boon).sort(byName) as boon (boon.id)}
-          <label><input type="checkbox" value={boon.id} checked={model.purgeOffers.includes(boon.id)}
-            onchange={event => markPurge(boon.id, event.currentTarget.checked)}>{boon.name}</label>
+          <label for={"purge-" + boon.id}><Checkbox id={"purge-" + boon.id} checked={model.purgeOffers.includes(boon.id)}
+            onCheckedChange={checked => markPurge(boon.id, checked)} />{boon.name}</label>
         {/each}
       </div>
     </details>
   </div>
   <label class="add-label" for="run-search">Adicionar bênção ou melhoria do martelo</label>
-  <input type="search" id="run-search" placeholder="Buscar pelo nome" bind:value={model.runSearch}>
+  <Input type="search" id="run-search" placeholder="Buscar pelo nome" bind:value={model.runSearch} />
   <div class="option-list" id="run-results">
     {#each results as entry (entry.id)}
-      <button class="option token" type="button" data-run-toggle={entry.id} onclick={() => model.toggleActive(entry)}>
+      <Button variant="outline" class="option token" type="button" data-run-toggle={entry.id} onclick={() => model.toggleActive(entry)}>
         <span>{entry.name}<small>{godNames(entry)}</small></span><Badge type={entry.type} />
-      </button>
+      </Button>
     {:else}
       {#if model.runSearch.trim()}<p class="empty">Nenhuma recompensa disponível com esse nome.</p>{/if}
     {/each}
   </div>
-</section>
+</Card>
 <details class="run-panel" id="run-setup" bind:open={model.settingsOpen}>
   <summary>Configuração da tentativa</summary>
   <div id="run-settings">
@@ -110,12 +115,12 @@
           {#each group.fields as { key, label, options, help } (key)}
             <div>
               <label for={"setting-" + key}>{label}</label>
-              <select id={"setting-" + key} value={model.progress[key]} aria-describedby={"setting-help-" + key}
+              <NativeSelect id={"setting-" + key} value={model.progress[key]} aria-describedby={"setting-help-" + key}
                 onchange={event => model.setSetting(key, event.currentTarget.value)}>
                 {#each key === "aspect" ? aspectOptions(model.progress.weapon) : options as option (option)}
                   <option value={option}>{optionLabel(key, option)}</option>
                 {/each}
-              </select>
+              </NativeSelect>
               <p class="setting-help" id={"setting-help-" + key}>{help}</p>
             </div>
           {/each}

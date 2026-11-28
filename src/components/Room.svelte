@@ -1,4 +1,7 @@
 <script lang="ts">
+  import { Card } from "$lib/components/ui/card/index.js";
+  import { Button } from "$lib/components/ui/button/index.js";
+  import { NativeSelect } from "$lib/components/ui/native-select/index.js";
   import { gods } from "../../data.js";
   import { goldLaurelTarget } from "../../planner.js";
   import { focus, type Checklist } from "../checklist.svelte";
@@ -60,13 +63,13 @@
   }
 </script>
 
-<section class="run-panel" id="door-panel" aria-labelledby="doors-heading" hidden={model.inShop || comparing}>
+<Card as="section" class="run-panel" id="door-panel" aria-labelledby="doors-heading" hidden={model.inShop || comparing}>
   <header class="room-heading">
     <h2 id="doors-heading" tabindex="-1">Próxima sala</h2>
-    <button class="button" id="open-encounter" type="button" onclick={() => {
+    <Button variant="outline" id="open-encounter" type="button" onclick={() => {
       model.comparing = true;
       void focus("encounter-source");
-    }}>Já estou no encontro</button>
+    }}>Já estou no encontro</Button>
   </header>
   <fieldset class="door-fieldset">
     <legend>Marque as recompensas que apareceram nas portas</legend>
@@ -76,10 +79,10 @@
           change={checked => model.setDoor(door, checked)} />
       {/each}
     </div>
-    <button class="text-button" type="button" id="clear-doors" hidden={!doorCount} onclick={() => {
+    <Button variant="link" size="sm" class="text-button" type="button" id="clear-doors" hidden={!doorCount} onclick={() => {
       model.doors = [];
       document.querySelector<HTMLInputElement>("#door-choices input")?.focus();
-    }}>Limpar portas</button>
+    }}>Limpar portas</Button>
   </fieldset>
   <p class="muted" id="door-status" role="status">{doorMessage}</p>
   <p class="muted" id="door-forecast-context" hidden={doorCount !== 0}>Alvo de louros dourados em salas padrão · {percent.format(goldLaurelTarget(Number(model.progress.darkForesight)))}</p>
@@ -92,15 +95,15 @@
         choose={() => model.enterRoom(room.god)} />
     {/each}
     {#if shopMarked && doorResult.status === "ready"}
-      <article class="door-result shop-result">
+      <Card as="article" class="door-result shop-result">
         <div class="door-name"><Icon name="Store" class="god-icon" /><h3>Loja de Charon</h3></div>
         <p class="muted">As ofertas ficam visíveis depois que você entra.</p>
-        <button class="button" type="button" id="enter-shop" onclick={() => model.enterShop()}>Entrei na loja</button>
-      </article>
+        <Button variant="outline" type="button" id="enter-shop" onclick={() => model.enterShop()}>Entrei na loja</Button>
+      </Card>
     {/if}
   </div>
-</section>
-<section class="run-panel shop-panel" id="shop-panel" aria-labelledby="shop-heading" hidden={!model.inShop || comparing}>
+</Card>
+<Card as="section" class="run-panel shop-panel" id="shop-panel" aria-labelledby="shop-heading" hidden={!model.inShop || comparing}>
   <h2 id="shop-heading" tabindex="-1">Loja de Charon</h2>
   <p class="muted">Marque as bênçãos e os martelos que você pode comprar. Compras na loja não gastam a garantia de um Keepsake olímpico.</p>
   {#if shop}
@@ -124,11 +127,11 @@
               choose={() => model.buy(room.god)} />
           {/each}
           {#if shop.stock.includes("Random")}
-            <article class="door-result shop-result">
+            <Card as="article" class="door-result shop-result">
               <div class="door-name"><Icon name="Shuffle" class="god-icon" /><h3>Oferta aleatória</h3></div>
               <p class="muted">A divindade aparece após a compra.</p>
-              <button class="button" type="button" data-buy="Random" onclick={() => model.buy("Random")}>Comprei a oferta aleatória</button>
-            </article>
+              <Button variant="outline" type="button" data-buy="Random" onclick={() => model.buy("Random")}>Comprei a oferta aleatória</Button>
+            </Card>
           {:else if !rooms.length}<p class="muted">Marque uma ou mais ofertas para ver as sugestões.</p>{/if}
         {/if}
       {/if}
@@ -141,16 +144,16 @@
         {#if shop.pending === "Random"}
           <div id="shop-reveal-control">
             <label for="shop-reveal">Qual divindade apareceu após a compra?</label>
-            <select id="shop-reveal" value={shop.revealed} onchange={event => reveal(event.currentTarget.value)}>
+            <NativeSelect id="shop-reveal" value={shop.revealed} onchange={event => reveal(event.currentTarget.value)}>
               <option value="">Escolha a divindade</option>
               {#each shopGods as god (god)}<option value={god}>{gods[god][0]}</option>{/each}
-            </select>
+            </NativeSelect>
           </div>
         {/if}
-        <button class="text-button" type="button" id="cancel-purchase" onclick={() => model.backToRoom()}>Voltar às ofertas</button>
+        <Button variant="link" size="sm" class="text-button" type="button" id="cancel-purchase" onclick={() => model.backToRoom()}>Voltar às ofertas</Button>
       </div>
     {/if}
   {/if}
-  <div class="run-actions"><button class="button" type="button" id="leave-shop" onclick={() => model.updateShop(null, "doors-heading")}>Saí da loja</button></div>
-</section>
+  <div class="run-actions"><Button variant="outline" type="button" id="leave-shop" onclick={() => model.updateShop(null, "doors-heading")}>Saí da loja</Button></div>
+</Card>
 <Encounter {model} enabled={model.inRoomPane && comparing} visible={comparing} />

@@ -10,6 +10,10 @@
     "skipLibCheck": true,
     "noEmit": true,
     "allowJs": true,
+    "paths": {
+      "$lib": ["./src/lib"],
+      "$lib/*": ["./src/lib/*"]
+    },
     "types": ["vite/client"],
     "lib": ["ES2023", "DOM", "DOM.Iterable"]
   },

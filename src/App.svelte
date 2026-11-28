@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { Button } from "$lib/components/ui/button/index.js";
   import { onDestroy } from "svelte";
   import { Checklist } from "./checklist.svelte";
   import Sidebar from "./components/Sidebar.svelte";
@@ -18,8 +19,8 @@
   <Sidebar {model} />
   <main>
     <nav class="workspace-nav" aria-label="Áreas do Códice">
-      <a class="button" id="back-home" href="#checklist" aria-current={model.inRun ? undefined : "page"}><Icon name="BookOpen" />Códice</a>
-      <a class="button" id="open-run" href="#tentativa" aria-current={model.inRun ? "page" : undefined}><Icon name="Route" />Tentativa atual <span id="run-count" aria-label="Recompensas ativas">{model.progress.run.length}</span></a>
+      <Button variant="outline" id="back-home" href="#checklist" aria-current={model.inRun ? undefined : "page"}><Icon name="BookOpen" />Códice</Button>
+      <Button variant="outline" id="open-run" href="#tentativa" aria-current={model.inRun ? "page" : undefined}><Icon name="Route" />Tentativa atual <span id="run-count" aria-label="Recompensas ativas">{model.progress.run.length}</span></Button>
     </nav>
     <Catalog {model} />
     <Run {model} />

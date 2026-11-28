@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { Button } from "$lib/components/ui/button/index.js";
+  import { NativeSelect } from "$lib/components/ui/native-select/index.js";
   import { untrack } from "svelte";
   import { setupOptions } from "../../data.js";
   import { recommendEquipment } from "../../planner.js";
@@ -160,11 +162,11 @@
     <div class="plan-row">
       <label class="plan-label" for="plan-keepsake">Keepsake</label>
       <div class="plan-options">
-        <select id="plan-keepsake" bind:value={setup.keepsake}>
+        <NativeSelect id="plan-keepsake" bind:value={setup.keepsake}>
           {#each setupOptions.keepsake as id (id)}<option value={id}
               >{equipmentName(id)}</option
             >{/each}
-        </select>
+        </NativeSelect>
         {#if suggestion}
           <span class="plan-recommendation"
             ><Icon name="Sparkles" />
@@ -202,17 +204,17 @@
     {suggestion ? status : "Nenhuma recomendação para esta configuração."}
   </p>
   <div class="plan-actions">
-    <button
-      class="button"
+    <Button
+      variant="outline"
       type="button"
       id="recommend-equipment"
       disabled={!suggestion}
       onclick={applySuggestion}
     >
       <Icon name="Sparkles" /> Aplicar recomendado
-    </button>
-    <button class="button primary" type="submit" id="confirm-new-run"
-      >Iniciar tentativa</button
+    </Button>
+    <Button type="submit" id="confirm-new-run"
+      >Iniciar tentativa</Button
     >
   </div>
 </form>

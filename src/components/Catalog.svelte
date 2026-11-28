@@ -1,4 +1,9 @@
 <script lang="ts">
+  import { Card } from "$lib/components/ui/card/index.js";
+  import { Button } from "$lib/components/ui/button/index.js";
+  import { Input } from "$lib/components/ui/input/index.js";
+  import { NativeSelect } from "$lib/components/ui/native-select/index.js";
+  import { Checkbox } from "$lib/components/ui/checkbox/index.js";
   import { tick } from "svelte";
   import { boons, hammerUpgrades, weapons } from "../../data.js";
   import { focus, type Checklist } from "../checklist.svelte";
@@ -71,7 +76,7 @@
   async function collect(id: string, checked: boolean) {
     model.setCollected(id, checked);
     await tick();
-    const control = listElement.querySelector<HTMLInputElement>(
+    const control = listElement.querySelector<HTMLButtonElement>(
       '[data-collected="' + CSS.escape(id) + '"]',
     );
     if (control) control.focus();
@@ -81,13 +86,13 @@
 
 {#snippet row(entry: Collectible)}
   <div class="boon-row" class:collected={model.collected.has(entry.id)}>
-    <label class="check-control boon-label">
-      <input
-        type="checkbox"
+    <label class="check-control boon-label" for={"collected-" + entry.id}>
+      <Checkbox
+        id={"collected-" + entry.id}
         data-collected={entry.id}
         checked={model.collected.has(entry.id)}
-        onchange={(event) => collect(entry.id, event.currentTarget.checked)}
-      />
+        onCheckedChange={(checked) => collect(entry.id, checked)}
+       />
       <span
         ><strong>{entry.name}</strong><small
           >{godNames(entry)}{entry.slot ? " · " + slots[entry.slot] : ""}</small
@@ -95,27 +100,27 @@
       >
     </label>
     <Badge type={entry.type} />
-    <button
+    <Button
       type="button"
-      class="text-button detail-button"
+      variant="link" size="sm" class="text-button detail-button"
       aria-label={"Detalhes de " + entry.name}
       onclick={() => {
         model.dialog = { kind: "detail", entry };
-      }}>Detalhes</button
+      }}>Detalhes</Button
     >
   </div>
 {/snippet}
 
 <div id="home-view" hidden={model.inRun}>
-  <section class="catalog" id="catalog" aria-labelledby="catalog-heading">
+  <Card as="section" class="catalog" id="catalog" aria-labelledby="catalog-heading">
     <div class="catalog-heading">
       <div><h2 id="catalog-heading" tabindex="-1">{god}</h2></div>
-      <label class="check-control" id="god-filter" hidden={hammer}
-        ><input type="checkbox" id="all-gods" bind:checked={all} /> Todas as divindades</label
+      <label class="check-control" id="god-filter" for="all-gods" hidden={hammer}
+        ><Checkbox id="all-gods" bind:checked={all} /> Todas as divindades</label
       >
     </div>
     <div class="catalog-controls">
-      <input
+      <Input
         type="search"
         id="search"
         aria-label={hammer ? "Buscar melhoria do martelo" : "Buscar bênção"}
@@ -123,8 +128,8 @@
           ? "Buscar melhoria pelo nome"
           : "Buscar bênção pelo nome"}
         bind:value={query}
-      />
-      <select
+       />
+      <NativeSelect
         id="category"
         aria-label="Tipo de bênção"
         hidden={hammer}
@@ -135,8 +140,8 @@
         ><option value="legendary">Lendárias</option><option value="duo"
           >Duplas</option
         >
-      </select>
-      <select
+      </NativeSelect>
+      <NativeSelect
         id="status"
         aria-label="Filtrar por progresso"
         bind:value={status}
@@ -144,8 +149,8 @@
         <option value="">Qualquer progresso</option><option value="missing"
           >Faltantes</option
         ><option value="done">Coletadas</option>
-      </select>
-      <select
+      </NativeSelect>
+      <NativeSelect
         id="catalog-weapon"
         aria-label="Filtrar melhorias por arma"
         hidden={!hammer}
@@ -155,7 +160,7 @@
         {#each weaponIds as id (id)}<option value={id}
             >{weapons[id].name}</option
           >{/each}
-      </select>
+      </NativeSelect>
     </div>
     <p class="muted" id="catalog-count">
       {scope} · {count} de {counted.length} coletadas
@@ -196,5 +201,5 @@
         {#each visible as entry (entry.id)}{@render row(entry)}{/each}
       {/if}
     </div>
-  </section>
+  </Card>
 </div>

@@ -1,4 +1,7 @@
 <script lang="ts">
+  import { Button } from "$lib/components/ui/button/index.js";
+  import { Input } from "$lib/components/ui/input/index.js";
+  import { Checkbox } from "$lib/components/ui/checkbox/index.js";
   import { untrack } from "svelte";
   import { boons, hammerUpgrades } from "../../data.js";
   import { focus, type Checklist } from "../checklist.svelte";
@@ -37,23 +40,23 @@
 
 <p class="muted">Marque {hammer ? "as melhorias" : "as bênçãos"} oferecidas no jogo para comparar só essas opções.</p>
 <div class="offer-controls">
-  <input type="search" id="offer-search" aria-label="Buscar nas opções" placeholder="Buscar pelo nome" bind:value={query}>
-  <button type="button" class="button" id="sort-offers" aria-pressed={model.progress.sortOffers} onclick={sort}>Ordem alfabética</button>
+  <Input type="search" id="offer-search" aria-label="Buscar nas opções" placeholder="Buscar pelo nome" bind:value={query} />
+  <Button type="button" variant="outline" id="sort-offers" aria-pressed={model.progress.sortOffers} onclick={sort}>Ordem alfabética</Button>
 </div>
 <div class="option-list" id="offer-list" bind:this={list}>
   {#each entries as entry (entry.id)}
-    <label class="option check-control">
-      <input type="checkbox" data-offer={entry.id} checked={draft.includes(entry.id)}
-        onchange={event => mark(entry.id, event.currentTarget.checked)}>
+    <label class="option check-control" for={"offer-" + entry.id}>
+      <Checkbox id={"offer-" + entry.id} data-offer={entry.id} checked={draft.includes(entry.id)}
+        onCheckedChange={checked => mark(entry.id, checked)} />
       <span>{entry.name}</span><Badge type={entry.type} />
     </label>
   {:else}<p class="empty">Nenhum resultado.</p>{/each}
 </div>
 <div class="dialog-actions">
-  <button type="button" class="button" id="uncheck-offers" disabled={!draft.length} onclick={() => {
+  <Button type="button" variant="outline" id="uncheck-offers" disabled={!draft.length} onclick={() => {
     draft = [];
     void focus("offer-search");
-  }}>Desmarcar todas</button>
-  <button type="button" class="button primary" id="apply-offers" onclick={apply}>{draft.length
-    ? "Comparar " + draft.length + (draft.length === 1 ? " opção" : " opções") : "Usar sugestões"}</button>
+  }}>Desmarcar todas</Button>
+  <Button type="button" id="apply-offers" onclick={apply}>{draft.length
+    ? "Comparar " + draft.length + (draft.length === 1 ? " opção" : " opções") : "Usar sugestões"}</Button>
 </div>

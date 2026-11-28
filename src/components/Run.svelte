@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { Card } from "$lib/components/ui/card/index.js";
+  import { Button } from "$lib/components/ui/button/index.js";
   import type { Checklist, Pane } from "../checklist.svelte";
   import Build from "./Build.svelte";
   import Keepsakes from "./Keepsakes.svelte";
@@ -15,30 +17,30 @@
   <div class="run-toolbar">
     <div class="section-switch" role="group" aria-label="Painéis da tentativa">
       {#each panes as { id, label } (id)}
-        <button
-          class="button"
+        <Button
+          variant="outline"
           type="button"
           data-pane={id}
           aria-controls={id}
           aria-pressed={model.pane === id}
           onclick={() => {
             model.pane = id;
-          }}>{label}</button
+          }}>{label}</Button
         >
       {/each}
     </div>
     <div class="page-actions">
-      <button
-        class="button"
+      <Button
+        variant="outline"
         type="button"
         id="new-run"
         onclick={() => {
           model.dialog = { kind: "plan" };
-        }}>Iniciar nova tentativa</button
+        }}>Iniciar nova tentativa</Button
       >
     </div>
   </div>
-  <section
+  <Card as="section"
     class="reset-run"
     id="reset-run"
     aria-label="Nova tentativa iniciada"
@@ -48,14 +50,14 @@
       Nova tentativa iniciada. As recompensas ativas foram limpas e a checklist
       continua salva.
     </p>
-    <button
-      class="button"
+    <Button
+      variant="outline"
       type="button"
       id="undo-reset"
       hidden={!model.previous}
-      onclick={() => model.undoRun()}>Desfazer</button
+      onclick={() => model.undoRun()}>Desfazer</Button
     >
-  </section>
+  </Card>
   <div class="run-layout">
     <!-- svelte-ignore a11y_no_noninteractive_tabindex (O painel é rolável pelo teclado.) -->
     <div

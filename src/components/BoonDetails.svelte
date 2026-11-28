@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { Button } from "$lib/components/ui/button/index.js";
   import { blocked, nameOf, unmet } from "../../planner.js";
   import type { Checklist } from "../checklist.svelte";
   import type { Collectible } from "../domain";
@@ -40,7 +41,7 @@
 {/each}
 {#if model.inRun}
   <div class="dialog-actions">
-    <button class="button" type="button" data-run-toggle={entry.id}
-      onclick={() => model.toggleActive(entry, false)}>{model.progress.run.includes(entry.id) ? "Retirar da tentativa" : "Marcar na tentativa"}</button>
+    <Button variant="outline" type="button" data-run-toggle={entry.id}
+      onclick={() => model.toggleActive(entry, false)}>{model.progress.run.includes(entry.id) ? "Retirar da tentativa" : "Marcar na tentativa"}</Button>
   </div>
 {/if}

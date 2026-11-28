@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { Button } from "$lib/components/ui/button/index.js";
   import { nameOf, targetChance } from "../../planner.js";
   import type { Checklist } from "../checklist.svelte";
   import type { Forecast, Pick } from "../domain";
@@ -8,7 +9,9 @@
   import Icon from "./Icon.svelte";
   import Reason from "./Reason.svelte";
 
-  let { model, pick, forecast, target }: { model: Checklist; pick: Pick; forecast?: Forecast; target: string } = $props();
+  let { model, pick, forecast, target, highlighted }: {
+    model: Checklist; pick: Pick; forecast?: Forecast; target: string; highlighted: boolean;
+  } = $props();
   let { boon, fresh, unlocks = [], advances = [], loses, delays = [], blockedPaths = [], replaces, needsSwap = [], nextOffer } = $derived(pick);
   let inRun = $derived(model.progress.run.includes(boon.id));
   let blocked = $derived([...loses, ...blockedPaths]);
@@ -28,7 +31,7 @@
 <article class="pick">
   <div class="pick-copy">
     <div class="pick-top">
-      <h5><button class="title-button" type="button" onclick={() => { model.dialog = { kind: "detail", entry: boon }; }}>{boon.name}</button></h5>
+      <h5><Button variant="link" size="sm" class="title-button" type="button" onclick={() => { model.dialog = { kind: "detail", entry: boon }; }}>{boon.name}</Button></h5>
       <Badge type={boon.type} />
       <span class="fresh" class:is-new={fresh}>{fresh ? "Falta na coleção" : inRun ? "Já está na tentativa" : "Já coletada"}</span>
     </div>
@@ -60,5 +63,5 @@
       </div>
     {/if}
   </div>
-  <button class="button pick-button" type="button" data-pick={boon.id} onclick={() => model.pick(boon)}>{inRun ? "Confirmar escolha" : "Peguei esta"}</button>
+  <Button variant={highlighted ? "default" : "outline"} class="pick-button" type="button" data-pick={boon.id} onclick={() => model.pick(boon)}>{inRun ? "Confirmar escolha" : "Peguei esta"}</Button>
 </article>

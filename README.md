@@ -41,6 +41,8 @@ O Tauri e o Wails usam perfis e origens de armazenamento distintos. Abra a vers�
 - `npm.cmd run check` verifica os tipos TypeScript e os componentes Svelte. `npm.cmd test` executa os testes do planejador.
 - `npm.cmd run build:web` gera os arquivos estáticos em `dist/`. `npm.cmd start` compila e serve uma prévia local no mesmo endereço do modo web. Para rodar a prévia ao mesmo tempo que o servidor de desenvolvimento, use `npm.cmd start -- --port 4175`.
 
-O frontend usa Svelte com TypeScript estrito em `src/`. O motor de cálculo e o catálogo continuam nos módulos `planner.js` e `data.js`, com declarações de tipos para o frontend. O progresso continua na chave `hades-checklist-v1`, e os backups exportados continuam na versão 1.
+O frontend usa Svelte com TypeScript estrito em `src/` e shadcn-svelte com Tailwind CSS. Os componentes shadcn-svelte ficam em `src/lib/components/ui/`, e os tokens do tema ficam em `style.css`. Para adicionar um componente, use `npx shadcn-svelte add <componente>`.
+
+O motor de cálculo e o catálogo continuam nos módulos `planner.js` e `data.js`, com declarações de tipos para o frontend. O progresso continua na chave `hades-checklist-v1`, e os backups exportados continuam na versão 1.
 
 Uma cópia do frontend anterior à migração está em [`legacy/`](./legacy/README.md).

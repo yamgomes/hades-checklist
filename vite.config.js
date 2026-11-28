@@ -1,5 +1,7 @@
 import { defineConfig } from "vite";
 import { svelte } from "@sveltejs/vite-plugin-svelte";
+import tailwindcss from "@tailwindcss/vite";
+import { fileURLToPath } from "node:url";
 import { injectIconSprite } from "./icon-sprite.js";
 
 const server = {
@@ -10,7 +12,9 @@ const webPort = Number(process.env.HADES_CHECKLIST_PORT ?? 4173);
 
 export default defineConfig(({ mode }) => ({
   base: "./",
+  resolve: { alias: { $lib: fileURLToPath(new URL("./src/lib", import.meta.url)) } },
   plugins: [
+    tailwindcss(),
     svelte(),
     { name: "lucide-sprite", transformIndexHtml: injectIconSprite }
   ],
