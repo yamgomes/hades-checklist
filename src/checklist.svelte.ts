@@ -1,6 +1,6 @@
 import { tick } from "svelte";
-import { keepsakeGods } from "../data.js";
-import { byId, nameOf, withBoon } from "../planner.js";
+import { sigilOfTheDead } from "../data.js";
+import { blockedBySigil, byId, nameOf, olympianCall, withBoon } from "../planner.js";
 import type {
   Collectible,
   Door,
@@ -13,12 +13,12 @@ import type {
   Weapon,
 } from "./domain";
 import { Planner } from "./planning";
-import { isWeapon, loadProgress, storeProgress } from "./progress";
+import { isWeapon, loadProgress, storeProgress, trackedKeepsakes } from "./progress";
 
 export type Pane = "run-rewards" | "run-break";
 export type DialogContent =
   | { kind: "detail"; entry: Collectible }
-  | { kind: "offers" | "plan" | "forecast" };
+  | { kind: "offers" | "plan" | "forecast" | "settings" };
 
 export type AttemptSetup = Setup & Pick<Progress, "weapon">;
 
@@ -30,7 +30,6 @@ interface AttemptSnapshot {
   offered: string[];
   doors: Door[];
   search: string;
-  purgeOpen: boolean;
   purgeOffers: string[];
 }
 
@@ -46,14 +45,12 @@ export class Checklist {
   hash = $state(location.hash);
   pane = $state<Pane>("run-rewards");
   dialog = $state<DialogContent | null>(null);
-  settingsOpen = $state(false);
   doors = $state<Door[]>([]);
   offered = $state<string[]>([]);
   comparing = $state(false);
   resetNotice = $state(false);
   previous = $state<AttemptSnapshot>();
   runSearch = $state("");
-  purgeOpen = $state(false);
   purgeOffers = $state<string[]>([]);
   notice = $state("");
   private noticeTimer: ReturnType<typeof setTimeout> | undefined;
@@ -84,6 +81,14 @@ export class Checklist {
         this.progress.weapon,
       ].filter(Boolean),
     ),
+  );
+  activeCall = $derived(olympianCall(this.held));
+  hasSigil = $derived(this.progress.keepsake === sigilOfTheDead);
+  sigilUnavailable = $derived(
+    this.activeCall ? "Chamado ocupado por " + this.activeCall.name + "."
+      : !this.hasSigil && this.progress.spentKeepsakes.includes(sigilOfTheDead)
+        ? "Sigil of the Dead já foi retirado nesta tentativa."
+        : "",
   );
   modifiers = $derived({
     godsLegacy: Number(this.progress.godsLegacy),
@@ -126,7 +131,6 @@ export class Checklist {
   private clearBuildInputs() {
     this.runSearch = "";
     this.purgeOffers = [];
-    this.purgeOpen = false;
   }
 
   notify(message: string) {
@@ -186,6 +190,8 @@ export class Checklist {
     if (key === "weapon") {
       const weapon = isWeapon(value) ? value : "";
       this.setEquipment(weapon, weapon ? "Zagreus" : "Other_Aspect");
+    } else if (key === "keepsake") {
+      if (!this.setKeepsake(value)) return;
     } else this.progress[key] = value;
     this.save();
   }
@@ -256,6 +262,10 @@ export class Checklist {
   }
 
   private register(entry: Collectible, collect: boolean) {
+    if (blockedBySigil(entry, this.held)) {
+      this.notify(entry.name + " está indisponível com Hades’ Aid equipado.");
+      return false;
+    }
     if (entry.type === "hammer" && entry.weapon !== this.progress.weapon)
       this.setEquipment(entry.weapon, "Other_Aspect");
     const previous = this.progress.run;
@@ -271,10 +281,11 @@ export class Checklist {
             " nesta tentativa."
         : entry.name + " registrada na tentativa.",
     );
+    return true;
   }
 
   pick(entry: Collectible) {
-    this.register(entry, true);
+    if (!this.register(entry, true)) return;
     const shop = this.progress.shop;
     if (this.inShop && shop) {
       const stock = shop.stock.filter((id) => id !== shop.pending);
@@ -290,7 +301,7 @@ export class Checklist {
     if (this.progress.run.includes(entry.id)) {
       this.progress.run = this.progress.run.filter((id) => id !== entry.id);
       this.notify(entry.name + " retirada da tentativa.");
-    } else this.register(entry, false);
+    } else if (!this.register(entry, false)) return;
     this.save();
     if (focusSearch) void focus("run-search");
   }
@@ -302,13 +313,27 @@ export class Checklist {
     this.save();
   }
 
+  private setKeepsake(id: string) {
+    if (id === sigilOfTheDead && this.sigilUnavailable) {
+      this.notify(this.sigilUnavailable);
+      return false;
+    }
+    this.progress.keepsake = id;
+    if (id === sigilOfTheDead) {
+      this.offered = this.offered.filter(id => {
+        const boon = byId[id];
+        return boon && !blockedBySigil(boon, this.held);
+      });
+    }
+    return true;
+  }
+
   swapKeepsake(id: string) {
     const current = this.progress.keepsake;
     const spent = this.progress.spentKeepsakes;
-    if (current === id || spent.includes(id)) return;
-    if (Object.hasOwn(keepsakeGods, current) && !spent.includes(current))
+    if (current === id || spent.includes(id) || !this.setKeepsake(id)) return;
+    if (Object.hasOwn(trackedKeepsakes, current) && !spent.includes(current))
       spent.push(current);
-    this.progress.keepsake = id;
     this.save();
     void focus("keepsake-current");
   }
@@ -342,7 +367,6 @@ export class Checklist {
       offered: [...this.offered],
       doors: [...this.doors],
       search: this.runSearch,
-      purgeOpen: this.purgeOpen,
       purgeOffers: [...this.purgeOffers],
     };
     this.clearRoom();
@@ -368,7 +392,6 @@ export class Checklist {
       offered,
       doors,
       search,
-      purgeOpen,
       purgeOffers,
     } = this.previous;
     Object.assign(this.progress, saved);
@@ -377,7 +400,6 @@ export class Checklist {
     this.comparing = comparing;
     this.doors = doors;
     this.runSearch = search;
-    this.purgeOpen = purgeOpen;
     this.purgeOffers = purgeOffers;
     this.save();
     this.notify("Tentativa anterior restaurada.");

@@ -34,3 +34,9 @@
     {shop ? "Comprei a oferta de " + name : room.god === "Hammer" ? "Entrei na sala do martelo" : "Entrei na sala de " + name}
   </Button>
 </Card>
+
+<style>
+  .priority { font-size: .78rem; color: var(--coral); font-weight: 700; }
+  :global(.door-result.best):has(.door-name) { border-color: color-mix(in srgb, var(--god) 65%, var(--line)); }
+  .reasons:empty { display: none; }
+</style>

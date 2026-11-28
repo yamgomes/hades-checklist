@@ -65,3 +65,27 @@
   </div>
   <Button variant={highlighted ? "default" : "outline"} class="pick-button" type="button" data-pick={boon.id} onclick={() => model.pick(boon)}>{inRun ? "Confirmar escolha" : "Peguei esta"}</Button>
 </article>
+
+<style>
+  .pick-forecast { font-size: .83rem; }
+  .pick-forecast :global(strong) { color: var(--green); }
+  .pick-forecast { padding-top: .35rem; border-top: 1px solid var(--line); }
+  .forecast-targets summary { color: var(--coral); cursor: pointer; }
+  .forecast-targets ul { list-style: disc; margin: .25rem 0 0; padding-left: 1.15rem; }
+  .forecast-targets li { margin-bottom: .2rem; }
+  .pick { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: .75rem; padding: .75rem .85rem; }
+  .pick-copy { display: grid; gap: .3rem; min-width: 0; }
+  .pick-top { display: flex; flex-wrap: wrap; gap: .25rem .55rem; align-items: center; }
+  .pick-top h5 { margin: 0; font: 500 1.25rem var(--serif); }
+  .pick-top :global(.title-button) { color: var(--text); font: inherit; text-align: left; }
+  .fresh { color: var(--muted); font-size: .86rem; }
+  .is-new { color: var(--gold); }
+  .slot-impact { color: var(--gold); font-size: .86rem; }
+  .slot-impact strong { margin-right: .18rem; }
+  .pick :global(.pick-button) { align-self: center; }
+
+  @media (max-width: 460px) {
+    .pick { grid-template-columns: 1fr; gap: .45rem; }
+    .pick :global(.pick-button) { justify-self: start; }
+  }
+</style>

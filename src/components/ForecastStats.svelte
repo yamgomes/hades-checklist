@@ -13,3 +13,7 @@
 {#if forecast.specialChance}
   <span class="forecast-core">· <strong>{percent.format(forecast.specialChance)}</strong> de Lendária/Dupla inédita</span>
 {/if}
+
+<style>
+  .forecast-pool, .forecast-core { white-space: nowrap; }
+</style>

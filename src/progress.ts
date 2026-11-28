@@ -1,5 +1,5 @@
-import { boons, conditions, gods, hammerUpgrades, keepsakeGods, setupOptions, weapons } from "../data.js";
-import { byId } from "../planner.js";
+import { boons, conditions, gods, hammerUpgrades, keepsakeGods, setupOptions, sigilOfTheDead, weapons } from "../data.js";
+import { byId, olympianCall } from "../planner.js";
 import type { Collectible, God, Progress, Reward, RewardInfo, Setting, ShopOffer, Weapon } from "./domain";
 
 export const storageKey = "hades-checklist-v1";
@@ -11,6 +11,7 @@ export const rewardIds: Reward[] = [...godIds, "Hammer"];
 export const shopGods = godIds.filter(god => god !== "Chaos");
 export const shopOffers: ShopOffer[] = [...shopGods, "Hammer", "Random"];
 export const weaponIds = Object.keys(weapons) as Weapon[];
+export const trackedKeepsakes = { ...keepsakeGods, [sigilOfTheDead]: true };
 export const totalEntries = boons.length + hammerUpgrades.length;
 export const percent = new Intl.NumberFormat("pt-BR", { style: "percent", maximumFractionDigits: 1 });
 
@@ -59,6 +60,7 @@ interface Field {
   label: string;
   options: readonly string[];
   help: string;
+  control?: "radio" | "slider";
 }
 
 interface SettingsGroup {
@@ -75,31 +77,31 @@ export const settings: SettingsGroup[] = [
     place: "No quarto de Zagreus",
     instructions: "Selecione aqui o talento que aparece em cada linha do Espelho. Para trocar de lado no jogo, use o botão à esquerda da linha após desbloquear os talentos alternativos com Nyx.",
     fields: [
-      { key: "presence", label: "1ª linha do Espelho", options: setupOptions.presence,
+      { key: "presence", label: "1ª linha do Espelho", options: setupOptions.presence, control: "radio",
         help: "Shadow Presence aumenta o dano pelas costas. Fiery Presence aumenta o dano contra inimigos que ainda estão com a vida cheia." },
-      { key: "cast", label: "6ª linha do Espelho · Cast", options: setupOptions.cast,
+      { key: "cast", label: "6ª linha do Espelho · Cast", options: setupOptions.cast, control: "radio",
         help: "Infernal Soul aumenta a quantidade de Bloodstones. Com Stygian Soul, a munição do Cast se regenera com o tempo." }
     ]
   },
   {
     heading: "Courtyard", place: "No pátio de treino, onde fica Skelly",
     fields: [
-      { key: "weapon", label: "Arma equipada", options: ["", ...weaponIds],
+      { key: "weapon", label: "Arma equipada", options: ["", ...weaponIds], control: "radio",
         help: "Selecione a arma para ver as melhorias do Daedalus Hammer disponíveis para ela." },
-      { key: "aspect", label: "Weapon Aspect", options: ["Other_Aspect", ...new Set(Object.values(weapons).flatMap(weapon => weapon.aspects))],
+      { key: "aspect", label: "Weapon Aspect", options: ["Other_Aspect", ...new Set(Object.values(weapons).flatMap(weapon => weapon.aspects))], control: "radio",
         help: "Interaja de novo com a arma equipada para ver seus aspectos. Beowulf é do escudo e Hera é do arco." },
       { key: "keepsake", label: "Keepsake", options: setupOptions.keepsake,
-        help: "Confira a lembrança equipada no mostruário do pátio. Se ela não estiver nesta lista, selecione Outra ou nenhuma." }
+        help: "Sigil of the Dead ocupa o espaço de Chamado com Hades’ Aid. Para uma lembrança fora da lista, selecione Outra ou nenhuma." }
     ]
   },
   {
     heading: "Probabilidades", place: "Espelho da Noite e Pacto de Punição",
     fields: [
-      { key: "godsLegacy", label: "Gods’ Legacy", options: ranks(10),
+      { key: "godsLegacy", label: "Gods’ Legacy", options: ranks(10), control: "slider",
         help: "Cada nível soma 1 ponto percentual à rolagem de Lendárias e Duplas elegíveis." },
-      { key: "darkForesight", label: "Dark Foresight", options: ranks(10),
+      { key: "darkForesight", label: "Dark Foresight", options: ranks(10), control: "slider",
         help: "Cada nível soma 2 pontos percentuais ao alvo de recompensas de louro dourado." },
-      { key: "approvalProcess", label: "Approval Process", options: ranks(2),
+      { key: "approvalProcess", label: "Approval Process", options: ranks(2), control: "slider",
         help: "Cada nível bloqueia uma das três opções sorteadas." }
     ]
   }
@@ -141,7 +143,7 @@ export function normalizeProgress(value: unknown): Progress {
     catalogGod: isGod(saved.catalogGod) || saved.catalogGod === "Hammer" ? saved.catalogGod : hammerEncounter ? "Hammer" : god,
     collected: ids(saved.collected, byId),
     run: ids(saved.run, byId),
-    spentKeepsakes: ids(saved.spentKeepsakes, keepsakeGods),
+    spentKeepsakes: ids(saved.spentKeepsakes, trackedKeepsakes),
     sortOffers: saved.sortOffers === true
   };
 
@@ -151,6 +153,7 @@ export function normalizeProgress(value: unknown): Progress {
       if (key !== "weapon" && typeof value === "string" && options.includes(value)) clean[key] = value;
     }
   }
+  if (clean.keepsake === sigilOfTheDead && olympianCall(new Set(clean.run))) clean.keepsake = "";
   clean.weapon = isWeapon(saved.weapon) ? saved.weapon : "";
   if (!clean.weapon && clean.aspect !== "Zagreus") {
     clean.weapon = weaponIds.find(id => weapons[id].aspects.includes(clean.aspect)) ?? "";
@@ -192,7 +195,7 @@ export function parseBackup(json: string): Progress {
   if (backup.format !== backupFormat || backup.version !== backupVersion) throw new Error("Formato inválido");
   const progress = record(backup.state);
   const valid = (ids: unknown, index: object) => Array.isArray(ids) && ids.every(id => isKnown(id, index));
-  if (!valid(progress.collected, byId) || !valid(progress.run, byId) || !valid(progress.spentKeepsakes, keepsakeGods)) {
+  if (!valid(progress.collected, byId) || !valid(progress.run, byId) || !valid(progress.spentKeepsakes, trackedKeepsakes)) {
     throw new Error("Progresso inválido");
   }
   return normalizeProgress(progress);

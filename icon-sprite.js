@@ -4,7 +4,8 @@ import { gods } from "./data.js";
 
 const names = new Set([
   ...Object.values(gods).map(([, icon]) => icon),
-  "BookOpen", "Check", "Coins", "Hammer", "Repeat2", "Route", "Shuffle", "Sparkles", "Store", "X"
+  "BookOpen", "Check", "Coins", "DoorOpen", "Hammer", "MapPin", "Repeat2",
+  "RotateCcw", "Route", "Settings", "Shuffle", "Sparkles", "Store", "X"
 ]);
 const license = await readFile(new URL("./LICENSE", import.meta.resolve("lucide-static/package.json")), "utf8");
 const symbols = Array.from(names, name => {

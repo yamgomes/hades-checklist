@@ -13,3 +13,10 @@
   <Checkbox {id} {checked} onCheckedChange={change} />
   <Icon name={icon} class="god-icon" /><span>{name}</span>
 </label>
+
+<style>
+  .door-choice { display: flex; align-items: center; gap: .36rem; padding: .32rem .5rem; font-size: .85rem; border-radius: .45rem; border: 1px solid var(--line); background: var(--surface); cursor: pointer; }
+  .door-choice:hover, .door-choice:has(:global([data-checked])) { border-color: var(--god); }
+  .door-choice:has(:global([data-checked])) { background: color-mix(in srgb, var(--god) 14%, var(--surface)); }
+  .door-choice :global(.god-icon) { font-size: 1.05rem; }
+</style>

@@ -1,6 +1,6 @@
 <script lang="ts">
   import { Button } from "$lib/components/ui/button/index.js";
-  import { blocked, nameOf, unmet } from "../../planner.js";
+  import { blocked, blockedBySigil, nameOf, unmet } from "../../planner.js";
   import type { Checklist } from "../checklist.svelte";
   import type { Collectible } from "../domain";
   import { godNames, settings } from "../progress";
@@ -42,6 +42,20 @@
 {#if model.inRun}
   <div class="dialog-actions">
     <Button variant="outline" type="button" data-run-toggle={entry.id}
+      disabled={!model.progress.run.includes(entry.id) && blockedBySigil(entry, model.held)}
       onclick={() => model.toggleActive(entry, false)}>{model.progress.run.includes(entry.id) ? "Retirar da tentativa" : "Marcar na tentativa"}</Button>
   </div>
 {/if}
+
+<style>
+  .location-note { color: var(--gold); font-size: .9rem; margin-top: .65rem; }
+  .detail-meta { color: var(--muted); margin-bottom: .9rem; }
+  .detail-meta :global([data-slot="badge"]) { margin-left: .25rem; }
+  .requirements { margin: .55rem 0; padding: 0; list-style: none; display: grid; gap: .7rem; }
+  .requirements strong { font-size: .9rem; font-weight: 650; }
+  .requirements li div { display: flex; flex-wrap: wrap; gap: .3rem; margin-top: .3rem; }
+  .requirement { padding: .15rem .45rem; border: 1px solid var(--line); border-radius: .4rem; color: var(--muted); font-size: .86rem; }
+  .requirement.met { border-color: #597761; color: var(--green); background: #283932; }
+  .requirement :global(.icon) { margin-left: .26rem; }
+  .conflicts { margin: .7rem 0; color: var(--coral); }
+</style>

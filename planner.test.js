@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { boons, hammerUpgrades } from "./data.js";
-import { estimateOffer, goldLaurelTarget, recommendEquipment, targetChance } from "./planner.js";
+import { boons, hammerUpgrades, sigilOfTheDead } from "./data.js";
+import { byId, canAppear, compareSigil, estimateOffer, goldLaurelTarget, olympianCall, recommendEquipment, targetChance } from "./planner.js";
 import { runPlanningTask } from "./planner-tasks.js";
 
 const held = new Set(["Frost_Strike", "Static_Discharge", "Infernal_Soul", "Shadow_Presence"]);
@@ -56,6 +56,55 @@ test("a tracked target enters the pick score with its own probability", () => {
 test("Dark Foresight adjusts the room reward target", () => {
   close(goldLaurelTarget(), 0.55);
   close(goldLaurelTarget(10), 0.75);
+});
+
+test("Hades’ Aid replaces the Call pool and redistributes the other offer probabilities", () => {
+  const core = new Set(["Lightning_Strike", "Thunder_Flourish", "Electric_Shot", "Thunder_Dash"]);
+  const withSigil = new Set([...core, sigilOfTheDead]);
+  const uncollected = new Set();
+  const plain = estimateOffer("Zeus", core, uncollected);
+  const equipped = estimateOffer("Zeus", withSigil, uncollected);
+
+  assert.equal(equipped.eligible, plain.eligible + 1);
+  assert.equal(targetChance(equipped, "Zeus_Aid"), 0);
+  assert.ok(targetChance(plain, "Zeus_Aid") > 0);
+  assert.ok(targetChance(equipped, "Billowing_Strength") > 0);
+  assert.ok(targetChance(equipped, "Clouded_Judgment") > 0);
+  assert.ok(targetChance(equipped, "Heavens_Vengeance") < targetChance(plain, "Heavens_Vengeance"));
+  assert.equal(olympianCall(withSigil), undefined);
+  assert.equal(olympianCall(new Set(["Zeus_Aid"])), byId.Zeus_Aid);
+});
+
+test("Hades’ Aid filters incompatible options even when they were entered manually", () => {
+  const active = new Set(["Heartbreak_Flourish", "Lightning_Strike"]);
+  const withSigil = new Set([...active, sigilOfTheDead]);
+  const offered = ["Zeus_Aid", "Smoldering_Air", "Billowing_Strength"];
+  const result = runPlanningTask("encounter", { god: "Zeus", held: withSigil, collected: new Set(), offered });
+  const impact = compareSigil({ held: active, collected: new Set(), current: "" });
+
+  assert.deepEqual(result.ranked.map(({ boon }) => boon.id), ["Billowing_Strength"]);
+  assert.ok(canAppear(byId.Smoldering_Air, active));
+  assert.ok(!canAppear(byId.Smoldering_Air, withSigil));
+  assert.ok(impact.unlocks.includes(byId.Billowing_Strength));
+  assert.ok(impact.blocked.includes(byId.Zeus_Aid));
+  assert.ok(impact.blocked.includes(byId.Smoldering_Air));
+});
+
+test("switching away from Hades’ Aid reopens the Call pool without giving Hades a god guarantee", () => {
+  const completed = new Set(boons.filter(({ id }) => id !== "Zeus_Aid").map(({ id }) => id));
+  const swaps = runPlanningTask("keepsakes", {
+    held: new Set([sigilOfTheDead, "Lightning_Strike"]),
+    collected: completed, current: sigilOfTheDead, spent: new Set(),
+  });
+  assert.ok(swaps.every(({ keepsake }) => keepsake !== sigilOfTheDead));
+  const zeus = swaps.find(({ keepsake }) => keepsake === "Thunder_Signet");
+  assert.ok(targetChance(zeus.forecast, "Zeus_Aid") > 0);
+});
+
+test("opening equipment can recommend Hades’ Aid to satisfy a Call prerequisite", () => {
+  const current = { weapon: "Rail", aspect: "Lucifer", keepsake: "", presence: "Shadow_Presence", cast: "Infernal_Soul" };
+  const completed = new Set([...boons, ...hammerUpgrades].filter(({ id }) => id !== "Billowing_Strength").map(({ id }) => id));
+  assert.equal(recommendEquipment({ collected: completed, current })?.keepsake, sigilOfTheDead);
 });
 
 test("equipment suggestions keep the weapon aspect required by a missing boon", () => {

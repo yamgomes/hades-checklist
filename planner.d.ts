@@ -1,8 +1,12 @@
-import type { Collectible, Forecast, Opening, Pick, Purge, Requirement, Setup, Weapon } from "./src/domain";
+import type { Boon, Collectible, Forecast, Opening, Pick, Purge, Requirement, Setup, Weapon } from "./src/domain";
 
 export const byId: Readonly<Record<string, Collectible | undefined>>;
 export function nameOf(id: string): string | undefined;
 export function blocked(boon: Collectible, held: ReadonlySet<string>): string[];
+export function blockedBySigil(boon: Collectible, held: ReadonlySet<string>): boolean;
+export function olympianCall(active: ReadonlySet<string>): Boon | undefined;
+export function compareSigil(options: { held: ReadonlySet<string>; collected: ReadonlySet<string>; current: string }):
+  { unlocks: Boon[]; blocked: Boon[] };
 export function unmet(boon: Collectible, held: ReadonlySet<string>): (Requirement & { missing: number })[];
 export function withBoon(held: ReadonlySet<string>, boon: Collectible): Set<string>;
 export function groupPicksByPriority(ranked: Pick[]): Pick[][];

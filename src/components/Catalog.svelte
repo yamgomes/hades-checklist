@@ -93,11 +93,10 @@
         checked={model.collected.has(entry.id)}
         onCheckedChange={(checked) => collect(entry.id, checked)}
        />
-      <span
-        ><strong>{entry.name}</strong><small
-          >{godNames(entry)}{entry.slot ? " · " + slots[entry.slot] : ""}</small
-        ></span
-      >
+      <span>
+        <strong>{entry.name}</strong>
+        <small>{godNames(entry)}{entry.slot ? " · " + slots[entry.slot] : ""}</small>
+      </span>
     </label>
     <Badge type={entry.type} />
     <Button
@@ -111,18 +110,18 @@
   </div>
 {/snippet}
 
-<div id="home-view" hidden={model.inRun}>
-  <Card as="section" class="catalog" id="catalog" aria-labelledby="catalog-heading">
+<div class="workspace catalog-screen" hidden={model.inRun}>
+  <Card as="section" class="catalog" aria-labelledby="catalog-heading">
     <div class="catalog-heading">
-      <div><h2 id="catalog-heading" tabindex="-1">{god}</h2></div>
-      <label class="check-control" id="god-filter" for="all-gods" hidden={hammer}
+      <div><h2 id="catalog-heading" class="mt-0.5" tabindex="-1">{god}</h2></div>
+      <label class="check-control" for="all-gods" hidden={hammer}
         ><Checkbox id="all-gods" bind:checked={all} /> Todas as divindades</label
       >
     </div>
     <div class="catalog-controls">
       <Input
         type="search"
-        id="search"
+        class="col-span-full"
         aria-label={hammer ? "Buscar melhoria do martelo" : "Buscar bênção"}
         placeholder={hammer
           ? "Buscar melhoria pelo nome"
@@ -130,44 +129,41 @@
         bind:value={query}
        />
       <NativeSelect
-        id="category"
         aria-label="Tipo de bênção"
         hidden={hammer}
         bind:value={category}
       >
-        <option value="">Todas as bênçãos</option><option value="normal"
-          >Comuns</option
-        ><option value="legendary">Lendárias</option><option value="duo"
-          >Duplas</option
-        >
+        <option value="">Todas as bênçãos</option>
+        <option value="normal">Comuns</option>
+        <option value="legendary">Lendárias</option>
+        <option value="duo">Duplas</option>
       </NativeSelect>
       <NativeSelect
         id="status"
         aria-label="Filtrar por progresso"
         bind:value={status}
       >
-        <option value="">Qualquer progresso</option><option value="missing"
-          >Faltantes</option
-        ><option value="done">Coletadas</option>
+        <option value="">Qualquer progresso</option>
+        <option value="missing">Faltantes</option>
+        <option value="done">Coletadas</option>
       </NativeSelect>
       <NativeSelect
-        id="catalog-weapon"
         aria-label="Filtrar melhorias por arma"
         hidden={!hammer}
         bind:value={weapon}
       >
         <option value="">Todas as armas</option>
-        {#each weaponIds as id (id)}<option value={id}
-            >{weapons[id].name}</option
-          >{/each}
+        {#each weaponIds as id (id)}
+          <option value={id}>{weapons[id].name}</option>
+        {/each}
       </NativeSelect>
     </div>
-    <p class="text-muted-foreground" id="catalog-count">
+    <p class="mt-1 mb-2 text-sm text-muted-foreground">
       {scope} · {count} de {counted.length} coletadas
     </p>
     <!-- svelte-ignore a11y_no_noninteractive_tabindex (A lista é rolável pelo teclado.) -->
     <div
-      id="catalog-list"
+      class="catalog-list"
       role="region"
       aria-labelledby="catalog-heading"
       tabindex="0"
@@ -203,3 +199,36 @@
     </div>
   </Card>
 </div>
+
+<style lang="postcss">
+  @reference "../../style.css";
+
+  .catalog-screen :global(.catalog) {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+    padding: clamp(.65rem, 1.2vw, 1rem);
+    border: 1px solid var(--line);
+  }
+  .catalog-screen :global(.catalog > :not(.catalog-list)) { flex-shrink: 0; }
+  .catalog-list { @apply min-h-0 overflow-auto overscroll-contain p-1; scrollbar-gutter: stable; }
+  .catalog-heading { @apply flex flex-wrap items-center justify-between; gap: .3rem .65rem; }
+  .catalog-controls { @apply grid grid-cols-2; margin: .65rem 0 .25rem; gap: .4rem; }
+  .boon-row { @apply grid items-center; grid-template-columns: minmax(0, 1fr) auto auto; gap: clamp(.45rem, 1.9vw, 1.3rem); background: var(--panel); border: 1px solid var(--line); border-bottom: 0; padding: .65rem .85rem; }
+  .boon-row:first-child { border-radius: .65rem .65rem 0 0; }
+  .boon-row:last-child { border-bottom: 1px solid var(--line); border-radius: 0 0 .65rem .65rem; }
+  .boon-row:only-child { border-radius: .65rem; }
+  .boon-row.collected { background: #242625; }
+  .weapon-checklist + .weapon-checklist { margin-top: 1.25rem; }
+  .weapon-checklist-heading { @apply flex items-baseline justify-between flex-wrap; gap: .45rem; margin-bottom: .45rem; }
+  .weapon-checklist-heading span { font-size: .85rem; font-variant-numeric: tabular-nums; }
+  .boon-label strong, .boon-label small { display: block; }
+  .boon-label small { font-size: .82rem; color: var(--muted); }
+
+  @media (max-height: 560px) {
+    .catalog-screen :global(.catalog) { @apply overflow-auto overscroll-contain; }
+    .catalog-list { @apply shrink-0 overflow-visible; }
+  }
+</style>

@@ -2,18 +2,18 @@
   import { Card } from "$lib/components/ui/card/index.js";
   import { Button } from "$lib/components/ui/button/index.js";
   import { Input } from "$lib/components/ui/input/index.js";
-  import { NativeSelect } from "$lib/components/ui/native-select/index.js";
   import { Checkbox } from "$lib/components/ui/checkbox/index.js";
-  import { boons, hammerUpgrades } from "../../data.js";
-  import { byId, comparePurgePriority, rankPurges } from "../../planner.js";
+  import { boons, hammerUpgrades, sigilOfTheDead } from "../../data.js";
+  import { blockedBySigil, byId, comparePurgePriority, rankPurges } from "../../planner.js";
   import type { Checklist } from "../checklist.svelte";
-  import type { Collectible, Purge, Setting } from "../domain";
-  import { aspectOptions, byName, equipmentName, godNames, matches, settings, summarize } from "../progress";
+  import type { Collectible, Purge } from "../domain";
+  import { byName, godNames, matches, summarize } from "../progress";
   import Badge from "./Badge.svelte";
   import Icon from "./Icon.svelte";
 
   let { model }: { model: Checklist } = $props();
   let ranked = $derived(model.inRoomPane ? rankPurges(model.context) : []);
+  let sellable = $derived(new Set(ranked.map(({ boon }) => boon.id)));
   let shown = $derived(ranked.filter(({ boon }) => model.purgeOffers.includes(boon.id)));
   let candidates = $derived(shown.length ? shown : ranked);
   let recommendation = $derived(candidates[0]);
@@ -22,11 +22,8 @@
   let active = $derived(model.progress.run.map(id => byId[id]).filter((entry): entry is Collectible => Boolean(entry)).sort(byName));
   let entries = $derived([...boons, ...hammerUpgrades.filter(entry => entry.weapon === model.progress.weapon)]);
   let results = $derived(model.runSearch.trim()
-    ? entries.filter(entry => !model.progress.run.includes(entry.id) && matches(entry, model.runSearch)).slice(0, 12) : []);
-
-  $effect(() => {
-    if (model.inRoomPane && !recommendation) model.purgeOpen = false;
-  });
+    ? entries.filter(entry => !model.progress.run.includes(entry.id) && !blockedBySigil(entry, model.held) &&
+      matches(entry, model.runSearch)).slice(0, 12) : []);
 
   function impact({ affected, activeDependencies }: Purge) {
     return (affected.length ? "Dificulta conseguir " + summarize(affected) + "."
@@ -47,20 +44,34 @@
   function markPurge(id: string, checked: boolean) {
     model.purgeOffers = checked ? [...model.purgeOffers, id] : model.purgeOffers.filter(entry => entry !== id);
   }
-
-  function optionLabel(key: Setting, option: string) {
-    if (key === "godsLegacy" || key === "darkForesight" || key === "approvalProcess") return option === "0" ? "0 · Inativo" : option;
-    if (key === "weapon" && !option) return "Selecione a arma";
-    return equipmentName(option);
-  }
 </script>
 
 <Card as="section" class="run-panel" aria-labelledby="build-heading">
   <h2 id="build-heading" tabindex="-1">Recompensas ativas</h2>
-  <div class="active-list" id="active-list">
+  {#if ranked.length}
+    <p id="purge-help" class="text-sm text-muted-foreground">
+      Marque as bênçãos oferecidas na Pool of Purging para receber sugestões de venda entre elas. O ícone de moedas indica a sugestão.
+    </p>
+    <p class="sr-only" role="status">
+      {leaders.length ? "Sugestão de venda: " + leaders.map(({ boon }) => boon.name).join(", ") : ""}
+    </p>
+  {/if}
+  <div class="active-list">
+    {#if model.hasSigil}
+      <span class="rounded-lg border border-border bg-secondary px-2.5 py-1.5 text-sm">Hades’ Aid · Chamado</span>
+    {/if}
     {#each active as entry (entry.id)}
       {@const suggestion = suggestions.get(entry.id)}
       <div class="active-reward" class:purge-suggestion={Boolean(suggestion)}>
+        {#if sellable.has(entry.id)}
+          <Checkbox
+            class="purge-checkbox"
+            aria-label={entry.name + " oferecida na Pool of Purging"}
+            aria-describedby="purge-help"
+            checked={model.purgeOffers.includes(entry.id)}
+            onCheckedChange={checked => markPurge(entry.id, checked)}
+          />
+        {/if}
         <Button variant="outline" class="token" type="button" data-remove={entry.id} aria-label={"Retirar " + entry.name + " da tentativa"}
           onclick={() => model.toggleActive(entry)}>{entry.name} <Icon name="X" /></Button>
         {#if suggestion}
@@ -73,27 +84,14 @@
         {/if}
       </div>
     {:else}
-      <p class="text-muted-foreground">Nenhuma recompensa registrada nesta tentativa.</p>
+      {#if !model.hasSigil}
+        <p class="text-muted-foreground">Nenhuma recompensa registrada nesta tentativa.</p>
+      {/if}
     {/each}
   </div>
-  <div class="purge-panel" id="purge-panel" hidden={!recommendation}>
-    <h3>Pool of Purging <small>Underworld Customs</small></h3>
-    <p class="text-muted-foreground" id="purge-reason" role="status">{recommendation
-      ? (leaders.length > 1 ? leaders.length + " sugestões empatadas" : "Venda sugerida") +
-        (shown.length ? " · entre as opções marcadas" : " · se disponível na Pool") : ""}</p>
-    <details id="purge-options" bind:open={model.purgeOpen}>
-      <summary>Informar opções da Pool</summary>
-      <div class="purge-options-list" id="purge-options-list" role="group" aria-label="Bênçãos oferecidas pela Pool of Purging">
-        {#each ranked.map(item => item.boon).sort(byName) as boon (boon.id)}
-          <label for={"purge-" + boon.id}><Checkbox id={"purge-" + boon.id} checked={model.purgeOffers.includes(boon.id)}
-            onCheckedChange={checked => markPurge(boon.id, checked)} />{boon.name}</label>
-        {/each}
-      </div>
-    </details>
-  </div>
-  <label class="add-label" for="run-search">Adicionar bênção ou melhoria do martelo</label>
-  <Input type="search" id="run-search" placeholder="Buscar pelo nome" bind:value={model.runSearch} />
-  <div class="option-list" id="run-results">
+  <label class="text-sm" for="run-search">Adicionar bênção ou melhoria do martelo</label>
+  <Input type="search" id="run-search" class="mt-1" placeholder="Buscar pelo nome" bind:value={model.runSearch} />
+  <div class="option-list run-results">
     {#each results as entry (entry.id)}
       <Button variant="outline" class="option token" type="button" data-run-toggle={entry.id} onclick={() => model.toggleActive(entry)}>
         <span>{entry.name}<small>{godNames(entry)}</small></span><Badge type={entry.type} />
@@ -103,29 +101,19 @@
     {/each}
   </div>
 </Card>
-<details class="run-panel" id="run-setup" bind:open={model.settingsOpen}>
-  <summary>Configuração da tentativa</summary>
-  <div id="run-settings">
-    {#each settings as group (group.heading)}
-      <div class="setting-group">
-        <h3>{group.heading}</h3>
-        <p class="setting-place">{group.place}</p>
-        {#if group.instructions}<p class="setting-help">{group.instructions}</p>{/if}
-        <div class="settings">
-          {#each group.fields as { key, label, options, help } (key)}
-            <div>
-              <label for={"setting-" + key}>{label}</label>
-              <NativeSelect id={"setting-" + key} value={model.progress[key]} aria-describedby={"setting-help-" + key}
-                onchange={event => model.setSetting(key, event.currentTarget.value)}>
-                {#each key === "aspect" ? aspectOptions(model.progress.weapon) : options as option (option)}
-                  <option value={option}>{optionLabel(key, option)}</option>
-                {/each}
-              </NativeSelect>
-              <p class="setting-help" id={"setting-help-" + key}>{help}</p>
-            </div>
-          {/each}
-        </div>
-      </div>
-    {/each}
-  </div>
-</details>
+<style lang="postcss">
+  @reference "../../style.css";
+
+  .run-results :global(button.option) { @apply mb-1 flex items-center justify-between; }
+  .active-list { @apply flex flex-wrap; gap: .4rem; margin: .5rem 0 1rem; }
+  .active-reward :global(.token), .run-results :global(.token) { @apply h-auto px-2.5 py-1.5 whitespace-normal; }
+  .active-reward :global(.token .icon) { color: var(--coral); margin-left: .2rem; }
+  :global(.token) small { @apply block text-muted-foreground font-normal; margin-top: .1rem; font-size: .8rem; }
+  .active-reward { @apply inline-flex max-w-full items-stretch; }
+  .active-reward :global(.purge-checkbox) { @apply mr-2 ml-1 size-5 self-center after:-inset-x-1; }
+  .active-reward :global(.token) { @apply min-w-0 shrink; }
+  .purge-suggestion :global(.token) { @apply rounded-l-lg rounded-r-none text-left; border-color: #806344; }
+  .active-reward :global(.purge-info) { @apply grid min-w-9 flex-none place-items-center rounded-l-none rounded-r-lg px-2 py-1; border: 1px solid #806344; border-left: 0; color: var(--gold); background: #403029; }
+  .active-reward :global(.purge-info:hover), .active-reward :global(.purge-info:focus-visible) { background: #594434; }
+  .purge-tooltip { @apply fixed inset-auto m-0 text-foreground; width: min(320px, calc(100vw - 24px)); padding: .6rem .75rem; border: 1px solid #806344; border-radius: .55rem; background: #352832; box-shadow: 0 .4rem 1rem #130c14b3; font-size: .86rem; }
+</style>

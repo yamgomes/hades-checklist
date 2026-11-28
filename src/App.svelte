@@ -2,11 +2,11 @@
   import { Button } from "$lib/components/ui/button/index.js";
   import { onDestroy } from "svelte";
   import { Checklist } from "./checklist.svelte";
-  import Sidebar from "./components/Sidebar.svelte";
   import Catalog from "./components/Catalog.svelte";
-  import Run from "./components/Run.svelte";
   import Dialog from "./components/Dialog.svelte";
   import Icon from "./components/Icon.svelte";
+  import Run from "./components/Run.svelte";
+  import Sidebar from "./components/Sidebar.svelte";
 
   const model = new Checklist();
   model.onHashChange(false);
@@ -19,13 +19,125 @@
   <Sidebar {model} />
   <main>
     <nav class="workspace-nav" aria-label="Áreas do Códice">
-      <Button variant="outline" id="back-home" href="#checklist" aria-current={model.inRun ? undefined : "page"}><Icon name="BookOpen" />Códice</Button>
-      <Button variant="outline" id="open-run" href="#tentativa" aria-current={model.inRun ? "page" : undefined}><Icon name="Route" />Tentativa atual <span id="run-count" aria-label="Recompensas ativas">{model.progress.run.length}</span></Button>
+      <Button
+        variant="outline"
+        id="back-home"
+        href="#checklist"
+        aria-current={model.inRun ? undefined : "page"}
+        ><Icon name="BookOpen" />Códice</Button
+      >
+      <Button
+        variant="outline"
+        id="open-run"
+        href="#tentativa"
+        aria-current={model.inRun ? "page" : undefined}
+      >
+        <Icon name="Route" />Tentativa atual
+        <span
+          class="rounded-full bg-[#553848] px-2 text-foreground"
+          aria-label="Recompensas ativas">{model.progress.run.length}</span
+        >
+      </Button>
     </nav>
     <Catalog {model} />
     <Run {model} />
-    <footer>Catálogo de Hades I com os nomes em inglês do Códice. <a href="https://hades.wiki.gg/wiki/Hades:Boon_list" target="_blank" rel="noreferrer">Referência das bênçãos</a> · <a href="https://hades.fandom.com/wiki/Daedalus_Hammer" target="_blank" rel="noreferrer">Daedalus Hammer</a></footer>
+    <footer>
+      Catálogo de Hades I com os nomes em inglês do Códice. <a
+        href="https://hades.wiki.gg/wiki/Hades:Boon_list"
+        target="_blank"
+        rel="noreferrer">Referência das bênçãos</a
+      >
+      ·
+      <a
+        href="https://hades.fandom.com/wiki/Daedalus_Hammer"
+        target="_blank"
+        rel="noreferrer">Daedalus Hammer</a
+      >
+    </footer>
   </main>
 </div>
 <Dialog {model} />
-<p class="toast" id="feedback" role="status" hidden={!model.notice}>{model.notice}</p>
+<p class="toast" role="status" hidden={!model.notice}>
+  {model.notice}
+</p>
+
+<style lang="postcss">
+  @reference "../style.css";
+
+  footer a {
+    @apply text-primary underline;
+    text-underline-offset: 0.2em;
+  }
+  .layout {
+    @apply grid h-dvh;
+    grid-template-columns: 13rem minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .layout[data-view="run"] {
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  }
+  .layout[data-view="run"] :global(.sidebar),
+  .layout[data-view="run"] footer {
+    display: none;
+  }
+  main {
+    @apply flex flex-col min-h-0 w-full;
+    gap: 0.65rem;
+    max-width: 108rem;
+    margin: 0 auto;
+    padding: 1rem clamp(0.65rem, 1.7vw, 1.5rem) 0.6rem;
+  }
+  main > :global(.workspace) {
+    @apply flex min-h-0 flex-1 flex-col gap-3;
+  }
+  .workspace-nav {
+    @apply flex flex-wrap;
+    gap: 0.35rem;
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 0.55rem;
+  }
+  .workspace-nav :global(a[aria-current="page"]) {
+    border-color: var(--coral);
+    background: #402d3b;
+    color: var(--coral);
+  }
+  footer {
+    color: var(--muted);
+    font-size: 0.73rem;
+  }
+  .toast {
+    @apply fixed text-foreground;
+    z-index: 2;
+    right: 1.2rem;
+    bottom: 1.2rem;
+    max-width: min(29rem, calc(100% - 2.4rem));
+    padding: 0.65rem 0.9rem;
+    border: 1px solid #90666c;
+    border-radius: 0.6rem;
+    background: #392932;
+    box-shadow: 0 6px 24px #0007;
+  }
+
+  @media (max-width: 1000px) {
+    .layout {
+      grid-template-columns: 11rem minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: 640px) {
+    .layout {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: auto minmax(0, 1fr);
+    }
+    main {
+      gap: 0.3rem;
+      padding: 0.45rem 0.55rem;
+    }
+    main > :global(.workspace) {
+      @apply gap-2;
+    }
+    footer {
+      font-size: 0.66rem;
+    }
+  }
+</style>

@@ -63,10 +63,10 @@
   }
 </script>
 
-<Card as="section" class="run-panel" id="door-panel" aria-labelledby="doors-heading" hidden={model.inShop || comparing}>
+<Card as="section" class="run-panel door-panel" aria-labelledby="doors-heading" hidden={model.inShop || comparing}>
   <header class="room-heading">
     <h2 id="doors-heading" tabindex="-1">Próxima sala</h2>
-    <Button variant="outline" id="open-encounter" type="button" onclick={() => {
+    <Button variant="outline" type="button" onclick={() => {
       model.comparing = true;
       void focus("encounter-source");
     }}>Já estou no encontro</Button>
@@ -79,15 +79,15 @@
           change={checked => model.setDoor(door, checked)} />
       {/each}
     </div>
-    <Button variant="link" size="sm" type="button" id="clear-doors" hidden={!doorCount} onclick={() => {
+    <Button variant="link" size="sm" type="button" hidden={!doorCount} onclick={() => {
       model.doors = [];
-      document.querySelector<HTMLInputElement>("#door-choices input")?.focus();
+      document.querySelector<HTMLButtonElement>('#door-choices [role="checkbox"]')?.focus();
     }}>Limpar portas</Button>
   </fieldset>
-  <p class="text-muted-foreground" id="door-status" role="status">{doorMessage}</p>
-  <p class="text-muted-foreground" id="door-forecast-context" hidden={doorCount !== 0}>Alvo de louros dourados em salas padrão · {percent.format(goldLaurelTarget(Number(model.progress.darkForesight)))}</p>
+  <p class="text-sm text-muted-foreground" role="status">{doorMessage}</p>
+  <p class="mt-1 text-sm text-muted-foreground" hidden={doorCount !== 0}>Alvo de louros dourados em salas padrão · {percent.format(goldLaurelTarget(Number(model.progress.darkForesight)))}</p>
   <!-- svelte-ignore a11y_no_noninteractive_tabindex (A lista é rolável pelo teclado.) -->
-  <div id="door-results" role="region" aria-label="Recomendações de próxima sala" tabindex="0" aria-busy={doorResult.status === "loading"}>
+  <div class="door-results" role="region" aria-label="Recomendações de próxima sala" tabindex="0" aria-busy={doorResult.status === "loading"}>
     <PlanningStatus status={doorResult.status} />
     {#each ranked.slice(0, doorCount || 3) as room (room.god)}
       <RoomResult {room} weapon={model.progress.weapon}
@@ -95,28 +95,28 @@
         choose={() => model.enterRoom(room.god)} />
     {/each}
     {#if shopMarked && doorResult.status === "ready"}
-      <Card as="article" class="door-result shop-result">
+      <Card as="article" class="door-result shop-result" style="--god: var(--gold)">
         <div class="door-name"><Icon name="Store" class="god-icon" /><h3>Loja de Charon</h3></div>
         <p class="text-muted-foreground">As ofertas ficam visíveis depois que você entra.</p>
-        <Button variant="outline" type="button" id="enter-shop" onclick={() => model.enterShop()}>Entrei na loja</Button>
+        <Button variant="outline" type="button" onclick={() => model.enterShop()}>Entrei na loja</Button>
       </Card>
     {/if}
   </div>
 </Card>
-<Card as="section" class="run-panel shop-panel" id="shop-panel" aria-labelledby="shop-heading" hidden={!model.inShop || comparing}>
+<Card as="section" class="run-panel shop-panel" aria-labelledby="shop-heading" hidden={!model.inShop || comparing}>
   <h2 id="shop-heading" tabindex="-1">Loja de Charon</h2>
-  <p class="text-muted-foreground">Marque as bênçãos e os martelos que você pode comprar. Compras na loja não gastam a garantia de um Keepsake olímpico.</p>
+  <p class="mt-2 text-sm text-muted-foreground">Marque as bênçãos e os martelos que você pode comprar. Compras na loja não gastam a garantia de um Keepsake olímpico.</p>
   {#if shop}
-    <fieldset class="door-fieldset" id="shop-fieldset" hidden={Boolean(shop.pending)}>
+    <fieldset class="door-fieldset" hidden={Boolean(shop.pending)}>
       <legend>Ofertas à venda</legend>
-      <div class="door-choices" id="shop-stock">
+      <div class="door-choices">
         {#each shopOffers as offer (offer)}
           <Choice info={offer === "Random" ? random : reward(offer)} checked={shop.stock.includes(offer)}
             change={checked => model.setStock(offer, checked)} />
         {/each}
       </div>
     </fieldset>
-    <div id="shop-results" aria-busy={!shop.pending && shopResult.status === "loading"}>
+    <div class="shop-results" aria-busy={!shop.pending && shopResult.status === "loading"}>
       {#if !shop.pending}
         <PlanningStatus status={shopResult.status} />
         {#if shopResult.status === "ready"}
@@ -127,7 +127,7 @@
               choose={() => model.buy(room.god)} />
           {/each}
           {#if shop.stock.includes("Random")}
-            <Card as="article" class="door-result shop-result">
+            <Card as="article" class="door-result shop-result" style="--god: var(--gold)">
               <div class="door-name"><Icon name="Shuffle" class="god-icon" /><h3>Oferta aleatória</h3></div>
               <p class="text-muted-foreground">A divindade aparece após a compra.</p>
               <Button variant="outline" type="button" data-buy="Random" onclick={() => model.buy("Random")}>Comprei a oferta aleatória</Button>
@@ -137,23 +137,43 @@
       {/if}
     </div>
     {#if shop.pending}
-      <div class="shop-purchase" id="shop-purchase">
-        <p id="shop-purchase-title">{model.encounter
+      <div class="shop-purchase">
+        <p>{model.encounter
           ? "Compra de " + reward(model.encounter)[0] + ". Registre a opção que você pegou no painel abaixo."
           : "Oferta aleatória comprada. Informe quem apareceu para comparar as bênçãos."}</p>
         {#if shop.pending === "Random"}
-          <div id="shop-reveal-control">
+          <div class="w-full">
             <label for="shop-reveal">Qual divindade apareceu após a compra?</label>
-            <NativeSelect id="shop-reveal" value={shop.revealed} onchange={event => reveal(event.currentTarget.value)}>
+            <NativeSelect id="shop-reveal" class="mt-1" value={shop.revealed} onchange={event => reveal(event.currentTarget.value)}>
               <option value="">Escolha a divindade</option>
               {#each shopGods as god (god)}<option value={god}>{gods[god][0]}</option>{/each}
             </NativeSelect>
           </div>
         {/if}
-        <Button variant="link" size="sm" type="button" id="cancel-purchase" onclick={() => model.backToRoom()}>Voltar às ofertas</Button>
+        <Button variant="link" size="sm" type="button" onclick={() => model.backToRoom()}>Voltar às ofertas</Button>
       </div>
     {/if}
   {/if}
-  <div class="run-actions"><Button variant="outline" type="button" id="leave-shop" onclick={() => model.updateShop(null, "doors-heading")}>Saí da loja</Button></div>
+  <div class="run-actions"><Button variant="outline" type="button" onclick={() => model.updateShop(null, "doors-heading")}>Saí da loja</Button></div>
 </Card>
 <Encounter {model} enabled={model.inRoomPane && comparing} visible={comparing} />
+
+<style lang="postcss">
+  @reference "../../style.css";
+
+  .run-actions { @apply flex flex-wrap gap-2; margin-top: .65rem; }
+  :global(.door-panel) { @apply flex flex-col; max-height: 100cqh; }
+  :global(.door-panel > :not(.door-results)) { flex-shrink: 0; }
+  .door-fieldset { @apply min-w-0 p-0; border: 0; margin: .9rem 0 .7rem; }
+  .door-fieldset legend { color: var(--text); padding: 0; font-weight: 650; }
+  .door-choices { @apply flex flex-wrap; gap: .4rem; margin: .55rem 0; }
+  .door-results, .shop-results { @apply mt-2.5 grid gap-2; }
+  .door-results { @apply overflow-auto overscroll-contain p-1; align-content: start; scrollbar-gutter: stable; }
+  .shop-results { grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); }
+  .shop-purchase { display: grid; gap: .6rem; justify-items: start; margin-top: .8rem; }
+
+  @media (max-height: 560px) {
+    :global(.door-panel) { max-height: none; }
+    .door-results { max-height: 45dvh; }
+  }
+</style>

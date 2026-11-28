@@ -1,7 +1,16 @@
-import { boons, conditions, gods, hammerUpgrades, keepsakeGods, setupOptions, weapons } from "./data.js";
+import { boons, conditions, gods, hammerUpgrades, keepsakeGods, setupOptions, sigilOfTheDead, weapons } from "./data.js";
 
 export const byId = Object.fromEntries([...boons, ...hammerUpgrades].map(entry => [entry.id, entry]));
 export const nameOf = id => byId[id]?.name ?? conditions[id];
+const olympianCalls = boons.filter(boon => boon.slot === "Call");
+
+export function olympianCall(active) {
+  return olympianCalls.find(boon => active.has(boon.id));
+}
+
+export function blockedBySigil(boon, held) {
+  return held.has(sigilOfTheDead) && (boon.slot === "Call" || Boolean(boon.blocks?.includes(sigilOfTheDead)));
+}
 
 function compareBoonPriority(a, b) {
   // Equal scores can differ slightly because their contributions are fractions.
@@ -52,7 +61,7 @@ export function unmet(boon, held) {
 
 export function blocked(boon, held) {
   const conflicts = (boon.blocks ?? []).filter(id => held.has(id));
-  if (boon.slot === "Call" && held.has("Sigil_of_the_Dead")) conflicts.push("Sigil_of_the_Dead");
+  if (blockedBySigil(boon, held) && !conflicts.includes(sigilOfTheDead)) conflicts.push(sigilOfTheDead);
   return conflicts;
 }
 
@@ -225,7 +234,7 @@ export function rankBoons({ god, held, collected, offered, forecastGod, modifier
   const routeOptions = { preserveSlots: true, firstMatch: true };
 
   return boons.filter(boon => (!god || boon.gods.includes(god)) &&
-    (visible ? visible.has(boon.id) : !held.has(boon.id) && canAppear(boon, held) &&
+    (visible ? visible.has(boon.id) && !blockedBySigil(boon, held) : !held.has(boon.id) && canAppear(boon, held) &&
       (!occupiedSlot(boon, held) || isPriorityCore(boon))))
     .map(boon => {
       const next = withBoon(held, boon);
@@ -364,6 +373,25 @@ export function rankKeepsakeSwaps({ held, collected, current, spent, modifiers }
     return { ...room, keepsake: id };
   }).filter(room => room.score > 0)
     .sort((a, b) => b.score - a.score || b.freshCount - a.freshCount);
+}
+
+export function compareSigil({ held, collected, current }) {
+  const withSigil = new Set(held);
+  withSigil.delete(current);
+  withSigil.add(sigilOfTheDead);
+  const before = distances(held);
+  const after = distances(withSigil);
+  const unlocks = [];
+  const blocked = [];
+
+  for (const boon of boons) {
+    if (held.has(boon.id) || collected.has(boon.id)) continue;
+    const from = before(boon);
+    const to = after(boon);
+    if (to === 0 && from > 0) unlocks.push(boon);
+    if (!Number.isFinite(to) && Number.isFinite(from)) blocked.push(boon);
+  }
+  return { unlocks, blocked };
 }
 
 function prerequisitesFor(target) {

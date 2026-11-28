@@ -23,6 +23,10 @@
     Fists: "Punhos",
     Rail: "Canhão",
   };
+  const mirrorTalents = [
+    ["presence", "Espelho · 1ª linha"],
+    ["cast", "Espelho · 6ª linha"],
+  ] as const;
   const current: AttemptSetup = untrack(() => {
     const { weapon, aspect, presence, cast, keepsake } = model.progress;
     return {
@@ -69,6 +73,13 @@
   }
 </script>
 
+{#snippet recommendation(text: string)}
+  <span class="plan-recommendation">
+    <Icon name="Sparkles" />
+    <span><span class="max-[460px]:max-h-[480px]:sr-only">Recomendado: </span>{text}</span>
+  </span>
+{/snippet}
+
 {#snippet options(
   key: string,
   label: string,
@@ -79,14 +90,14 @@
   recommended?: string,
   shortName?: (id: string) => string,
 )}
-  <div class="plan-row" role="group" aria-labelledby={"plan-" + key}>
+  <div class="plan-row" class:mirror-talent={key === "presence" || key === "cast"} role="group" aria-labelledby={"plan-" + key}>
     <span class="plan-label" id={"plan-" + key}>{label}</span>
     <div class="plan-options">
       {#each choices as id (id)}
         {@const marked = id === recommended}
         {@const text = name(id)}
         <label
-          class="plan-option"
+          class="choice-button plan-option"
           class:recommended={marked}
           title={shortName ? text : undefined}
         >
@@ -98,30 +109,18 @@
             onchange={() => choose(id)}
           />
           {#if shortName}
-            <span class="plan-option-full">{text}</span><span
-              class="plan-option-short">{shortName(id)}</span
-            >
+            <span class="plan-option-full">{text}</span>
+            <span class="plan-option-short">{shortName(id)}</span>
           {:else}{text}{/if}
           {#if marked}
-            <span class="plan-mark" title="Recomendado"
-              ><Icon name="Sparkles" /><span class="sr-only">
-                (recomendado)</span
-              ></span
-            >
+            <span class="plan-mark" title="Recomendado">
+              <Icon name="Sparkles" /><span class="sr-only">(recomendado)</span>
+            </span>
           {/if}
         </label>
       {/each}
       {#if key === "aspect" && suggestion?.weapon && suggestion.weapon !== setup.weapon}
-        <span class="plan-recommendation"
-          ><Icon name="Sparkles" />
-          <span
-            ><span class="max-[460px]:max-h-[480px]:sr-only"
-              >Recomendado:
-            </span>{aspectName(suggestion.aspect)} ({shortWeaponName(
-              suggestion.weapon,
-            )})</span
-          ></span
-        >
+        {@render recommendation(aspectName(suggestion.aspect) + " (" + shortWeaponName(suggestion.weapon) + ")")}
       {/if}
     </div>
   </div>
@@ -163,42 +162,18 @@
       <label class="plan-label" for="plan-keepsake">Keepsake</label>
       <div class="plan-options">
         <NativeSelect id="plan-keepsake" bind:value={setup.keepsake}>
-          {#each setupOptions.keepsake as id (id)}<option value={id}
-              >{equipmentName(id)}</option
-            >{/each}
+          {#each setupOptions.keepsake as id (id)}
+            <option value={id}>{equipmentName(id)}</option>
+          {/each}
         </NativeSelect>
         {#if suggestion}
-          <span class="plan-recommendation"
-            ><Icon name="Sparkles" />
-            <span
-              ><span class="max-[460px]:max-h-[480px]:sr-only"
-                >Recomendado:
-              </span>{equipmentName(suggestion.keepsake)}</span
-            ></span
-          >
+          {@render recommendation(equipmentName(suggestion.keepsake))}
         {/if}
       </div>
     </div>
-    {@render options(
-      "presence",
-      "Espelho · 1ª linha",
-      setupOptions.presence,
-      setup.presence,
-      (id) => {
-        setup.presence = id;
-      },
-      equipmentName,
-    )}
-    {@render options(
-      "cast",
-      "Espelho · 6ª linha",
-      setupOptions.cast,
-      setup.cast,
-      (id) => {
-        setup.cast = id;
-      },
-      equipmentName,
-    )}
+    {#each mirrorTalents as [key, label] (key)}
+      {@render options(key, label, setupOptions[key], setup[key], (id) => { setup[key] = id; }, equipmentName)}
+    {/each}
   </div>
   <p class="plan-status text-muted-foreground" role="status">
     {suggestion ? status : "Nenhuma recomendação para esta configuração."}
@@ -206,15 +181,49 @@
   <div class="plan-actions">
     <Button
       variant="outline"
+      size="sm"
       type="button"
-      id="recommend-equipment"
       disabled={!suggestion}
       onclick={applySuggestion}
     >
       <Icon name="Sparkles" /> Aplicar recomendado
     </Button>
-    <Button type="submit" id="confirm-new-run"
-      >Iniciar tentativa</Button
-    >
+    <Button type="submit" size="sm" class="ms-auto">Iniciar tentativa</Button>
   </div>
 </form>
+
+<style lang="postcss">
+  @reference "../../style.css";
+
+  .plan-setup { @apply rounded-lg border border-border bg-secondary px-2.5 py-0.5; }
+  .plan-row { @apply grid items-center; grid-template-columns: 7.3rem minmax(0, 1fr); gap: .35rem .55rem; padding: .45rem 0; }
+  .plan-row + .plan-row { border-top: 1px solid var(--line); }
+  .plan-label { font-size: .83rem; font-weight: 650; }
+  .plan-options { @apply flex flex-wrap items-center gap-1; }
+  .plan-option.recommended:not(:hover, :has(input:checked)) { border-color: #806344; }
+  .plan-option-short { display: none; }
+  .plan-mark { display: inline-flex; color: var(--gold); }
+  .plan-recommendation { @apply inline-flex items-center gap-1; color: var(--gold); font-size: .8rem; }
+  .plan-setup :global([data-slot="native-select-wrapper"]) { width: min(13rem, 100%); }
+  .plan-status { margin-top: .4rem; font-size: .82rem; }
+  .plan-status:empty { margin-top: 0; }
+  .plan-actions { @apply flex flex-wrap justify-between; gap: .4rem; margin-top: .6rem; }
+
+  @media (max-width: 460px) {
+    .plan-setup { @apply px-2; }
+    .plan-row { grid-template-columns: minmax(0, 1fr); gap: .1rem; padding-block: .25rem; }
+    .plan-option { padding: .15rem .3rem; }
+    .plan-option-full { display: none; }
+    .plan-option-short { display: inline; }
+    .plan-setup :global([data-slot="native-select-wrapper"]) { width: min(9rem, 100%); }
+  }
+
+  @media (max-width: 460px) and (max-height: 480px) {
+    .mirror-talent { grid-template-columns: 3.5rem minmax(0, 1fr); }
+    .plan-row { padding-block: .12rem; }
+    .plan-option { padding: .15rem .25rem; font-size: .78rem; line-height: 1.15; }
+    .plan-options { gap: .2rem; }
+    .plan-setup :global([data-slot="native-select-wrapper"]) { width: min(8rem, 100%); }
+    .plan-actions { margin-top: .4rem; }
+  }
+</style>

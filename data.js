@@ -53,6 +53,8 @@ export const gods = {
   ]
 };
 
+export const sigilOfTheDead = "Sigil_of_the_Dead";
+
 export const conditions = {
   "Infernal_Soul": "Infernal Soul",
   "Stygian_Soul": "Stygian Soul",
@@ -60,7 +62,7 @@ export const conditions = {
   "Fiery_Presence": "Fiery Presence",
   "Conch_Shell": "Conch Shell",
   "Lambent_Plume": "Lambent Plume",
-  "Sigil_of_the_Dead": "Sigil of the Dead",
+  [sigilOfTheDead]: "Sigil of the Dead (Hades’ Aid)",
   "Eternal_Rose": "Eternal Rose",
   "Blood_Filled_Vial": "Blood-Filled Vial",
   "Adamant_Arrowhead": "Adamant Arrowhead",
@@ -106,7 +108,7 @@ export const setupOptions = {
   presence: ["Shadow_Presence", "Fiery_Presence"],
   cast: ["Infernal_Soul", "Stygian_Soul"],
   aspect: ["Other_Aspect", "Beowulf", "Hera"],
-  keepsake: ["", ...Object.keys(keepsakeGods), "Cosmic_Egg", "Lambent_Plume", "Sigil_of_the_Dead"]
+  keepsake: ["", ...Object.keys(keepsakeGods), "Cosmic_Egg", "Lambent_Plume", sigilOfTheDead]
 };
 
 export const weapons = {
