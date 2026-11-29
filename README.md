@@ -21,7 +21,7 @@ O modelo usa a pool elegível, os espaços ocupados, prioridades vinculadas e um
 
 ## Windows com Wails
 
-O aplicativo desktop usa Wails 3 e Microsoft Edge WebView2. Para compilar, use Go 1.26 ou superior e Node.js 20.19+ na linha 20, 22.12+ na linha 22 ou 24+. Instale o NSIS para gerar o instalador e deixe `wails3` e `makensis` no `PATH`.
+O aplicativo desktop usa Wails 3 e Microsoft Edge WebView2. Para compilar, use Go 1.26 ou superior e Node.js 20.19+ na linha 20, 22.12+ na linha 22 ou 24+. Deixe `wails3` no `PATH`.
 
 ```powershell
 go install github.com/wailsapp/wails/v3/cmd/wails3@v3.0.0
@@ -29,7 +29,7 @@ npm.cmd ci
 npm.cmd run desktop:build
 ```
 
-O instalador fica em `bin/hades-checklist-amd64-installer.exe`. O build também gera `bin/hades-checklist.exe`, que inclui o frontend e funciona offline quando o WebView2 já está instalado. Para compilar só o executável, use `wails3 build`. Após instalar, abra **Códice das Bênçãos (Wails)** pelo menu Iniciar.
+Abra `bin/hades-checklist.exe` diretamente. O executável inclui o frontend e funciona offline em computadores Windows x64 com o WebView2 instalado.
 
 ### Migrar o progresso do Tauri
 

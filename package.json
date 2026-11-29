@@ -9,7 +9,7 @@
     "test": "tsx --test planner.test.ts src/attempt-snapshot.test.ts",
     "build:web": "vite build",
     "desktop:dev": "wails3 dev -config build/config.yml -port 4174",
-    "desktop:build": "wails3 package",
+    "desktop:build": "wails3 build",
     "check": "svelte-check --tsconfig ./tsconfig.json",
     "lint": "eslint ."
   },
