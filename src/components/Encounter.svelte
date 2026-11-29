@@ -167,7 +167,7 @@
         {#each groups as group, index (group[0]?.boon.id)}
           <Card
             as="section"
-            class={["priority-group", { leading: index === 0 && leading }]}
+            class={["priority-group pt-0", { leading: index === 0 && leading }]}
             aria-labelledby={"priority-heading-" + (index + 1)}
           >
             <header class="priority-group-heading">
