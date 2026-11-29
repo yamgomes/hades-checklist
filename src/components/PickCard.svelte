@@ -130,7 +130,8 @@
           />
         </p>
         {#if target}<p>
-            {nameOf(target)} · {formatPercent(targetChance(forecast, target))} →
+            {nameOf(target)} · {formatPercent(targetChance(forecast, target))}
+            <Icon name="ArrowRight" />
             <strong>{formatPercent(targetChance(nextOffer, target))}</strong>
           </p>{/if}
         {#if changed.length}
@@ -143,7 +144,8 @@
                 <li class="mb-[.2rem]">
                   {entry.name} · {formatPercent(
                     targetChance(forecast, entry.id),
-                  )} →
+                  )}
+                  <Icon name="ArrowRight" />
                   <strong
                     >{formatPercent(targetChance(nextOffer, entry.id))}</strong
                   >

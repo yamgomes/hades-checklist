@@ -11,6 +11,7 @@ const names = new Set([
   "Globe",
   "Hammer",
   "MapPin",
+  "ArrowRight",
   "Repeat2",
   "RotateCcw",
   "Route",
