@@ -8,6 +8,7 @@ import {
   estimateOffer,
   goldLaurelTarget,
   olympianCall,
+  isWeaponComplete,
   recommendEquipment,
   targetChance,
 } from "./planner.ts";
@@ -239,7 +240,7 @@ test("opening equipment can recommend Hades’ Aid to satisfy a Call prerequisit
   );
 });
 
-test("equipment suggestions keep the weapon aspect required by a missing boon", () => {
+test("equipment suggestions only name an aspect for weapons with missing hammers", () => {
   const current = {
     weapon: "Rail" as const,
     aspect: "Lucifer",
@@ -255,7 +256,8 @@ test("equipment suggestions keep the weapon aspect required by a missing boon", 
   );
   assert.deepEqual(recommendEquipment({ collected: completed, current }), {
     weapon: "Shield",
-    aspect: "Beowulf",
+    aspect: undefined,
+    tiedSetups: [],
     keepsake: "Eternal_Rose",
   });
   const rail = recommendEquipment({
@@ -264,11 +266,42 @@ test("equipment suggestions keep the weapon aspect required by a missing boon", 
     onlyWeapon: "Rail",
   });
   assert.equal(rail?.weapon, "Rail");
-  assert.notEqual(rail?.aspect, "Other_Aspect");
+  assert.equal(rail?.aspect, "Lucifer");
+  assert.equal(isWeaponComplete("Rail", completed), false);
+  assert.equal(isWeaponComplete("Shield", completed), false);
+  assert.equal(isWeaponComplete("Sword", completed), true);
   assert.equal(
     recommendEquipment({ collected: completed, current, onlyWeapon: "Sword" }),
     undefined,
   );
+});
+
+test("equipment suggestions retain aspects still tied after current equipment preferences", () => {
+  const current = {
+    weapon: "" as const,
+    aspect: "Other_Aspect",
+    keepsake: "",
+    presence: "Shadow_Presence",
+    cast: "Infernal_Soul",
+  };
+  const completed = new Set(
+    [...boons, ...hammerUpgrades]
+      .filter(({ id }) => id !== "Hammer_Cruel_Thrust")
+      .map(({ id }) => id),
+  );
+  const suggestion = recommendEquipment({ collected: completed, current });
+  assert.equal(suggestion?.aspect, "Zagreus");
+  assert.deepEqual(suggestion?.tiedSetups, [
+    { weapon: "Sword", aspect: "Nemesis" },
+    { weapon: "Sword", aspect: "Poseidon" },
+  ]);
+
+  const preferred = recommendEquipment({
+    collected: completed,
+    current: { ...current, weapon: "Sword", aspect: "Nemesis" },
+  });
+  assert.equal(preferred?.aspect, "Nemesis");
+  assert.deepEqual(preferred?.tiedSetups, []);
 });
 
 test("equipment suggestions respect the selected Mirror talent", () => {

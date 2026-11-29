@@ -3,7 +3,7 @@
   import { Button } from "$lib/components/ui/button/index.js";
   import { NativeSelect } from "$lib/components/ui/native-select/index.js";
   import { untrack } from "svelte";
-  import { recommendEquipment } from "../../planner.ts";
+  import { isWeaponComplete, recommendEquipment } from "../../planner.ts";
   import type { AttemptSetup } from "../attempt-snapshot";
   import { equipmentName } from "../catalog/display";
   import { setupOptions } from "../catalog/index.ts";
@@ -44,16 +44,24 @@
       current: { ...current, presence: setup.presence, cast: setup.cast },
     }),
   );
-  let suggestedAspect = $derived(
-    setup.weapon
-      ? suggestion?.weapon === setup.weapon && suggestion.aspect !== "Other_Aspect"
-        ? suggestion.aspect
-        : recommendEquipment({
-            collected: model.collected,
-            current: setup,
-            onlyWeapon: setup.weapon,
-          })?.aspect
+  let recommendedSetups = $derived(suggestion ? [suggestion, ...suggestion.tiedSetups] : []);
+  let recommendedWeapons = $derived([...new Set(recommendedSetups.map(({ weapon }) => weapon))]);
+  let weaponSuggestion = $derived(
+    setup.weapon && !recommendedWeapons.includes(setup.weapon)
+      ? recommendEquipment({
+          collected: model.collected,
+          current: { ...setup, aspect: current.aspect },
+          onlyWeapon: setup.weapon,
+        })
       : undefined,
+  );
+  let recommendedAspects = $derived(
+    (weaponSuggestion ? [weaponSuggestion, ...weaponSuggestion.tiedSetups] : recommendedSetups)
+      .filter(({ weapon }) => weapon === setup.weapon)
+      .flatMap(({ aspect }) => aspect ? [aspect] : []),
+  );
+  let completedWeapons = $derived(
+    new Set(weaponIds.filter((weapon) => isWeaponComplete(weapon, model.collected))),
   );
 
   function chooseWeapon(value: string) {
@@ -75,7 +83,14 @@
 
   function applySuggestion() {
     if (!suggestion) return;
-    Object.assign(setup, suggestion);
+    const recommended = recommendedSetups.find(
+      ({ weapon, aspect }) => weapon === setup.weapon && aspect === setup.aspect,
+    ) ?? recommendedSetups.find(({ weapon }) => weapon === setup.weapon) ?? suggestion;
+    setup.weapon = recommended.weapon;
+    setup.aspect = recommended.aspect ?? (
+      aspectOptions(setup.weapon).includes(setup.aspect) ? setup.aspect : "Other_Aspect"
+    );
+    setup.keepsake = suggestion.keepsake;
     status = "openingPlan.applied";
   }
 </script>
@@ -98,7 +113,7 @@
   selected: string,
   choose: (id: string) => void,
   name: (id: string) => string,
-  recommended?: string,
+  recommended?: readonly string[],
   shortName?: (id: string) => string,
 )}
   <div
@@ -121,24 +136,25 @@
           <span class="hidden [@media(max-width:460px)]:inline" title={name(id)}>{shortName(id)}</span
           >
         {:else}{name(id)}{/if}
-        {#if id === recommended}
+        {#if recommended?.includes(id)}
           <span class="inline-flex text-gold" data-recommended title={t("openingPlan.recommendationTooltip")}>
             <Icon name="Sparkles" /><span class="sr-only">{t("openingPlan.recommendationScreenReader")}</span>
           </span>
         {/if}
+        {#if key === "weapon" && isWeapon(id) && completedWeapons.has(id)}
+          <span class="inline-flex text-(--green)" title={t("openingPlan.everythingIsUnlockedForThisWeapon")}>
+            <Icon name="Check" /><span class="sr-only">{t("openingPlan.everythingIsUnlockedForThisWeapon")}</span>
+          </span>
+        {/if}
       {/snippet}
       {#snippet after()}
-        {#if key === "aspect" && setup.weapon && !suggestedAspect && suggestion}
-          <span class="text-xs text-muted-foreground">
-            {t("openingPlan.everythingIsUnlockedForThisWeapon")}
-          </span>
-        {:else if key === "aspect" && !setup.weapon && suggestion?.weapon}
-          {@render recommendation(
-            aspectName(suggestion.aspect) +
-              " (" +
-              shortWeaponName(suggestion.weapon) +
-              ")",
+        {#if key === "aspect" && !setup.weapon}
+          {@const labels = recommendedSetups.flatMap(({ weapon, aspect }) =>
+            weapon && aspect ? [aspectName(aspect) + " (" + shortWeaponName(weapon) + ")"] : [],
           )}
+          {#if labels.length}
+            {@render recommendation(labels.join(", "))}
+          {/if}
         {/if}
       {/snippet}
     </RadioChoices>
@@ -163,7 +179,7 @@
       setup.weapon,
       chooseWeapon,
       (id) => (id ? equipmentName(id) : t("common.notSet")),
-      suggestion?.weapon,
+      recommendedWeapons,
       shortWeaponName,
     )}
     {@render options(
@@ -175,7 +191,7 @@
         setup.aspect = id;
       },
       aspectName,
-      suggestedAspect,
+      recommendedAspects,
     )}
     <div class="plan-row">
       <label class="text-sm font-[650]" for="plan-keepsake"

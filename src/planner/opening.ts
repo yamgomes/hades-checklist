@@ -1,5 +1,6 @@
 import {
   boons,
+  hammerUpgrades,
   keepsakeGods,
   setupOptions,
   weapons,
@@ -30,34 +31,37 @@ export function recommendHammerSetup({
   )
     .filter(([weapon]) => !onlyWeapon || weapon === onlyWeapon)
     .flatMap(([weapon, { aspects }]) =>
-    aspects
-      .filter((aspect) => !allowedAspects || allowedAspects.includes(aspect))
-      .map((aspect) => {
-        const ranked = rankHammers({
-          weapon,
-          aspect,
-          held: new Set(),
-          collected,
-        });
-        const missing = ranked.filter((entry) => entry.fresh);
-        return {
-          weapon,
-          aspect,
-          missing,
-          share: missing.length / ranked.length,
-        };
-      }),
-  );
-  return choices
+      aspects
+        .filter((aspect) => !allowedAspects || allowedAspects.includes(aspect))
+        .map((aspect) => {
+          const ranked = rankHammers({
+            weapon,
+            aspect,
+            held: new Set(),
+            collected,
+          });
+          const missing = ranked.filter((entry) => entry.fresh);
+          return {
+            weapon,
+            aspect,
+            missing,
+            share: missing.length / ranked.length,
+          };
+        }),
+    );
+  function compare(a: (typeof choices)[number], b: (typeof choices)[number]) {
+    return (
+      b.share - a.share ||
+      b.missing.length - a.missing.length ||
+      Number(b.weapon === currentWeapon) - Number(a.weapon === currentWeapon) ||
+      Number(b.aspect === currentAspect) - Number(a.aspect === currentAspect)
+    );
+  }
+  const ranked = choices
     .filter((choice) => choice.missing.length)
-    .sort(
-      (a, b) =>
-        b.share - a.share ||
-        b.missing.length - a.missing.length ||
-        Number(b.weapon === currentWeapon) -
-          Number(a.weapon === currentWeapon) ||
-        Number(b.aspect === currentAspect) - Number(a.aspect === currentAspect),
-    )[0];
+    .sort(compare);
+  const best = ranked[0];
+  return best ? ranked.filter((choice) => compare(best, choice) === 0) : [];
 }
 
 export function planOpening({
@@ -143,7 +147,9 @@ export function recommendSetup({
 }) {
   const aspects = onlyWeapon
     ? setupOptions.aspect.filter(
-        (aspect) => aspect === "Other_Aspect" || weapons[onlyWeapon].aspects.includes(aspect),
+        (aspect) =>
+          aspect === "Other_Aspect" ||
+          weapons[onlyWeapon].aspects.includes(aspect),
       )
     : setupOptions.aspect;
   let best:
@@ -230,23 +236,24 @@ export function recommendEquipment({
     boonSetup && boonSetup.aspect !== "Other_Aspect"
       ? boonSetup.aspect
       : undefined;
-  const specialAspects = setupOptions.aspect.filter(
-    (aspect) => aspect !== "Other_Aspect",
+  const specialAspects = new Set(
+    setupOptions.aspect.filter((aspect) => aspect !== "Other_Aspect"),
   );
   const allowedAspects = requiredAspect
     ? [requiredAspect]
     : boonSetup
       ? weaponEntries.flatMap(([, { aspects }]) =>
-          aspects.filter((aspect) => !specialAspects.includes(aspect)),
+          aspects.filter((aspect) => !specialAspects.has(aspect)),
         )
       : undefined;
-  const hammerSetup = recommendHammerSetup({
+  const hammerSetups = recommendHammerSetup({
     collected,
     currentWeapon: current.weapon,
     currentAspect: current.aspect,
     allowedAspects,
     onlyWeapon,
   });
+  const hammerSetup = hammerSetups[0];
   if (!boonSetup && !hammerSetup) return undefined;
 
   const requiredWeapon =
@@ -254,16 +261,41 @@ export function recommendEquipment({
     weaponEntries.find(([, { aspects }]) =>
       aspects.includes(requiredAspect),
     )?.[0];
-  const currentAspect = specialAspects.includes(current.aspect)
-    ? "Other_Aspect"
-    : current.aspect;
-  const fallbackAspect =
-    onlyWeapon && !weapons[onlyWeapon].aspects.includes(currentAspect)
-      ? "Zagreus"
-      : currentAspect;
+  const weapon =
+    hammerSetup?.weapon ?? (requiredWeapon || onlyWeapon || current.weapon);
+  const aspect =
+    hammerSetup?.aspect ??
+    (requiredAspect &&
+    hammerUpgrades.some(
+      (upgrade) => upgrade.weapon === weapon && !collected.has(upgrade.id),
+    )
+      ? requiredAspect
+      : undefined);
   return {
-    weapon: hammerSetup?.weapon ?? (requiredWeapon || onlyWeapon || current.weapon),
-    aspect: hammerSetup?.aspect ?? requiredAspect ?? fallbackAspect,
+    weapon,
+    aspect,
+    tiedSetups: hammerSetups
+      .slice(1)
+      .map(({ weapon, aspect }) => ({ weapon, aspect })),
     keepsake: boonSetup?.keepsake ?? current.keepsake,
   };
+}
+
+export function isWeaponComplete(
+  weapon: Weapon,
+  collected: ReadonlySet<string>,
+) {
+  const { aspects } = weapons[weapon];
+  return (
+    hammerUpgrades.every(
+      (upgrade) => upgrade.weapon !== weapon || collected.has(upgrade.id),
+    ) &&
+    boons.every(
+      (boon) =>
+        collected.has(boon.id) ||
+        !boon.requires.some((group) =>
+          group.choices.some((choice) => aspects.includes(choice)),
+        ),
+    )
+  );
 }
