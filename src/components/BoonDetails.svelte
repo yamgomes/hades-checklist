@@ -37,8 +37,8 @@
   <ul class="my-2 grid list-none gap-3 p-0">
     {#each groups as group (group.choices)}
       <li>
-        <strong class="text-sm font-[650]"
-          >{group.missing
+        <strong class="text-sm font-[650]">
+          {group.missing
             ? t("boonDetails.remainingRequirements", { count: group.missing })
             : t("boonDetails.met")} - {group.count}
           {group.choices.length === 1

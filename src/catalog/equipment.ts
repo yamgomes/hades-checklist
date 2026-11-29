@@ -1,98 +1,98 @@
 import type { God, RewardInfo, Weapon } from "../domain";
 
-// Os nomes em inglês correspondem às entradas do Códice.
+// Os nomes em inglês correspondem às entradas da lista.
 // Cada grupo exige a quantidade indicada. Todos os grupos devem ser satisfeitos.
 export const gods: Record<God, RewardInfo> = {
-  "Aphrodite": [
+  Aphrodite: [
     "Afrodite",
     "Heart",
-    "#ef9ab2"
+    "#ef9ab2",
   ],
-  "Ares": [
+  Ares: [
     "Ares",
     "Swords",
-    "#f08a77"
+    "#f08a77",
   ],
-  "Artemis": [
+  Artemis: [
     "Ártemis",
     "BowArrow",
-    "#a4c790"
+    "#a4c790",
   ],
-  "Athena": [
+  Athena: [
     "Atena",
     "Shield",
-    "#ecc589"
+    "#ecc589",
   ],
-  "Demeter": [
+  Demeter: [
     "Deméter",
     "Snowflake",
-    "#9bc9dc"
+    "#9bc9dc",
   ],
-  "Dionysus": [
+  Dionysus: [
     "Dionísio",
     "Wine",
-    "#cc9cde"
+    "#cc9cde",
   ],
-  "Hermes": [
+  Hermes: [
     "Hermes",
     "Feather",
-    "#eab280"
+    "#eab280",
   ],
-  "Poseidon": [
+  Poseidon: [
     "Poseidon",
     "Waves",
-    "#82cbba"
+    "#82cbba",
   ],
-  "Zeus": [
+  Zeus: [
     "Zeus",
     "Zap",
-    "#f3ca78"
+    "#f3ca78",
   ],
-  "Chaos": [
+  Chaos: [
     "Caos",
     "Eclipse",
-    "#b6a4d9"
-  ]
+    "#b6a4d9",
+  ],
 };
 
 export const sigilOfTheDead = "Sigil_of_the_Dead";
 
 export const conditions: Readonly<Record<string, string | undefined>> = {
-  "Infernal_Soul": "Infernal Soul",
-  "Stygian_Soul": "Stygian Soul",
-  "Shadow_Presence": "Shadow Presence",
-  "Fiery_Presence": "Fiery Presence",
-  "Conch_Shell": "Conch Shell",
-  "Lambent_Plume": "Lambent Plume",
+  Infernal_Soul: "Infernal Soul",
+  Stygian_Soul: "Stygian Soul",
+  Shadow_Presence: "Shadow Presence",
+  Fiery_Presence: "Fiery Presence",
+  Conch_Shell: "Conch Shell",
+  Lambent_Plume: "Lambent Plume",
   [sigilOfTheDead]: "Sigil of the Dead (Hades’ Aid)",
-  "Eternal_Rose": "Eternal Rose",
-  "Blood_Filled_Vial": "Blood-Filled Vial",
-  "Adamant_Arrowhead": "Adamant Arrowhead",
-  "Owl_Pendant": "Owl Pendant",
-  "Frostbitten_Horn": "Frostbitten Horn",
-  "Overflowing_Cup": "Overflowing Cup",
-  "Thunder_Signet": "Thunder Signet",
-  "Cosmic_Egg": "Cosmic Egg",
-  "Beowulf": "Aspect of Beowulf",
-  "Hera": "Aspect of Hera",
-  "Other_Aspect": "Outro aspecto",
-  "Zagreus": "Aspect of Zagreus",
-  "Nemesis": "Aspect of Nemesis",
-  "Poseidon": "Aspect of Poseidon",
-  "Arthur": "Aspect of Arthur",
-  "Achilles": "Aspect of Achilles",
-  "Hades": "Aspect of Hades",
-  "Guan_Yu": "Aspect of Guan Yu",
-  "Chaos": "Aspect of Chaos",
-  "Zeus": "Aspect of Zeus",
-  "Chiron": "Aspect of Chiron",
-  "Rama": "Aspect of Rama",
-  "Talos": "Aspect of Talos",
-  "Demeter": "Aspect of Demeter",
-  "Gilgamesh": "Aspect of Gilgamesh",
-  "Eris": "Aspect of Eris",
-  "Hestia": "Aspect of Hestia",
-  "Lucifer": "Aspect of Lucifer"
+  Eternal_Rose: "Eternal Rose",
+  Blood_Filled_Vial: "Blood-Filled Vial",
+  Adamant_Arrowhead: "Adamant Arrowhead",
+  Owl_Pendant: "Owl Pendant",
+  Frostbitten_Horn: "Frostbitten Horn",
+  Overflowing_Cup: "Overflowing Cup",
+  Thunder_Signet: "Thunder Signet",
+  Cosmic_Egg: "Cosmic Egg",
+  Beowulf: "Aspect of Beowulf",
+  Hera: "Aspect of Hera",
+  Other_Aspect: "Outro aspecto",
+  Zagreus: "Aspect of Zagreus",
+  Nemesis: "Aspect of Nemesis",
+  Poseidon: "Aspect of Poseidon",
+  Arthur: "Aspect of Arthur",
+  Achilles: "Aspect of Achilles",
+  Hades: "Aspect of Hades",
+  Guan_Yu: "Aspect of Guan Yu",
+  Chaos: "Aspect of Chaos",
+  Zeus: "Aspect of Zeus",
+  Chiron: "Aspect of Chiron",
+  Rama: "Aspect of Rama",
+  Talos: "Aspect of Talos",
+  Demeter: "Aspect of Demeter",
+  Gilgamesh: "Aspect of Gilgamesh",
+  Eris: "Aspect of Eris",
+  Hestia: "Aspect of Hestia",
+  Lucifer: "Aspect of Lucifer",
 };
 
 export const keepsakeGods: Readonly<Record<string, God | undefined>> = {
@@ -103,21 +103,90 @@ export const keepsakeGods: Readonly<Record<string, God | undefined>> = {
   Frostbitten_Horn: "Demeter",
   Overflowing_Cup: "Dionysus",
   Conch_Shell: "Poseidon",
-  Thunder_Signet: "Zeus"
+  Thunder_Signet: "Zeus",
 };
 
-export const setupOptions: Readonly<Record<"presence" | "cast" | "aspect" | "keepsake", readonly string[]>> = {
-  presence: ["Shadow_Presence", "Fiery_Presence"],
-  cast: ["Infernal_Soul", "Stygian_Soul"],
-  aspect: ["Other_Aspect", "Beowulf", "Hera"],
-  keepsake: ["", ...Object.keys(keepsakeGods), "Cosmic_Egg", "Lambent_Plume", sigilOfTheDead]
+export const setupOptions: Readonly<
+  Record<"presence" | "cast" | "aspect" | "keepsake", readonly string[]>
+> = {
+  presence: [
+    "Shadow_Presence",
+    "Fiery_Presence",
+  ],
+  cast: [
+    "Infernal_Soul",
+    "Stygian_Soul",
+  ],
+  aspect: [
+    "Other_Aspect",
+    "Beowulf",
+    "Hera",
+  ],
+  keepsake: [
+    "",
+    ...Object.keys(keepsakeGods),
+    "Cosmic_Egg",
+    "Lambent_Plume",
+    sigilOfTheDead,
+  ],
 };
 
-export const weapons: Record<Weapon, { name: string; aspects: readonly string[] }> = {
-  Sword: { name: "Stygian Blade", aspects: ["Zagreus","Nemesis","Poseidon","Arthur"] },
-  Spear: { name: "Eternal Spear", aspects: ["Zagreus","Achilles","Hades","Guan_Yu"] },
-  Shield: { name: "Shield of Chaos", aspects: ["Zagreus","Chaos","Zeus","Beowulf"] },
-  Bow: { name: "Heart-Seeking Bow", aspects: ["Zagreus","Chiron","Hera","Rama"] },
-  Fists: { name: "Twin Fists", aspects: ["Zagreus","Talos","Demeter","Gilgamesh"] },
-  Rail: { name: "Adamant Rail", aspects: ["Zagreus","Eris","Hestia","Lucifer"] }
+export const weapons: Record<
+  Weapon,
+  { name: string; aspects: readonly string[] }
+> = {
+  Sword: {
+    name: "Stygian Blade",
+    aspects: [
+      "Zagreus",
+      "Nemesis",
+      "Poseidon",
+      "Arthur",
+    ],
+  },
+  Spear: {
+    name: "Eternal Spear",
+    aspects: [
+      "Zagreus",
+      "Achilles",
+      "Hades",
+      "Guan_Yu",
+    ],
+  },
+  Shield: {
+    name: "Shield of Chaos",
+    aspects: [
+      "Zagreus",
+      "Chaos",
+      "Zeus",
+      "Beowulf",
+    ],
+  },
+  Bow: {
+    name: "Heart-Seeking Bow",
+    aspects: [
+      "Zagreus",
+      "Chiron",
+      "Hera",
+      "Rama",
+    ],
+  },
+  Fists: {
+    name: "Twin Fists",
+    aspects: [
+      "Zagreus",
+      "Talos",
+      "Demeter",
+      "Gilgamesh",
+    ],
+  },
+  Rail: {
+    name: "Adamant Rail",
+    aspects: [
+      "Zagreus",
+      "Eris",
+      "Hestia",
+      "Lucifer",
+    ],
+  },
 };

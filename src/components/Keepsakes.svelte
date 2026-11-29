@@ -143,7 +143,7 @@
     {/if}
   </section>
   <details
-    class="mt-3 [&>summary]:text-sm [&>summary]:font-semibold [&>summary]:[font-family:inherit]"
+    class="mt-3 [&>summary]:text-sm [&>summary]:font-semibold [&>summary]:font-[inherit]"
   >
     <summary>{t("keepsakes.swapRules")}</summary>
     <p class="text-muted-foreground">
@@ -152,7 +152,7 @@
     </p>
   </details>
   <details
-    class="mt-3 [&>summary]:text-sm [&>summary]:font-semibold [&>summary]:[font-family:inherit]"
+    class="mt-3 [&>summary]:text-sm [&>summary]:font-semibold [&>summary]:font-[inherit]"
     bind:open={historyOpen}
   >
     <summary>{t("keepsakes.usedGuaranteesOrRemovedKeepsakes")}</summary>
