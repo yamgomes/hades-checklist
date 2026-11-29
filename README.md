@@ -2,13 +2,13 @@
 
 Checklist de Hades I com progresso salvo localmente.
 
-O **Códice** mostra a coleção permanente e os detalhes de cada bênção. Na **Tentativa atual**, use **Sala e recompensas** para escolher portas, comparar ofertas e acompanhar a build e a Pool of Purging. Use **Entre regiões** para trocar de Keepsake.
+O **Códice** mostra o progresso atual e os detalhes de cada bênção. Em **Tentativa atual**, use **Sala e recompensas** para escolher portas, comparar ofertas e acompanhar a build e mostrar as menos impactantes (útil para Pool of Purging). Use **Entre regiões** para trocar de Keepsake e garantir a aparição de alguma divindade.
 
 ## Probabilidade no próximo encontro
 
-Em **Tentativa atual → Sala e recompensas**, escolha uma porta ou clique em **Já estou no encontro**. Use **Informar opções da tela** para comparar as bênçãos da oferta atual. Se quiser explorar um cenário, abra **Simular uma oferta futura** e escolha uma divindade. A estimativa compara a chance de ver pelo menos uma bênção inédita antes e depois de cada escolha. A fração indica quantas inéditas estão entre as opções elegíveis sem trocas. Você também pode selecionar uma bênção-alvo para incluir a chance dela no cálculo da prioridade.
+Em **Sala e recompensas**, escolha uma porta ou clique em **Já estou no encontro**. Use **Informar opções da tela** para comparar as bênçãos da oferta atual. Se quiser explorar um cenário (como em salas com mais de uma divindade) abra **Simular uma oferta futura** e escolha uma divindade. A estimativa compara a chance de ver pelo menos uma bênção inédita antes e depois de cada escolha. A fração indica quantas inéditas estão entre as opções elegíveis sem trocas. Você também pode selecionar uma bênção-alvo para incluir a chance dela no cálculo da prioridade.
 
-Em **Sala e recompensas → Configuração da tentativa → Probabilidades**, informe os níveis de **Gods’ Legacy**, **Dark Foresight** e **Approval Process**. Gods’ Legacy altera a rolagem de Lendárias e Duplas. Approval Process reduz as opções acessíveis após o sorteio. Dark Foresight eleva o alvo de recompensas de louro dourado, exibido antes de você marcar as portas. A chance dentro de uma oferta continua condicionada à divindade selecionada.
+Em **Sala e recompensas -> Configuração da tentativa -> Probabilidades**, informe os níveis de **Gods’ Legacy**, **Dark Foresight** e **Approval Process**. Gods’ Legacy altera a rolagem de Lendárias e Duplas. Approval Process reduz as opções acessíveis após o sorteio. Dark Foresight eleva o alvo de recompensas de louro dourado, exibido antes de você marcar as portas. A chance dentro de uma oferta continua condicionada à divindade selecionada.
 
 O modelo usa a pool elegível, os espaços ocupados, prioridades vinculadas e uma rolagem separada para Lendárias e Duplas, com o bônus do Keepsake olímpico correspondente. Na simulação de próxima oferta, marque **Trial of the Gods** para excluir Duplas e informe os bônus temporários que estarão ativos. Variações de outras salas, rerrolagens e trocas de último recurso ficam fora da estimativa. Consulte os [scripts de seleção](https://github.com/Weiqian-Ni-29/hades/blob/main/TraitScripts.lua#L1426-L1577), os [dados de prioridades](https://github.com/Weiqian-Ni-29/hades/blob/main/LootData.lua) e o [sorteio de recompensas](https://github.com/xiaoHEI-312/hades_mod/blob/master/RoomManager.lua#L4476-L4495).
 
@@ -30,10 +30,6 @@ npm.cmd run desktop:build
 ```
 
 Abra `bin/hades-checklist.exe` diretamente. O executável inclui o frontend e funciona offline em computadores Windows x64 com o WebView2 instalado.
-
-### Migrar o progresso do Tauri
-
-O Tauri e o Wails usam perfis e origens de armazenamento distintos. Abra a versão Tauri, exporte o JSON em **Dados locais → Exportar progresso** e importe-o pelo menu **Dados locais** da versão Wails. A instalação Wails usa uma pasta e um atalho próprios, de modo que a versão anterior continua disponível para a transferência. A configuração antiga está em [`legacy/tauri/`](./legacy/tauri/README.md).
 
 ## Desenvolvimento
 
