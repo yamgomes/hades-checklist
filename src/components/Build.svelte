@@ -1,28 +1,50 @@
 <script lang="ts">
-  import { Card } from "$lib/components/ui/card/index.js";
   import { Button } from "$lib/components/ui/button/index.js";
+  import { Card } from "$lib/components/ui/card/index.js";
   import { Checkbox } from "$lib/components/ui/checkbox/index.js";
-  import { sigilOfTheDead } from "../catalog/index.ts";
   import { byId, comparePurgePriority, rankPurges } from "../../planner.js";
   import type { Checklist } from "../checklist.svelte";
   import type { Collectible, Purge } from "../domain";
   import { byName, summarize } from "../progress";
-  import RewardSearch from "./RewardSearch.svelte";
   import Icon from "./Icon.svelte";
+  import RewardSearch from "./RewardSearch.svelte";
 
   let { model }: { model: Checklist } = $props();
   let ranked = $derived(model.inRoomPane ? rankPurges(model.context) : []);
   let sellable = $derived(new Set(ranked.map(({ boon }) => boon.id)));
-  let shown = $derived(ranked.filter(({ boon }) => model.purgeOffers.includes(boon.id)));
+  let shown = $derived(
+    ranked.filter(({ boon }) => model.purgeOffers.includes(boon.id)),
+  );
   let candidates = $derived(shown.length ? shown : ranked);
   let recommendation = $derived(candidates[0]);
-  let leaders = $derived(recommendation ? candidates.filter(item => recommendation && comparePurgePriority(item, recommendation) === 0) : []);
-  let suggestions = $derived(new Map(leaders.map(item => [item.boon.id, item])));
-  let active = $derived(model.progress.run.map(id => byId[id]).filter((entry): entry is Collectible => Boolean(entry)).sort(byName));
+  let leaders = $derived(
+    recommendation
+      ? candidates.filter(
+          (item) =>
+            recommendation && comparePurgePriority(item, recommendation) === 0,
+        )
+      : [],
+  );
+  let suggestions = $derived(
+    new Map(leaders.map((item) => [item.boon.id, item])),
+  );
+  let active = $derived(
+    model.progress.run
+      .map((id) => byId[id])
+      .filter((entry): entry is Collectible => Boolean(entry))
+      .sort(byName),
+  );
   function impact({ affected, activeDependencies }: Purge) {
-    return (affected.length ? "Dificulta conseguir " + summarize(affected) + "."
-      : "Preserva os pré-requisitos das bênçãos que faltam na checklist.") +
-      (activeDependencies.length ? " É pré-requisito de " + summarize(activeDependencies) + " na tentativa." : "");
+    return (
+      (affected.length
+        ? "Dificulta conseguir " + summarize(affected) + "."
+        : "Preserva os pré-requisitos das bênçãos que faltam na checklist.") +
+      (activeDependencies.length
+        ? " É pré-requisito de " +
+          summarize(activeDependencies) +
+          " na tentativa."
+        : "")
+    );
   }
 
   function positionTooltip(button: HTMLElement, id: string) {
@@ -30,30 +52,54 @@
     if (!tooltip) return;
     const bounds = button.getBoundingClientRect();
     const width = Math.min(320, window.innerWidth - 24);
-    tooltip.style.left = Math.min(Math.max(12, bounds.left), window.innerWidth - width - 12) + "px";
-    tooltip.style.top = bounds.bottom + 120 < window.innerHeight ? (bounds.bottom + 6) + "px" : "auto";
-    tooltip.style.bottom = tooltip.style.top === "auto" ? (window.innerHeight - bounds.top + 6) + "px" : "auto";
+    tooltip.style.left =
+      Math.min(Math.max(12, bounds.left), window.innerWidth - width - 12) +
+      "px";
+    tooltip.style.top =
+      bounds.bottom + 120 < window.innerHeight
+        ? bounds.bottom + 6 + "px"
+        : "auto";
+    tooltip.style.bottom =
+      tooltip.style.top === "auto"
+        ? window.innerHeight - bounds.top + 6 + "px"
+        : "auto";
   }
 
   function markPurge(id: string, checked: boolean) {
-    model.purgeOffers = checked ? [...model.purgeOffers, id] : model.purgeOffers.filter(entry => entry !== id);
+    model.purgeOffers = checked
+      ? [...model.purgeOffers, id]
+      : model.purgeOffers.filter((entry) => entry !== id);
   }
 </script>
 
-<Card as="section" class="run-panel active-rewards" aria-labelledby="build-heading">
+<Card
+  as="section"
+  class="run-panel active-rewards"
+  aria-labelledby="build-heading"
+>
   <h2 id="build-heading" tabindex="-1">Recompensas ativas</h2>
   {#if ranked.length}
     <p id="purge-help" class="text-sm text-muted-foreground">
-      Marque as bênçãos oferecidas na Pool of Purging para receber sugestões de venda entre elas. O ícone de moedas indica a sugestão.
+      Marque as bênçãos oferecidas na Pool of Purging para receber sugestões de
+      venda entre elas. O ícone de moedas indica a sugestão.
     </p>
     <p class="sr-only" role="status">
-      {leaders.length ? "Sugestão de venda: " + leaders.map(({ boon }) => boon.name).join(", ") : ""}
+      {leaders.length
+        ? "Sugestão de venda: " +
+          leaders.map(({ boon }) => boon.name).join(", ")
+        : ""}
     </p>
   {/if}
-  <div class="mt-2 mb-4 grid grid-cols-1 gap-x-[.6rem] gap-y-[.4rem] @min-[27rem]:grid-cols-2" class:show-purge={ranked.length > 0}>
+  <div
+    class="mt-2 mb-4 grid grid-cols-1 gap-x-[.6rem] gap-y-[.4rem] @min-[27rem]:grid-cols-2"
+    class:show-purge={ranked.length > 0}
+  >
     {#if model.hasSigil}
       <div class="active-reward">
-        <span class="active-call rounded-lg border border-border bg-secondary px-2.5 py-1.5 text-sm">Hades’ Aid · Chamado</span>
+        <span
+          class="active-call rounded-lg border border-border bg-secondary px-2.5 py-1.5 text-sm"
+          >Hades’ Aid · Chamado</span
+        >
       </div>
     {/if}
     {#each active as entry (entry.id)}
@@ -65,42 +111,105 @@
             aria-label={entry.name + " oferecida na Pool of Purging"}
             aria-describedby="purge-help"
             checked={model.purgeOffers.includes(entry.id)}
-            onCheckedChange={checked => markPurge(entry.id, checked)}
+            onCheckedChange={(checked) => markPurge(entry.id, checked)}
           />
         {/if}
-        <Button variant="outline" class="token" type="button" data-remove={entry.id} aria-label={"Retirar " + entry.name + " da tentativa"}
-          onclick={() => model.toggleActive(entry)}><span>{entry.name}</span><Icon name="X" /></Button>
+        <Button
+          variant="outline"
+          class="token"
+          type="button"
+          data-remove={entry.id}
+          aria-label={"Retirar " + entry.name + " da tentativa"}
+          onclick={() => model.toggleActive(entry)}
+          ><span>{entry.name}</span><Icon name="X" /></Button
+        >
         {#if suggestion}
           {@const message = impact(suggestion)}
           {@const id = "purge-impact-" + entry.id}
-          <Button variant="outline" class="purge-info h-auto" type="button" aria-label={"Justificativa de venda para " + entry.name}
-            title={message} aria-describedby={id} popovertarget={id}
-            onclick={event => positionTooltip(event.currentTarget, id)}><Icon name="Coins" /></Button>
-          <div class="purge-tooltip" popover="auto" role="tooltip" {id}>{message}</div>
+          <Button
+            variant="outline"
+            class="purge-info h-auto"
+            type="button"
+            aria-label={"Justificativa de venda para " + entry.name}
+            title={message}
+            aria-describedby={id}
+            popovertarget={id}
+            onclick={(event) => positionTooltip(event.currentTarget, id)}
+            ><Icon name="Coins" /></Button
+          >
+          <div class="purge-tooltip" popover="auto" role="tooltip" {id}>
+            {message}
+          </div>
         {/if}
       </div>
     {:else}
       {#if !model.hasSigil}
-        <p class="col-span-full text-muted-foreground">Nenhuma recompensa registrada nesta tentativa.</p>
+        <p class="col-span-full text-muted-foreground">
+          Nenhuma recompensa registrada nesta tentativa.
+        </p>
       {/if}
     {/each}
   </div>
   <RewardSearch {model} />
 </Card>
+
 <style lang="postcss">
   @reference "../../style.css";
 
-  :global(.active-rewards) { container-type: inline-size; }
+  :global(.active-rewards) {
+    container-type: inline-size;
+  }
 
-  .active-reward { display: grid; grid-template-columns: 0 minmax(0, 1fr) 0; }
-  .show-purge .active-reward { grid-template-columns: 1.9rem minmax(0, 1fr) 2.25rem; }
-  .active-reward :global(.token) { @apply h-auto px-2.5 py-1.5 whitespace-normal; }
-  .active-reward :global(.token), .active-call { grid-column: 2; min-width: 0; overflow-wrap: anywhere; }
-  .active-reward :global(.token) { @apply justify-between text-left; }
-  .active-reward :global(.token .icon) { color: var(--coral); }
-  .active-reward :global(.purge-checkbox) { grid-column: 1; @apply ml-1 size-5 self-center after:-inset-x-1; }
-  .purge-suggestion :global(.token) { @apply rounded-l-lg rounded-r-none; border-color: #806344; }
-  .active-reward :global(.purge-info) { grid-column: 3; @apply grid place-items-center rounded-l-none rounded-r-lg px-2 py-1; border: 1px solid #806344; border-left: 0; color: var(--gold); background: #403029; }
-  .active-reward :global(.purge-info:hover), .active-reward :global(.purge-info:focus-visible) { background: #594434; }
-  .purge-tooltip { @apply fixed inset-auto m-0 text-foreground; width: min(320px, calc(100vw - 24px)); padding: .6rem .75rem; border: 1px solid #806344; border-radius: .55rem; background: #352832; box-shadow: 0 .4rem 1rem #130c14b3; font-size: .86rem; }
+  .active-reward {
+    display: grid;
+    grid-template-columns: 0 minmax(0, 1fr) 0;
+  }
+  .show-purge .active-reward {
+    grid-template-columns: 1.9rem minmax(0, 1fr) 2.25rem;
+  }
+  .active-reward :global(.token) {
+    @apply h-auto px-2.5 py-1.5 whitespace-normal;
+  }
+  .active-reward :global(.token),
+  .active-call {
+    grid-column: 2;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .active-reward :global(.token) {
+    @apply justify-between text-left;
+  }
+  .active-reward :global(.token .icon) {
+    color: var(--coral);
+  }
+  .active-reward :global(.purge-checkbox) {
+    grid-column: 1;
+    @apply ml-1 size-5 self-center after:-inset-x-1;
+  }
+  .purge-suggestion :global(.token) {
+    @apply rounded-l-lg rounded-r-none;
+    border-color: #806344;
+  }
+  .active-reward :global(.purge-info) {
+    grid-column: 3;
+    @apply grid place-items-center rounded-l-none rounded-r-lg px-2 py-1;
+    border: 1px solid #806344;
+    border-left: 0;
+    color: var(--gold);
+    background: #403029;
+  }
+  .active-reward :global(.purge-info:hover),
+  .active-reward :global(.purge-info:focus-visible) {
+    background: #594434;
+  }
+  .purge-tooltip {
+    @apply fixed inset-auto m-0 text-foreground;
+    width: min(320px, calc(100vw - 24px));
+    padding: 0.6rem 0.75rem;
+    border: 1px solid #806344;
+    border-radius: 0.55rem;
+    background: #352832;
+    box-shadow: 0 0.4rem 1rem #130c14b3;
+    font-size: 0.86rem;
+  }
 </style>

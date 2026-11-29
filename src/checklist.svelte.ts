@@ -1,6 +1,13 @@
 import { tick } from "svelte";
+import { SvelteSet } from "svelte/reactivity";
+import {
+  blockedBySigil,
+  byId,
+  nameOf,
+  olympianCall,
+  withBoon,
+} from "../planner.js";
 import { sigilOfTheDead } from "./catalog/index.ts";
-import { blockedBySigil, byId, nameOf, olympianCall, withBoon } from "../planner.js";
 import type {
   Collectible,
   Door,
@@ -13,7 +20,12 @@ import type {
   Weapon,
 } from "./domain";
 import { Planner } from "./planning";
-import { isWeapon, loadProgress, storeProgress, trackedKeepsakes } from "./progress";
+import {
+  isWeapon,
+  loadProgress,
+  storeProgress,
+  trackedKeepsakes,
+} from "./progress";
 
 import { routes, runPanes, type Pane } from "./navigation";
 
@@ -69,9 +81,9 @@ export class Checklist {
     if (shop?.pending === "Random") return shop.revealed;
     return shop?.pending || "";
   });
-  collected = $derived(new Set(this.progress.collected));
+  collected = $derived(new SvelteSet(this.progress.collected));
   held = $derived(
-    new Set(
+    new SvelteSet(
       [
         ...this.progress.run,
         this.progress.presence,
@@ -85,7 +97,8 @@ export class Checklist {
   activeCall = $derived(olympianCall(this.held));
   hasSigil = $derived(this.progress.keepsake === sigilOfTheDead);
   sigilUnavailable = $derived(
-    this.activeCall ? "Chamado ocupado por " + this.activeCall.name + "."
+    this.activeCall
+      ? "Chamado ocupado por " + this.activeCall.name + "."
       : !this.hasSigil && this.progress.spentKeepsakes.includes(sigilOfTheDead)
         ? "Sigil of the Dead já foi retirado nesta tentativa."
         : "",
@@ -269,7 +282,7 @@ export class Checklist {
     if (entry.type === "hammer" && entry.weapon !== this.progress.weapon)
       this.setEquipment(entry.weapon, "Other_Aspect");
     const previous = this.progress.run;
-    this.progress.run = [...withBoon(new Set(previous), entry)];
+    this.progress.run = [...withBoon(previous, entry)];
     if (collect && !this.collected.has(entry.id))
       this.progress.collected.push(entry.id);
     const removed = previous.find((id) => !this.progress.run.includes(id));
@@ -323,7 +336,7 @@ export class Checklist {
     }
     this.progress.keepsake = id;
     if (id === sigilOfTheDead) {
-      this.offered = this.offered.filter(id => {
+      this.offered = this.offered.filter((id) => {
         const boon = byId[id];
         return boon && !blockedBySigil(boon, this.held);
       });
@@ -388,15 +401,8 @@ export class Checklist {
 
   undoRun() {
     if (!this.previous) return;
-    const {
-      saved,
-      pane,
-      comparing,
-      offered,
-      doors,
-      search,
-      purgeOffers,
-    } = this.previous;
+    const { saved, pane, comparing, offered, doors, search, purgeOffers } =
+      this.previous;
     Object.assign(this.progress, saved);
     this.pane = pane;
     this.offered = offered;

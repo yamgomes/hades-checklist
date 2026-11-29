@@ -10,43 +10,87 @@
   let { model, entry }: { model: Checklist; entry: Collectible } = $props();
   let conflicts = $derived(blocked(entry, model.held));
   let groups = $derived(unmet(entry, model.held));
-  let relevant = $derived(new Set([...entry.requires.flatMap(group => group.choices), ...(entry.blocks ?? [])]));
-  let locations = $derived(settings.slice(0, 2).flatMap(group => {
-    const fields = group.fields.filter(field => field.options.some(id => relevant.has(id)));
-    return fields.length ? [{ ...group, fields }] : [];
-  }));
+  let relevant = $derived(
+    new Set([
+      ...entry.requires.flatMap((group) => group.choices),
+      ...(entry.blocks ?? []),
+    ]),
+  );
+  let locations = $derived(
+    settings.slice(0, 2).flatMap((group) => {
+      const fields = group.fields.filter((field) =>
+        field.options.some((id) => relevant.has(id)),
+      );
+      return fields.length ? [{ ...group, fields }] : [];
+    }),
+  );
 </script>
 
-<p class="mb-[.9rem] text-muted-foreground [&_[data-slot=badge]]:ml-1">{godNames(entry)} <Badge type={entry.type} /></p>
+<p class="mb-[.9rem] text-muted-foreground **:data-[slot=badge]:ml-1">
+  {godNames(entry)}
+  <Badge type={entry.type} />
+</p>
 <h3>Pré-requisitos</h3>
 {#if groups.length}
   <ul class="my-[.55rem] grid list-none gap-[.7rem] p-0">
-    {#each groups as group}
+    {#each groups as group (group.choices)}
       <li>
-        <strong class="text-[.9rem] font-[650]">{group.missing ? "Falta escolher " + group.missing : "Cumprido"} · {group.count} {group.choices.length === 1 ? "requisito" : "entre as opções"}</strong>
+        <strong class="text-[.9rem] font-[650]"
+          >{group.missing ? "Falta escolher " + group.missing : "Cumprido"} · {group.count}
+          {group.choices.length === 1 ? "requisito" : "entre as opções"}</strong
+        >
         <div class="mt-[.3rem] flex flex-wrap gap-[.3rem]">
           {#each group.choices as id (id)}
             {@const met = model.held.has(id)}
-            <span class={["rounded-[.4rem] border px-[.45rem] py-[.15rem] text-[.86rem]",
-              met ? "border-[#597761] bg-[#283932] text-(--green)" : "border-border text-muted-foreground"]}>
-              {nameOf(id) ?? id}{#if met}<Icon name="Check" class="ml-[.26rem]" />{/if}
+            <span
+              class={[
+                "rounded-[.4rem] border px-[.45rem] py-[.15rem] text-[.86rem]",
+                met
+                  ? "border-[#597761] bg-[#283932] text-(--green)"
+                  : "border-border text-muted-foreground",
+              ]}
+            >
+              {nameOf(id) ?? id}{#if met}<Icon
+                  name="Check"
+                  class="ml-[.26rem]"
+                />{/if}
             </span>
           {/each}
         </div>
       </li>
     {/each}
   </ul>
-{:else}<p class="text-muted-foreground">Sem pré-requisitos de bênçãos ou talentos.</p>{/if}
-{#if conflicts.length}<p class="my-[.7rem] text-primary">Incompatível com {conflicts.map(nameOf).join(", ")}.</p>{/if}
-{#if entry.type === "hammer" && entry.blocks.length}<p class="text-muted-foreground">Não combina com {entry.blocks.map(nameOf).join(", ")}.</p>{/if}
+{:else}<p class="text-muted-foreground">
+    Sem pré-requisitos de bênçãos ou talentos.
+  </p>{/if}
+{#if conflicts.length}<p class="my-[.7rem] text-primary">
+    Incompatível com {conflicts.map(nameOf).join(", ")}.
+  </p>{/if}
+{#if entry.type === "hammer" && entry.blocks.length}<p
+    class="text-muted-foreground"
+  >
+    Não combina com {entry.blocks.map(nameOf).join(", ")}.
+  </p>{/if}
 {#if entry.note}<p class="text-muted-foreground">{entry.note}</p>{/if}
 {#each locations as group (group.heading)}
-  <p class="mt-[.65rem] text-[.9rem] text-gold"><strong>{group.heading}</strong> · {group.place} · {group.fields.map(field => field.label).join(" e ")}</p>
+  <p class="mt-[.65rem] text-[.9rem] text-gold">
+    <strong>{group.heading}</strong> · {group.place} · {group.fields
+      .map((field) => field.label)
+      .join(" e ")}
+  </p>
 {/each}
 {#if model.inRun}
   <div class="dialog-actions">
-    <Button variant="outline" type="button" data-run-toggle={entry.id}
-      disabled={!model.progress.run.includes(entry.id) && blockedBySigil(entry, model.held)}
-      onclick={() => model.toggleActive(entry, false)}>{model.progress.run.includes(entry.id) ? "Retirar da tentativa" : "Marcar na tentativa"}</Button>
+    <Button
+      variant="outline"
+      type="button"
+      data-run-toggle={entry.id}
+      disabled={!model.progress.run.includes(entry.id) &&
+        blockedBySigil(entry, model.held)}
+      onclick={() => model.toggleActive(entry, false)}
+      >{model.progress.run.includes(entry.id)
+        ? "Retirar da tentativa"
+        : "Marcar na tentativa"}</Button
+    >
   </div>
 {/if}
