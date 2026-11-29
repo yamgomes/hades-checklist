@@ -1,46 +1,39 @@
 # The Fated Checklist
 
-Checklist de Hades I com progresso salvo localmente.
+Ajuda a completar os objetivos da Fated List para coletar todas as bênçãos e melhorias do Martelo de Dédalo em **Hades I**. A checklist recomenda portas e recompensas para aumentar a chance de completar a coleção.
 
-A **Checklist** mostra o progresso atual de coleta de cada bênção e os detalhes de cada bênção. Em **Tentativa atual**, use **Sala e recompensas** para escolher portas, comparar ofertas e acompanhar a build e mostrar as menos impactantes (útil para Pool of Purging). Use **Entre regiões** para trocar de Keepsake e garantir a aparição de alguma divindade.
+[**Abrir a checklist no navegador**](https://yamgomes.github.io/hades-checklist/)
 
-## Probabilidade no próximo encontro
+## Marque o que você já coletou
 
-Em **Sala e recompensas**, escolha uma porta ou clique em **Já estou no encontro**. Use **Informar opções da tela** para comparar as bênçãos da oferta atual. Se quiser explorar um cenário (como em salas com mais de uma divindade) abra **Simular uma oferta futura** e escolha uma divindade. A estimativa compara a chance de ver pelo menos uma bênção inédita antes e depois de cada escolha. A fração indica quantas inéditas estão entre as opções elegíveis sem trocas. Você também pode selecionar uma bênção-alvo para incluir a chance dela no cálculo da prioridade.
+1. Na **Lista**, escolha uma divindade para ver as bênçãos ou **Daedalus** para ver as melhorias do martelo.
+2. Marque a caixa ao lado de cada item que você já pegou no jogo. Os nomes aparecem em inglês e você pode buscá-los pelo nome.
+3. Use **Faltantes** para ver o que ainda precisa coletar. Abra **Detalhes** para consultar pré-requisitos e incompatibilidades.
 
-Em **Sala e recompensas -> Configuração da tentativa -> Probabilidades**, informe os níveis de **Gods’ Legacy**, **Dark Foresight** e **Approval Process**. Gods’ Legacy altera a rolagem de Lendárias e Duplas. Approval Process reduz as opções acessíveis após o sorteio. Dark Foresight eleva o alvo de recompensas de louro dourado, exibido antes de você marcar as portas. A chance dentro de uma oferta continua condicionada à divindade selecionada.
+Se quiser apenas acompanhar a coleção, você pode usar só a **Lista**. As marcações são manuais e ficam salvas no navegador.
 
-O modelo usa a pool elegível, os espaços ocupados, prioridades vinculadas e uma rolagem separada para Lendárias e Duplas, com o bônus do Keepsake olímpico correspondente. Na simulação de próxima oferta, marque **Trial of the Gods** para excluir Duplas e informe os bônus temporários que estarão ativos. Variações de outras salas, rerrolagens e trocas de último recurso ficam fora da estimativa. Consulte os [scripts de seleção](https://github.com/Weiqian-Ni-29/hades/blob/main/TraitScripts.lua#L1426-L1577), os [dados de prioridades](https://github.com/Weiqian-Ni-29/hades/blob/main/LootData.lua) e o [sorteio de recompensas](https://github.com/xiaoHEI-312/hades_mod/blob/master/RoomManager.lua#L4476-L4495).
+## Use a checklist durante uma tentativa
 
-## Levar o progresso para outro navegador ou para o app do Windows
+1. Abra **Tentativa atual**. Use **Iniciar nova tentativa** para preparar a próxima partida ou abra **Configuração da tentativa** para informar o equipamento e os talentos que já está usando. Uma nova tentativa limpa as recompensas ativas e mantém a coleção.
+2. Em **Sala e recompensas**, marque as portas que aparecem no jogo para comparar as recomendações. Se você já entrou em uma sala, use **Já estou no encontro**.
+3. Quando vir as recompensas do encontro, clique em **Informar opções da tela** e marque as opções que o jogo mostrou. Compare as sugestões e confirme a recompensa que você pegou. Ela entra nas **Recompensas ativas** e também é marcada na coleção.
 
-1. Abra a checklist no mesmo endereço e perfil de navegador em que já está usando o app.
-2. Abra **Dados locais** e clique em **Exportar progresso** para baixar o JSON.
-3. Abra a checklist no destino, acesse **Dados locais**, clique em **Importar progresso** e selecione o arquivo.
-4. Confira o resumo e clique em **Substituir progresso**. A importação substitui o progresso salvo no destino e inclui a checklist, as recompensas ativas e a configuração da tentativa.
+Se você começou a usar a checklist no meio de uma partida, use **Adicionar bênção ou melhoria do martelo** para reconstruir a lista de recompensas ativas. Para comparar vendas na **Pool of Purging**, marque as bênçãos que o jogo oferece para vender. Em **Entre regiões**, consulte sugestões de troca de lembrança e registre o que equipou no jogo.
 
-## Windows com Wails
+### Entenda as chances exibidas
 
-O aplicativo desktop usa Wails 3 e Microsoft Edge WebView2. Para compilar, use Go 1.26 ou superior e Node.js 20.19+ na linha 20, 22.12+ na linha 22 ou 24+. Deixe `wails3` no `PATH`.
+O percentual estima a chance de encontrar pelo menos uma bênção que ainda falta na sua coleção em uma oferta da divindade escolhida. A fração mostra quantas bênçãos faltantes estão entre as elegíveis sem trocar uma bênção ativa. Por exemplo, **2 de 10** indica duas inéditas entre dez elegíveis. A chance de ver alguma delas também depende de quantas opções a oferta apresenta e das regras do sorteio.
 
-```powershell
-go install github.com/wailsapp/wails/v3/cmd/wails3@v3.0.0
-npm.cmd ci
-npm.cmd run desktop:build
-```
+Para testar uma oferta futura, use **Testar uma divindade específica**. Você pode indicar uma **Bênção-alvo**, selecionar **Julgamento dos Deuses** ou informar bônus temporários. Para ajustar os níveis do Espelho e do Pacto, abra **Configuração da tentativa** → **Probabilidades**.
 
-Abra `bin/hades-checklist.exe` diretamente. O executável inclui o frontend e funciona offline em computadores Windows x64 com o WebView2 instalado.
+## Salve uma cópia ou transfira seu progresso
 
-## Desenvolvimento
+1. No navegador em que seu progresso está salvo, abra **Importar / Exportar** e clique em **Exportar progresso** para baixar um arquivo JSON.
+2. Na checklist do navegador ou dispositivo de destino, abra **Importar / Exportar**, clique em **Importar progresso** e selecione o arquivo.
+3. Confira o resumo e clique em **Substituir progresso**. O arquivo substitui os dados salvos no destino e leva a coleção, as recompensas ativas e a configuração da tentativa.
 
-- `npm.cmd run dev` inicia o Vite em `http://127.0.0.1:4173` com atualização automática. `npm.cmd run desktop:dev` abre a janela do Wails e usa a porta `4174`. Os dois podem rodar ao mesmo tempo.
-- `npm.cmd run check` verifica os tipos TypeScript e os componentes Svelte. `npm.cmd test` executa os testes do planejador.
-- `npm.cmd run build:web` gera os arquivos estáticos em `dist/`. `npm.cmd start` compila e serve uma prévia local no mesmo endereço do modo web. Para rodar a prévia ao mesmo tempo que o servidor de desenvolvimento, use `npm.cmd start -- --port 4175`.
+O progresso fica no perfil de navegador em que você usou a checklist. Exporte uma cópia antes de limpar os dados do site ou trocar de navegador. O mesmo arquivo pode ser usado no app do Windows.
 
-O frontend usa Svelte com TypeScript estrito em `src/` e shadcn-svelte com Tailwind CSS. Os componentes shadcn-svelte ficam em `src/lib/components/ui/`, e os tokens do tema ficam em `style.css`. Para adicionar um componente, use `npx shadcn-svelte add <componente>`.
+## Documentação técnica
 
-O motor de cálculo fica em `src/planner/`, com módulos de elegibilidade, previsão de ofertas, classificação de recompensas e planejamento da abertura. `planner.ts` reúne as exportações. O catálogo tipado fica em `src/catalog/`, dividido em bênçãos, melhorias do martelo e equipamento. O progresso continua na chave `hades-checklist-v1`, e os backups exportados continuam na versão 1.
-
-As traduções da interface ficam em `src/locales/` e usam chaves estáveis, como `run.settings`. Para adicionar um idioma, copie o catálogo `pt-BR.json`, traduza os valores e registre o arquivo e seu rótulo em `src/i18n.ts`. O seletor usa os idiomas registrados. Use mensagens ICU para interpolação e plurais.
-
-Uma cópia do frontend anterior à migração está em [`legacy/`](./legacy/README.md).
+Consulte o [guia de implementação e cálculo](./IMPLEMENTACAO.md) para ver como as sugestões são calculadas e como executar ou compilar o projeto.
