@@ -1,12 +1,12 @@
 <script lang="ts">
-  import { t } from "../i18n";
   import { Button } from "$lib/components/ui/button/index.js";
   import { Card } from "$lib/components/ui/card/index.js";
   import { Checkbox } from "$lib/components/ui/checkbox/index.js";
   import { byId, comparePurgePriority, rankPurges } from "../../planner.ts";
-  import { byName, reward, summarize } from "../catalog/display";
+  import { byName, entryName, reward, summarize } from "../catalog/display";
   import type { Checklist } from "../checklist.svelte";
   import type { Collectible, Purge } from "../domain";
+  import { t } from "../i18n";
   import Icon from "./Icon.svelte";
   import RewardSearch from "./RewardSearch.svelte";
 
@@ -100,7 +100,7 @@
     <p class="sr-only" role="status">
       {leaders.length
         ? t("build.suggestedSales", {
-            names: leaders.map(({ boon }) => boon.name).join(", "),
+            names: leaders.map(({ boon }) => entryName(boon)).join(", "),
           })
         : ""}
     </p>
@@ -126,7 +126,7 @@
         {#if sellable.has(entry.id)}
           <Checkbox
             class="col-start-1 ml-1 size-5 self-center after:-inset-x-1"
-            aria-label={t("build.purgeOffer", { name: entry.name })}
+            aria-label={t("build.purgeOffer", { name: entryName(entry) })}
             aria-describedby="purge-help"
             checked={model.purgeOffers.includes(entry.id)}
             onCheckedChange={(checked) => markPurge(entry.id, checked)}
@@ -140,7 +140,7 @@
           ]}
           type="button"
           data-remove={entry.id}
-          aria-label={t("build.removeReward", { name: entry.name })}
+          aria-label={t("build.removeReward", { name: entryName(entry) })}
           onclick={() => model.toggleActive(entry)}
         >
           <span class="flex min-w-0 items-center gap-2">
@@ -149,7 +149,7 @@
                 {@render sourceIcon(name, icon, accent)}
               {/each}
             </span>
-            <span class="min-w-0">{entry.name}</span>
+            <span class="min-w-0">{entryName(entry)}</span>
           </span>
           <Icon name="X" class="text-primary" />
         </Button>
@@ -160,7 +160,7 @@
             variant="outline"
             class="col-start-3 grid h-auto place-items-center rounded-l-none rounded-r-lg border border-l-0 border-[#806344]! bg-[#403029]! px-2 py-1 text-gold [&:hover]:bg-[#594434]! focus-visible:bg-[#594434]!"
             type="button"
-            aria-label={t("build.saleReason", { name: entry.name })}
+            aria-label={t("build.saleReason", { name: entryName(entry) })}
             title={message}
             aria-describedby={id}
             popovertarget={id}

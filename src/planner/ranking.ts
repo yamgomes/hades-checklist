@@ -5,7 +5,9 @@ import {
   keepsakeGods,
   sigilOfTheDead,
 } from "../catalog/index.ts";
+import { compareEntryNames, compareRewardNames } from "../catalog/names";
 import type { Forecast, God, Modifiers, Pick, Purge } from "../domain";
+import type { Language } from "../locales/catalogs";
 import {
   blockedBySigil,
   canAppear,
@@ -22,7 +24,11 @@ import {
 } from "./forecast";
 import { shortestRoutes } from "./routes";
 
-type Collection = { held: ReadonlySet<string>; collected: ReadonlySet<string> };
+type Collection = {
+  held: ReadonlySet<string>;
+  collected: ReadonlySet<string>;
+  language?: Language;
+};
 
 function compareBoonPriority(a: Pick, b: Pick) {
   // Equal scores can differ slightly because their contributions are fractions.
@@ -51,6 +57,7 @@ export function groupPicksByPriority(ranked: Pick[]) {
 
 export function rankBoons({
   god,
+  language,
   held,
   collected,
   offered,
@@ -189,12 +196,13 @@ export function rankBoons({
     .sort(
       (a, b) =>
         compareBoonPriority(a, b) ||
-        a.boon.name.localeCompare(b.boon.name, "en"),
+        compareEntryNames(a.boon, b.boon, language),
     );
 }
 
 export function rankRooms({
   choices,
+  language,
   held,
   collected,
   modifiers,
@@ -205,6 +213,7 @@ export function rankRooms({
     held,
     collected,
     offered: [],
+    language,
   });
   return available
     .map((god) => {
@@ -227,7 +236,7 @@ export function rankRooms({
       (a, b) =>
         b.score - a.score ||
         b.freshCount - a.freshCount ||
-        gods[a.god][0].localeCompare(gods[b.god][0], "pt-BR"),
+        compareRewardNames(a.god, b.god, language),
     );
 }
 
@@ -238,7 +247,7 @@ export function comparePurgePriority(a: Purge, b: Purge) {
   );
 }
 
-export function rankPurges({ held, collected }: Collection) {
+export function rankPurges({ held, collected, language }: Collection) {
   const active = boons.filter((boon) => held.has(boon.id));
   const pending = boons.filter(
     (boon) => !held.has(boon.id) && !collected.has(boon.id),
@@ -277,7 +286,7 @@ export function rankPurges({ held, collected }: Collection) {
     .sort(
       (a, b) =>
         comparePurgePriority(a, b) ||
-        a.boon.name.localeCompare(b.boon.name, "en"),
+        compareEntryNames(a.boon, b.boon, language),
     );
 }
 
@@ -286,6 +295,7 @@ export function rankHammers({
   aspect,
   held,
   collected,
+  language,
   offered = [],
 }: Collection & { weapon: string; aspect: string; offered?: string[] }) {
   const current = new Set([
@@ -313,7 +323,7 @@ export function rankHammers({
     .sort(
       (a, b) =>
         compareHammerPriority(a, b) ||
-        a.boon.name.localeCompare(b.boon.name, "en"),
+        compareEntryNames(a.boon, b.boon, language),
     );
 }
 
@@ -323,6 +333,7 @@ export function rankKeepsakeSwaps({
   current,
   spent,
   modifiers,
+  language,
 }: Collection & {
   current: string;
   spent: ReadonlySet<string>;
@@ -348,12 +359,18 @@ export function rankKeepsakeSwaps({
           ]),
           collected,
           modifiers,
+          language,
         })[0]!;
         return { ...room, keepsake: id };
       },
     )
     .filter((room) => room.score > 0)
-    .sort((a, b) => b.score - a.score || b.freshCount - a.freshCount);
+    .sort(
+      (a, b) =>
+        b.score - a.score ||
+        b.freshCount - a.freshCount ||
+        compareRewardNames(a.god, b.god, language),
+    );
 }
 
 export function compareSigil({

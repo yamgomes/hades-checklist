@@ -5,8 +5,15 @@
   import { Input } from "$lib/components/ui/input/index.js";
   import { NativeSelect } from "$lib/components/ui/native-select/index.js";
   import { tick } from "svelte";
-  import { godNames, matches, reward, slotName } from "../catalog/display";
-  import { boons, hammerUpgrades, weapons } from "../catalog/index.ts";
+  import {
+    entryName,
+    equipmentName,
+    godNames,
+    matches,
+    reward,
+    slotName,
+  } from "../catalog/display";
+  import { boons, hammerUpgrades } from "../catalog/index.ts";
   import { weaponIds } from "../catalog/options";
   import { focus, type Checklist } from "../checklist.svelte";
   import type { Collectible, Weapon } from "../domain";
@@ -47,7 +54,7 @@
   let scope = $derived(
     hammer
       ? weapon
-        ? weapons[weapon].name
+        ? equipmentName(weapon)
         : t("catalog.allWeapons")
       : all
         ? t("catalog.allGods")
@@ -98,7 +105,7 @@
         onCheckedChange={(checked) => collect(entry.id, checked)}
       />
       <span>
-        <strong>{entry.name}</strong>
+        <strong>{entryName(entry)}</strong>
         <small
           >{godNames(entry)}{entry.slot
             ? " - " + slotName(entry.slot)
@@ -111,7 +118,7 @@
       type="button"
       variant="link"
       size="sm"
-      aria-label={t("catalog.entryDetails", { name: entry.name })}
+      aria-label={t("catalog.entryDetails", { name: entryName(entry) })}
       onclick={() => {
         model.dialog = { kind: "detail", entry };
       }}>{t("catalog.details")}</Button
@@ -156,7 +163,7 @@
             choose={(id) => {
               weapon = id;
             }}
-            label={(id) => (id ? weapons[id].name : t("catalog.allWeapons"))}
+            label={(id) => (id ? equipmentName(id) : t("catalog.allWeapons"))}
           />
         </fieldset>
       {:else}
@@ -197,7 +204,7 @@
               <div
                 class="mb-2 flex flex-wrap items-baseline justify-between gap-2 [&_span]:text-sm [&_span]:tabular-nums"
               >
-                <h3 id={"weapon-" + id}>{weapons[id].name}</h3>
+                <h3 id={"weapon-" + id}>{equipmentName(id)}</h3>
                 <span class="text-muted-foreground"
                   >{entries.filter((entry) => model.collected.has(entry.id))
                     .length}/{entries.length}

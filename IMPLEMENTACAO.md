@@ -41,7 +41,7 @@ A previsão posterior considera a bênção escolhida como coletada. A diferenç
 
 A estimativa automática usa a média dos oito olimpianos regulares com pesos iguais. Hermes e Caos ficam fora dessa média. A pontuação de uma porta de divindade combina a melhor bênção, 35% da soma das pontuações positivas das duas melhores alternativas e três vezes a chance de pelo menos uma inédita.
 
-O martelo prioriza melhorias inéditas e, em seguida, as que bloqueiam menos melhorias. A Pool of Purging compara o impacto de remover cada bênção sobre os pré-requisitos. [`rewards.ts`](./src/planner/rewards.ts) reúne as recomendações de portas e loja. [`opening.ts`](./src/planner/opening.ts) usa o catálogo e as rotas para sugerir a configuração inicial.
+O martelo prioriza melhorias inéditas e, em seguida, as que bloqueiam menos melhorias. A Fonte de Purificação (Pool of Purging) compara o impacto de remover cada bênção sobre os pré-requisitos. [`rewards.ts`](./src/planner/rewards.ts) reúne as recomendações de portas e loja. [`opening.ts`](./src/planner/opening.ts) usa o catálogo e as rotas para sugerir a configuração inicial.
 
 ## Windows com Wails
 

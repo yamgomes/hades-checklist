@@ -16,6 +16,7 @@
   onDestroy(() => model.dispose());
 
   $effect(() => {
+    document.documentElement.lang = getLanguage();
     document
       .querySelector('meta[name="description"]')
       ?.setAttribute("content", t("app.description"));

@@ -4,12 +4,12 @@
   import { untrack } from "svelte";
   import { isWeaponComplete, recommendEquipment } from "../../planner.ts";
   import type { AttemptSetup } from "../attempt-snapshot";
-  import { equipmentName } from "../catalog/display";
+  import { equipmentName, shortAspectName } from "../catalog/display";
   import { setupOptions } from "../catalog/index.ts";
   import { aspectOptions, isWeapon, weaponIds } from "../catalog/options";
   import type { Checklist } from "../checklist.svelte";
   import type { Weapon } from "../domain";
-  import { t, type MessageKey } from "../i18n";
+  import { getLanguage, t, type MessageKey } from "../i18n";
   import Icon from "./Icon.svelte";
   import RadioChoices from "./RadioChoices.svelte";
 
@@ -47,6 +47,7 @@
   let suggestion = $derived(
     recommendEquipment({
       collected: model.collected,
+      language: getLanguage(),
       current: { ...current, presence: setup.presence, cast: setup.cast },
     }),
   );
@@ -65,6 +66,7 @@
     setup.weapon && !recommendedWeapons.includes(setup.weapon)
       ? recommendEquipment({
           collected: model.collected,
+          language: getLanguage(),
           current: { ...setup, aspect: current.aspect },
           onlyWeapon: setup.weapon,
         })
@@ -97,7 +99,7 @@
   function aspectName(id: string) {
     return id === "Other_Aspect"
       ? t("openingPlan.notRecorded")
-      : equipmentName(id).replace(/^(Aspect of |Aspecto de )/, "");
+      : shortAspectName(id);
   }
 
   function shortWeaponName(id: string) {

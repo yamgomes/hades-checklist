@@ -1,4 +1,5 @@
 import type { Door, RankedRoom, ShopOffer, TaskOptions } from "../domain";
+import { compareRewardNames } from "../catalog/names";
 import { rankHammers, rankRooms } from "./ranking";
 
 export function rankRewards({
@@ -8,15 +9,22 @@ export function rankRewards({
   held,
   collected,
   modifiers,
+  language,
 }: TaskOptions<"rewards">): RankedRoom[] {
   const deityChoices = choices.filter((id) => id !== "Hammer");
   const ranked =
     deityChoices.length || !choices.length
-      ? rankRooms({ choices: deityChoices, held, collected, modifiers })
+      ? rankRooms({
+          choices: deityChoices,
+          held,
+          collected,
+          modifiers,
+          language,
+        })
       : [];
   if (!choices.includes("Hammer")) return ranked;
 
-  const picks = rankHammers({ weapon, aspect, held, collected });
+  const picks = rankHammers({ weapon, aspect, held, collected, language });
   const freshCount = picks.filter((pick) => pick.fresh).length;
   const best = picks[0];
   const score = freshCount ? 3 + (2 * freshCount) / picks.length : 0;
@@ -28,7 +36,12 @@ export function rankRewards({
       freshCount,
       score,
     },
-  ].sort((a, b) => b.score - a.score || b.freshCount - a.freshCount);
+  ].sort(
+    (a, b) =>
+      b.score - a.score ||
+      b.freshCount - a.freshCount ||
+      compareRewardNames(a.god, b.god, language),
+  );
 }
 
 export function knownDoors(doors: Door[]) {

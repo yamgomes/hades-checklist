@@ -15,6 +15,7 @@ const handlers: { [K in Task]: (options: TaskOptions<K>) => TaskResult<K> } = {
     forecastGod,
     offered,
     target,
+    language,
     weapon,
     aspect,
     held,
@@ -23,7 +24,14 @@ const handlers: { [K in Task]: (options: TaskOptions<K>) => TaskResult<K> } = {
   }) {
     if (god === "Hammer")
       return {
-        ranked: rankHammers({ weapon, aspect, held, collected, offered }),
+        ranked: rankHammers({
+          weapon,
+          aspect,
+          held,
+          collected,
+          offered,
+          language,
+        }),
       };
     const forecast =
       forecastGod && estimateOffer(forecastGod, held, collected, modifiers);
@@ -36,6 +44,7 @@ const handlers: { [K in Task]: (options: TaskOptions<K>) => TaskResult<K> } = {
       forecast,
       modifiers,
       target,
+      language,
       automaticForecast: true,
     });
     return { forecast, ranked };

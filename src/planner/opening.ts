@@ -5,7 +5,9 @@ import {
   setupOptions,
   weapons,
 } from "../catalog/index.ts";
+import { compareEntryNames } from "../catalog/names";
 import type { Boon, OpeningRoute, Setup, Weapon } from "../domain";
+import type { Language } from "../locales/catalogs";
 import { blocked, byId } from "./eligibility";
 import { rankHammers } from "./ranking";
 import { shortestRoutes } from "./routes";
@@ -19,12 +21,14 @@ export function recommendHammerSetup({
   currentAspect,
   allowedAspects,
   onlyWeapon,
+  language,
 }: {
   collected: ReadonlySet<string>;
   currentWeapon: Weapon | "";
   currentAspect: string;
   allowedAspects?: readonly string[];
   onlyWeapon?: Weapon;
+  language?: Language;
 }) {
   const choices = (
     Object.entries(weapons) as [
@@ -48,6 +52,7 @@ export function recommendHammerSetup({
               aspect,
               held: new Set(),
               collected,
+              language,
             });
             const missing = ranked.filter((entry) => entry.fresh);
             return {
@@ -76,9 +81,11 @@ export function recommendHammerSetup({
 export function planOpening({
   setup,
   collected,
+  language,
 }: {
   setup: ReadonlySet<string>;
   collected: ReadonlySet<string>;
+  language?: Language;
 }) {
   const starts = new Map<string, RankedOpening>();
   for (const target of boons) {
@@ -122,12 +129,13 @@ export function planOpening({
           Number(a.target.type !== "normal") ||
         a.steps.length - b.steps.length ||
         b.freshPicks - a.freshPicks ||
-        a.target.name.localeCompare(b.target.name),
+        compareEntryNames(a.target, b.target, language),
     );
   }
 
   return [...starts.values()].sort(
-    (a, b) => b.score - a.score || a.opening.name.localeCompare(b.opening.name),
+    (a, b) =>
+      b.score - a.score || compareEntryNames(a.opening, b.opening, language),
   );
 }
 
@@ -151,11 +159,13 @@ export function recommendSetup({
   current,
   equipmentOnly = false,
   onlyWeapon,
+  language,
 }: {
   collected: ReadonlySet<string>;
   current: Setup;
   equipmentOnly?: boolean;
   onlyWeapon?: Weapon;
+  language?: Language;
 }) {
   const aspects = onlyWeapon
     ? setupOptions.aspect.filter(
@@ -193,7 +203,7 @@ export function recommendSetup({
             );
             openingsByRequirement.set(
               requirement,
-              planOpening({ setup, collected }),
+              planOpening({ setup, collected, language }),
             );
           }
           const starts = openingsByRequirement.get(requirement)!;
@@ -234,16 +244,19 @@ export function recommendEquipment({
   collected,
   current,
   onlyWeapon,
+  language,
 }: {
   collected: ReadonlySet<string>;
   current: Setup & { weapon: Weapon | "" };
   onlyWeapon?: Weapon;
+  language?: Language;
 }) {
   const boonSetup = recommendSetup({
     collected,
     current,
     equipmentOnly: true,
     onlyWeapon,
+    language,
   })?.config;
   const weaponEntries = Object.entries(weapons) as [
     Weapon,
@@ -272,6 +285,7 @@ export function recommendEquipment({
     currentAspect: current.aspect,
     allowedAspects,
     onlyWeapon,
+    language,
   });
   const hammerSetup = hammerSetups[0];
   if (!boonSetup && !hammerSetup) return undefined;

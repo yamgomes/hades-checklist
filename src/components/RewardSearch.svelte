@@ -1,10 +1,10 @@
 <script lang="ts">
-  import { t } from "../i18n";
   import * as Command from "$lib/components/ui/command/index.js";
   import { blockedBySigil } from "../../planner.ts";
-  import { godNames, matches } from "../catalog/display";
+  import { entryName, godNames, matches } from "../catalog/display";
   import { boons, hammerUpgrades } from "../catalog/index.ts";
   import type { Checklist } from "../checklist.svelte";
+  import { t } from "../i18n";
   import Badge from "./Badge.svelte";
 
   let { model }: { model: Checklist } = $props();
@@ -51,7 +51,7 @@
           onSelect={() => model.toggleActive(entry)}
         >
           <span
-            >{entry.name}<small class="block text-muted-foreground"
+            >{entryName(entry)}<small class="block text-muted-foreground"
               >{godNames(entry)}</small
             ></span
           >

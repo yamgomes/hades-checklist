@@ -18,7 +18,7 @@ Se quiser apenas acompanhar a coleção, você pode usar só a **Lista**. As mar
 2. Em **Sala e recompensas**, marque as portas que aparecem no jogo para comparar as recomendações. Se você já entrou em uma sala, use **Já estou no encontro**.
 3. Quando vir as recompensas do encontro, clique em **Informar opções da tela** e marque as opções que o jogo mostrou. Compare as sugestões e confirme a recompensa que você pegou. Ela entra nas **Recompensas ativas** e também é marcada na coleção.
 
-Se você começou a usar a checklist no meio de uma partida, use **Adicionar bênção ou melhoria do martelo** para reconstruir a lista de recompensas ativas. Para comparar vendas na **Pool of Purging**, marque as bênçãos que o jogo oferece para vender. Em **Entre regiões**, consulte sugestões de troca de lembrança e registre o que equipou no jogo.
+Se você começou a usar a checklist no meio de uma partida, use **Adicionar bênção ou melhoria do martelo** para reconstruir a lista de recompensas ativas. Para comparar vendas na **Fonte de Purificação (Pool of Purging)**, marque as bênçãos que o jogo oferece para vender. Em **Entre regiões**, consulte sugestões de troca de lembrança e registre o que equipou no jogo.
 
 ### Entenda as chances exibidas
 

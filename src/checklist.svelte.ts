@@ -1,19 +1,14 @@
-import { t } from "./i18n";
+import { getLanguage, t } from "./i18n";
 import { tick } from "svelte";
 import { SvelteSet } from "svelte/reactivity";
-import {
-  blockedBySigil,
-  byId,
-  nameOf,
-  olympianCall,
-  withBoon,
-} from "../planner.ts";
+import { blockedBySigil, byId, olympianCall, withBoon } from "../planner.ts";
 import {
   captureAttempt,
   restoreAttempt,
   type AttemptSetup,
   type AttemptSnapshot,
 } from "./attempt-snapshot";
+import { entryName, localizedNameOf } from "./catalog/display";
 import { sigilOfTheDead } from "./catalog/index.ts";
 import { isWeapon, trackedKeepsakes } from "./catalog/options";
 import type {
@@ -89,7 +84,7 @@ export class Checklist {
   hasSigil = $derived(this.progress.keepsake === sigilOfTheDead);
   sigilUnavailable = $derived(
     this.activeCall
-      ? t("checklist.callOccupied", { name: this.activeCall.name })
+      ? t("checklist.callOccupied", { name: entryName(this.activeCall) })
       : !this.hasSigil && this.progress.spentKeepsakes.includes(sigilOfTheDead)
         ? t("checklist.sigilAlreadyRemoved")
         : "",
@@ -100,6 +95,7 @@ export class Checklist {
     rarityBonus: this.rarityBonus,
   });
   context = $derived({
+    language: getLanguage(),
     weapon: this.progress.weapon,
     aspect: this.progress.aspect,
     collected: this.collected,
@@ -284,7 +280,9 @@ export class Checklist {
 
   private register(entry: Collectible, collect: boolean) {
     if (blockedBySigil(entry, this.held)) {
-      this.notify(() => t("checklist.blockedBySigil", { name: entry.name }));
+      this.notify(() =>
+        t("checklist.blockedBySigil", { name: entryName(entry) }),
+      );
       return false;
     }
     if (entry.type === "hammer" && entry.weapon !== this.progress.weapon)
@@ -297,10 +295,10 @@ export class Checklist {
     this.notify(() =>
       removed
         ? t("checklist.rewardReplaced", {
-            name: entry.name,
-            previous: nameOf(removed) ?? removed,
+            name: entryName(entry),
+            previous: localizedNameOf(removed) ?? removed,
           })
-        : t("checklist.rewardAdded", { name: entry.name }),
+        : t("checklist.rewardAdded", { name: entryName(entry) }),
     );
     return true;
   }
@@ -321,7 +319,9 @@ export class Checklist {
   toggleActive(entry: Collectible, focusSearch = true) {
     if (this.progress.run.includes(entry.id)) {
       this.progress.run = this.progress.run.filter((id) => id !== entry.id);
-      this.notify(() => t("checklist.rewardRemoved", { name: entry.name }));
+      this.notify(() =>
+        t("checklist.rewardRemoved", { name: entryName(entry) }),
+      );
     } else {
       if (!this.register(entry, false)) return;
       if (focusSearch) this.runSearch = "";

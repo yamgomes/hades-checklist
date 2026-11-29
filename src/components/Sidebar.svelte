@@ -1,12 +1,12 @@
 <script lang="ts">
-  import { t } from "../i18n";
   import { Button } from "$lib/components/ui/button/index.js";
   import { Card } from "$lib/components/ui/card/index.js";
   import { Progress as CollectionProgress } from "$lib/components/ui/progress/index.js";
-  import { reward } from "../catalog/display";
+  import { reward, totalEntries } from "../catalog/display";
   import { boons, hammerUpgrades } from "../catalog/index.ts";
   import { rewardIds } from "../catalog/options";
   import type { Checklist } from "../checklist.svelte";
+  import { t } from "../i18n";
   import Icon from "./Icon.svelte";
 
   let { model }: { model: Checklist } = $props();
@@ -20,9 +20,11 @@
           : boons.filter((boon) => boon.gods.includes(id)),
     })),
   );
-  const total = boons.length;
-  let collected = $derived(
-    boons.filter((boon) => model.collected.has(boon.id)).length,
+  let collected = $derived(model.collected.size);
+  let collectionPercent = $derived(
+    collected === totalEntries
+      ? 100
+      : Math.min(99, Math.round((collected / totalEntries) * 100)),
   );
 </script>
 
@@ -60,13 +62,11 @@
       <strong
         class="text-3xl leading-normal text-foreground [@media(max-width:640px)]:text-base"
         >{collected}</strong
-      > <span>/ {total}</span>
-      <span class="ml-auto text-sm text-primary"
-        >{Math.round((collected / total) * 100)}%</span
-      >
+      > <span>/ {totalEntries}</span>
+      <span class="ml-auto text-sm text-primary">{collectionPercent}%</span>
     </div>
     <CollectionProgress
-      max={total}
+      max={totalEntries}
       value={collected}
       aria-label={t("sidebar.collectionProgress")}
       class="mt-2.5 h-1.5 max-sm:mt-1"
@@ -97,7 +97,7 @@
         <Icon
           name={icon}
           class="god-icon justify-self-center [@media(max-width:640px)]:text-sm!"
-        /><span>{id === "Hammer" ? "Daedalus" : name}</span>
+        /><span>{name}</span>
         <span
           class="text-xs tabular-nums text-muted-foreground [@media(max-width:640px)]:hidden"
           >{list.filter((entry) => model.collected.has(entry.id))

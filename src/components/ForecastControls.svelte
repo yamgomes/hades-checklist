@@ -1,8 +1,8 @@
 <script lang="ts">
   import { Button } from "$lib/components/ui/button/index.js";
   import { NativeSelect } from "$lib/components/ui/native-select/index.js";
-  import { nameOf, targetChance } from "../../planner.ts";
-  import { reward } from "../catalog/display";
+  import { targetChance } from "../../planner.ts";
+  import { entryName, localizedNameOf, reward } from "../catalog/display";
   import { godIds } from "../catalog/options";
   import type { Boon, Forecast } from "../domain";
   import { formatPercent, t } from "../i18n";
@@ -62,7 +62,7 @@
         >{t("forecastControls.currentEstimate")}</span
       >
       <ForecastStats {forecast} />
-      {#if chosenTarget}<br />{nameOf(chosenTarget)} -
+      {#if chosenTarget}<br />{localizedNameOf(chosenTarget)} -
         <strong>{formatPercent(targetChance(forecast, chosenTarget))}</strong
         >{/if}
     {/if}
@@ -74,7 +74,7 @@
         <NativeSelect bind:value={filter.target} onchange={resetScroll}>
           <option value="">{t("forecastControls.anyMissingBoon")}</option>
           {#each targetOptions as boon (boon.id)}<option value={boon.id}
-              >{boon.name}</option
+              >{entryName(boon)}</option
             >{/each}
         </NativeSelect>
       </label>

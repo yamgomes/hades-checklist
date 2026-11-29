@@ -1,3 +1,5 @@
+import type { Language } from "./locales/catalogs";
+
 export type God =
   | "Aphrodite"
   | "Ares"
@@ -143,6 +145,7 @@ export interface Opening {
 }
 
 export interface PlanningContext {
+  language?: Language;
   weapon: Progress["weapon"];
   aspect: string;
   held: ReadonlySet<string>;

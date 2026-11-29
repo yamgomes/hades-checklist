@@ -1,14 +1,14 @@
 <script lang="ts">
-  import { t } from "../i18n";
   import { Button } from "$lib/components/ui/button/index.js";
   import { Checkbox } from "$lib/components/ui/checkbox/index.js";
   import { Input } from "$lib/components/ui/input/index.js";
   import { untrack } from "svelte";
   import { blockedBySigil } from "../../planner.ts";
-  import { matches } from "../catalog/display";
+  import { byName, entryName, matches } from "../catalog/display";
   import { boons, hammerUpgrades } from "../catalog/index.ts";
   import { focus, type Checklist } from "../checklist.svelte";
   import type { Collectible, Reward } from "../domain";
+  import { t } from "../i18n";
   import Badge from "./Badge.svelte";
 
   let {
@@ -30,11 +30,7 @@
     const visible = pool.filter(
       (entry) => !blockedBySigil(entry, model.held) && matches(entry, query),
     );
-    return model.progress.sortOffers
-      ? visible.sort((a, b) =>
-          a.name.localeCompare(b.name, "en", { sensitivity: "base" }),
-        )
-      : visible;
+    return model.progress.sortOffers ? visible.sort(byName) : visible;
   });
 
   function mark(id: string, checked: boolean) {
@@ -93,7 +89,7 @@
         checked={draft.includes(entry.id)}
         onCheckedChange={(checked) => mark(entry.id, checked)}
       />
-      <span>{entry.name}</span><Badge type={entry.type} />
+      <span>{entryName(entry)}</span><Badge type={entry.type} />
     </label>
   {:else}<p class="empty">{t("offers.noResults")}</p>{/each}
 </div>

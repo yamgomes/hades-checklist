@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { entryName } from "../../catalog/display";
   import type { Checklist } from "../../checklist.svelte";
   import type { Collectible } from "../../domain";
   import BoonDetails from "../BoonDetails.svelte";
@@ -7,6 +8,6 @@
   let { model, entry }: { model: Checklist; entry: Collectible } = $props();
 </script>
 
-<DialogFrame title={entry.name}>
+<DialogFrame title={entryName(entry)}>
   <BoonDetails {model} {entry} />
 </DialogFrame>

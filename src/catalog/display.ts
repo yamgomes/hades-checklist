@@ -1,6 +1,9 @@
 import type { Collectible, Reward, RewardInfo } from "../domain";
-import { t, type MessageKey } from "../i18n";
-import { boons, conditions, gods, hammerUpgrades, weapons } from "./index";
+import { getLanguage, t, type MessageKey } from "../i18n";
+import { translatedCatalogName } from "../locales/catalogs";
+import { nameOf } from "../planner/eligibility";
+import { boons, gods, hammerUpgrades, weapons } from "./index";
+import { compareEntryNames, rewardNameKey } from "./names";
 import { isWeapon } from "./options";
 
 export const totalEntries = boons.length + hammerUpgrades.length;
@@ -17,23 +20,10 @@ export function slotName(slot: string) {
   return key ? t(key) : slot;
 }
 
-const godKeys = {
-  Aphrodite: "god.aphrodite",
-  Ares: "god.ares",
-  Artemis: "god.artemis",
-  Athena: "god.athena",
-  Demeter: "god.demeter",
-  Dionysus: "god.dionysus",
-  Hermes: "god.hermes",
-  Poseidon: "god.poseidon",
-  Zeus: "god.zeus",
-  Chaos: "god.chaos",
-} as const;
-
 export function reward(id: Reward): RewardInfo {
   if (id === "Hammer")
     return [
-      t("equipment.hammer"),
+      t(rewardNameKey(id)),
       "Hammer",
       "#f2ca8c",
     ];
@@ -43,21 +33,38 @@ export function reward(id: Reward): RewardInfo {
     accent,
   ] = gods[id];
   return [
-    t(godKeys[id]),
+    t(rewardNameKey(id)),
     icon,
     accent,
   ];
 }
 
+export function localizedNameOf(id: string) {
+  return (
+    translatedCatalogName(getLanguage(), id) ??
+    (isWeapon(id) ? weapons[id].name : nameOf(id))
+  );
+}
+
+export function entryName(entry: Collectible) {
+  return localizedNameOf(entry.id) ?? entry.name;
+}
+
 export function equipmentName(id: string) {
-  if (isWeapon(id)) return weapons[id].name;
   if (id === "Other_Aspect") return t("equipment.otherAspect");
-  return conditions[id] ?? t("equipment.otherOrNone");
+  return localizedNameOf(id) ?? t("equipment.otherOrNone");
+}
+
+export function shortAspectName(id: string) {
+  return (
+    translatedCatalogName(getLanguage(), `aspect.short.${id}`) ??
+    equipmentName(id)
+  );
 }
 
 export function godNames(entry: Collectible) {
   return entry.type === "hammer"
-    ? weapons[entry.weapon].name
+    ? equipmentName(entry.weapon)
     : entry.gods.map((god) => reward(god)[0]).join(" - ");
 }
 
@@ -72,7 +79,9 @@ function searchable(text: string) {
 
 export function matches(entry: Collectible, query: string) {
   return searchable(
-    entry.name +
+    entryName(entry) +
+      " " +
+      entry.name +
       " " +
       godNames(entry) +
       " " +
@@ -81,7 +90,7 @@ export function matches(entry: Collectible, query: string) {
 }
 
 export function byName(a: Collectible, b: Collectible) {
-  return a.name.localeCompare(b.name, "en");
+  return compareEntryNames(a, b, getLanguage());
 }
 
 export function summarize(entries: Collectible[]) {
@@ -89,7 +98,7 @@ export function summarize(entries: Collectible[]) {
     .slice()
     .sort((a, b) => Number(a.type === "normal") - Number(b.type === "normal"))
     .slice(0, 3)
-    .map((entry) => entry.name);
+    .map(entryName);
   const remaining = entries.length - visible.length;
   return t("display.summary", { names: visible.join(", "), remaining });
 }

@@ -1,7 +1,7 @@
 <script lang="ts">
   import { Button } from "$lib/components/ui/button/index.js";
-  import { nameOf, targetChance } from "../../planner.ts";
-  import { slotName } from "../catalog/display";
+  import { targetChance } from "../../planner.ts";
+  import { entryName, localizedNameOf, slotName } from "../catalog/display";
   import type { Checklist } from "../checklist.svelte";
   import type { Forecast, Pick } from "../domain";
   import { formatPercent, t } from "../i18n";
@@ -87,7 +87,7 @@
           type="button"
           onclick={() => {
             model.dialog = { kind: "detail", entry: boon };
-          }}>{boon.name}</Button
+          }}>{entryName(boon)}</Button
         >
       </h5>
       <Badge type={boon.type} />
@@ -102,7 +102,7 @@
     {#if replaces}<p class="text-sm text-gold">
         <Icon name="Repeat2" />
         {t("pickCard.replacesBoon", {
-          name: replaces.name,
+          name: entryName(replaces),
           slot: slotName(boon.slot ?? ""),
         })}
       </p>
@@ -152,7 +152,9 @@
           />
         </p>
         {#if target}<p>
-            {nameOf(target)} - {formatPercent(targetChance(forecast, target))}
+            {localizedNameOf(target)} - {formatPercent(
+              targetChance(forecast, target),
+            )}
             <Icon name="ArrowRight" />
             <strong>{formatPercent(targetChance(nextOffer, target))}</strong>
           </p>{/if}
@@ -164,7 +166,7 @@
             <ul class="mt-1 list-disc pl-5">
               {#each changed as entry (entry.id)}
                 <li class="mb-1">
-                  {entry.name} - {formatPercent(
+                  {entryName(entry)} - {formatPercent(
                     targetChance(forecast, entry.id),
                   )}
                   <Icon name="ArrowRight" />

@@ -3,7 +3,12 @@
   import { Card } from "$lib/components/ui/card/index.js";
   import { Checkbox } from "$lib/components/ui/checkbox/index.js";
   import { compareSigil } from "../../planner.ts";
-  import { equipmentName, reward, summarize } from "../catalog/display";
+  import {
+    entryName,
+    equipmentName,
+    reward,
+    summarize,
+  } from "../catalog/display";
   import { keepsakeGods, sigilOfTheDead } from "../catalog/index.ts";
   import { trackedKeepsakes } from "../catalog/options";
   import { focus, type Checklist } from "../checklist.svelte";
@@ -87,7 +92,7 @@
               {t("keepsakes.equipToAttract")}
               {reward(god)[0]}
               {t("keepsakes.andLookFor")}
-              <strong>{best.boon.name}</strong>.
+              <strong>{entryName(best.boon)}</strong>.
             </p>
             <ul class="reasons empty:hidden!">
               <Reason

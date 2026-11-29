@@ -1,15 +1,8 @@
 import { addMessages, format, init, locale, number } from "svelte-i18n";
 import { fromStore } from "svelte/store";
-import en from "./locales/en.json";
-import ptBR from "./locales/pt-BR.json";
+import { catalogs, type Language, type MessageKey } from "./locales/catalogs";
 
-export type MessageKey = keyof typeof ptBR;
-type Catalog = Record<MessageKey, string>;
-const catalogs = {
-  "pt-BR": { label: "Português", messages: ptBR },
-  en: { label: "English", messages: en },
-} satisfies Record<string, { label: string; messages: Catalog }>;
-export type Language = keyof typeof catalogs;
+export type { Language, MessageKey } from "./locales/catalogs";
 
 export const languageOptions = Object.entries(catalogs).map(
   ([
