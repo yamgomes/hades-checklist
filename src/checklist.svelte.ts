@@ -6,7 +6,7 @@ import {
   nameOf,
   olympianCall,
   withBoon,
-} from "../planner.js";
+} from "../planner.ts";
 import { sigilOfTheDead } from "./catalog/index.ts";
 import type {
   Collectible,
@@ -14,37 +14,20 @@ import type {
   Progress,
   Reward,
   Setting,
-  Setup,
   Shop,
   ShopOffer,
   Weapon,
 } from "./domain";
+import { captureAttempt, restoreAttempt, type AttemptSetup, type AttemptSnapshot } from "./attempt-snapshot";
 import { Planner } from "./planning";
-import {
-  isWeapon,
-  loadProgress,
-  storeProgress,
-  trackedKeepsakes,
-} from "./progress";
+import { isWeapon, trackedKeepsakes } from "./catalog/options";
+  import { loadProgress, storeProgress } from "./progress";
 
 import { routes, runPanes, type Pane } from "./navigation";
 
 export type DialogContent =
   | { kind: "detail"; entry: Collectible }
   | { kind: "offers" | "plan" | "forecast" | "settings" };
-
-export type AttemptSetup = Setup & Pick<Progress, "weapon">;
-
-interface AttemptSnapshot {
-  saved: AttemptSetup &
-    Pick<Progress, "run" | "spentKeepsakes" | "shop" | "hammerEncounter">;
-  pane: Pane;
-  comparing: boolean;
-  offered: string[];
-  doors: Door[];
-  search: string;
-  purgeOffers: string[];
-}
 
 export async function focus(id: string, preventScroll = false) {
   await tick();
@@ -355,36 +338,7 @@ export class Checklist {
   }
 
   newRun(setup: AttemptSetup) {
-    const {
-      run,
-      spentKeepsakes,
-      shop,
-      hammerEncounter,
-      weapon,
-      aspect,
-      presence,
-      cast,
-      keepsake,
-    } = $state.snapshot(this.progress);
-    this.previous = {
-      saved: {
-        run,
-        spentKeepsakes,
-        shop,
-        hammerEncounter,
-        weapon,
-        aspect,
-        presence,
-        cast,
-        keepsake,
-      },
-      pane: this.pane,
-      comparing: this.comparing,
-      offered: [...this.offered],
-      doors: [...this.doors],
-      search: this.runSearch,
-      purgeOffers: [...this.purgeOffers],
-    };
+    this.previous = captureAttempt(this.progress, this);
     this.clearRoom();
     this.clearBuildInputs();
     Object.assign(this.progress, setup, {
@@ -401,15 +355,7 @@ export class Checklist {
 
   undoRun() {
     if (!this.previous) return;
-    const { saved, pane, comparing, offered, doors, search, purgeOffers } =
-      this.previous;
-    Object.assign(this.progress, saved);
-    this.pane = pane;
-    this.offered = offered;
-    this.comparing = comparing;
-    this.doors = doors;
-    this.runSearch = search;
-    this.purgeOffers = purgeOffers;
+    restoreAttempt(this.progress, this, this.previous);
     this.save();
     this.notify("Tentativa anterior restaurada.");
     void focus("new-run");

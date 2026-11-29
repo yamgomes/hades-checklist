@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { Forecast } from "../domain";
-  import { percent } from "../progress";
+  import { percent } from "../catalog/display";
 
   let { forecast, showCore }: { forecast: Forecast; showCore?: boolean } = $props();
 </script>

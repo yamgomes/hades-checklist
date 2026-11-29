@@ -1,9 +1,9 @@
 <script lang="ts">
   import * as Command from "$lib/components/ui/command/index.js";
   import { boons, hammerUpgrades } from "../catalog/index.ts";
-  import { blockedBySigil } from "../../planner.js";
+  import { blockedBySigil } from "../../planner.ts";
   import type { Checklist } from "../checklist.svelte";
-  import { godNames, matches } from "../progress";
+  import { godNames, matches } from "../catalog/display";
   import Badge from "./Badge.svelte";
 
   let { model }: { model: Checklist } = $props();

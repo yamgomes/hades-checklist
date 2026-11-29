@@ -1,11 +1,13 @@
 <script lang="ts">
   import { Button } from "$lib/components/ui/button/index.js";
   import { Card } from "$lib/components/ui/card/index.js";
-  import { goldLaurelTarget } from "../../planner.js";
+  import { goldLaurelTarget } from "../../planner.ts";
   import { focus, type Checklist } from "../checklist.svelte";
   import type { Door, RankedRoom } from "../domain";
-  import { startPlanning, type PanelResult } from "../planning";
-  import { percent, reward, rewardIds, totalEntries } from "../progress";
+  import { knownDoors } from "../planner/rewards";
+  import { planRewardChoices, type PanelResult } from "../planning";
+  import { percent, reward, totalEntries } from "../catalog/display";
+  import { rewardIds } from "../catalog/options";
   import RewardChoices from "./RewardChoices.svelte";
   import Encounter from "./Encounter.svelte";
   import Icon from "./Icon.svelte";
@@ -52,19 +54,9 @@
 
   $effect(() => {
     if (!model.inRoomPane || model.inShop || comparing) return;
-    const choices = model.doors.filter((door) => door !== "Charon");
-    if (shopMarked && !choices.length) {
-      doorResult = { status: "ready", value: [] };
-      return;
-    }
-    return startPlanning(
-      model.planner,
-      "rewards",
-      { ...model.context, choices },
-      (result) => {
-        doorResult = result;
-      },
-    );
+    return planRewardChoices(model.planner, model.context, knownDoors(model.doors), result => {
+      doorResult = result;
+    });
   });
 </script>
 

@@ -1,9 +1,9 @@
 <script lang="ts">
   import { Button } from "$lib/components/ui/button/index.js";
-  import { nameOf, targetChance } from "../../planner.js";
+  import { nameOf, targetChance } from "../../planner.ts";
   import type { Checklist } from "../checklist.svelte";
   import type { Forecast, Pick } from "../domain";
-  import { percent } from "../progress";
+  import { percent } from "../catalog/display";
   import Badge from "./Badge.svelte";
   import ForecastStats from "./ForecastStats.svelte";
   import Icon from "./Icon.svelte";

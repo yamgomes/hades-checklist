@@ -15,8 +15,8 @@
       "$lib": ["./src/lib"],
       "$lib/*": ["./src/lib/*"]
     },
-    "types": ["vite/client"],
+    "types": ["vite/client", "node"],
     "lib": ["ES2023", "DOM", "DOM.Iterable"]
   },
-  "include": ["src/**/*.ts", "src/**/*.svelte"]
+  "include": ["src/**/*.ts", "src/**/*.svelte", "planner.test.ts"]
 }

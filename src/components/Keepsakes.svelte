@@ -4,11 +4,12 @@
   import { Button } from "$lib/components/ui/button/index.js";
   import { Checkbox } from "$lib/components/ui/checkbox/index.js";
   import { conditions, gods, keepsakeGods, sigilOfTheDead } from "../catalog/index.ts";
-  import { compareSigil } from "../../planner.js";
+  import { compareSigil } from "../../planner.ts";
   import { focus, type Checklist } from "../checklist.svelte";
   import type { RankedKeepsake } from "../domain";
   import { startPlanning, type PanelResult } from "../planning";
-  import { summarize, trackedKeepsakes } from "../progress";
+  import { summarize } from "../catalog/display";
+  import { trackedKeepsakes } from "../catalog/options";
   import PlanningStatus from "./PlanningStatus.svelte";
   import Reason from "./Reason.svelte";
 

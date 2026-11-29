@@ -8,7 +8,8 @@
   import { boons, hammerUpgrades, weapons } from "../catalog/index.ts";
   import { focus, type Checklist } from "../checklist.svelte";
   import type { Collectible, Weapon } from "../domain";
-  import { godNames, matches, reward, weaponIds } from "../progress";
+  import { godNames, matches, reward } from "../catalog/display";
+  import { weaponIds } from "../catalog/options";
   import Badge from "./Badge.svelte";
 
   let { model }: { model: Checklist } = $props();

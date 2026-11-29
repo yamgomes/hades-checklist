@@ -1,4 +1,4 @@
-import { runPlanningTask } from "../planner-tasks.js";
+import { runPlanningTask } from "../planner-tasks.ts";
 import type { WorkerReply, WorkerRequest } from "./domain";
 
 self.addEventListener("message", ({ data }: MessageEvent<WorkerRequest>) => {

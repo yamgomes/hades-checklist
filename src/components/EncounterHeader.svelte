@@ -4,7 +4,8 @@
   import RadioChoices from "./RadioChoices.svelte";
   import Icon from "./Icon.svelte";
   import type { Checklist } from "../checklist.svelte";
-  import { aspectOptions, equipmentName, reward, rewardIds, weaponIds } from "../progress";
+  import { aspectOptions, rewardIds, weaponIds } from "../catalog/options";
+  import { equipmentName, reward } from "../catalog/display";
 
   let { model }: { model: Checklist } = $props();
   let encounter = $derived(model.encounter);

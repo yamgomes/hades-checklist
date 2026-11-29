@@ -1,5 +1,5 @@
-import { runPlanningTask } from "../planner-tasks.js";
-import type { Task, TaskOptions, TaskResult, WorkerReply } from "./domain";
+import { runPlanningTask } from "../planner-tasks.ts";
+import type { PlanningContext, RankedRoom, Reward, Task, TaskOptions, TaskResult, WorkerReply } from "./domain";
 
 interface Pending {
   receive: (reply: WorkerReply) => void;
@@ -84,4 +84,15 @@ export function startPlanning<K extends Task>(
     }
   );
   return () => { current = false; };
+}
+
+export function planRewardChoices(
+  planner: Planner, context: PlanningContext, choices: Reward[] | null,
+  publish: (result: PanelResult<RankedRoom[]>) => void,
+) {
+  if (choices === null) {
+    publish({ status: "ready", value: [] });
+    return;
+  }
+  return startPlanning(planner, "rewards", { ...context, choices }, publish);
 }

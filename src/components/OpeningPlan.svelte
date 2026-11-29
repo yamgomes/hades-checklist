@@ -3,15 +3,12 @@
   import { NativeSelect } from "$lib/components/ui/native-select/index.js";
   import { untrack } from "svelte";
   import { setupOptions } from "../catalog/index.ts";
-  import { recommendEquipment } from "../../planner.js";
-  import type { AttemptSetup, Checklist } from "../checklist.svelte";
+  import { recommendEquipment } from "../../planner.ts";
+  import type { AttemptSetup } from "../attempt-snapshot";
+  import type { Checklist } from "../checklist.svelte";
   import type { Weapon } from "../domain";
-  import {
-    aspectOptions,
-    equipmentName,
-    isWeapon,
-    weaponIds,
-  } from "../progress";
+  import { aspectOptions, isWeapon, weaponIds } from "../catalog/options";
+  import { equipmentName } from "../catalog/display";
   import RadioChoices from "./RadioChoices.svelte";
   import Icon from "./Icon.svelte";
 

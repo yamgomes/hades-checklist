@@ -1,20 +1,18 @@
 <script lang="ts">
   import { Button } from "$lib/components/ui/button/index.js";
   import { Card } from "$lib/components/ui/card/index.js";
-  import { NativeSelect } from "$lib/components/ui/native-select/index.js";
   import {
     blockedBySigil,
     groupPicksByPriority,
-    nameOf,
-    targetChance,
-  } from "../../planner.js";
+  } from "../../planner.ts";
   import { boons } from "../catalog/index.ts";
   import { focus, type Checklist } from "../checklist.svelte";
-  import type { God, TaskResult } from "../domain";
+  import { ForecastSelection } from "../forecast-selection.svelte";
+  import type { TaskResult } from "../domain";
   import { startPlanning, type PanelResult } from "../planning";
-  import { byName, godIds, percent, reward } from "../progress";
+  import { byName } from "../catalog/display";
   import EncounterHeader from "./EncounterHeader.svelte";
-  import ForecastStats from "./ForecastStats.svelte";
+  import ForecastControls from "./ForecastControls.svelte";
   import PickCard from "./PickCard.svelte";
   import PlanningStatus from "./PlanningStatus.svelte";
 
@@ -23,20 +21,16 @@
     enabled,
     visible,
   }: { model: Checklist; enabled: boolean; visible: boolean } = $props();
-  let forecastOpen = $state(false);
-  let forecastGod = $state<God | "">("");
-  let target = $state("");
-  let kind = $state("");
-  let bonus = $state("0");
+  const filter = new ForecastSelection();
   let encounter = $derived(model.encounter);
   let isHammer = $derived(encounter === "Hammer");
   let nextGod = $derived(
-    forecastOpen && encounter && !isHammer
-      ? forecastGod || undefined
+    filter.open && encounter && !isHammer
+      ? filter.god || undefined
       : undefined,
   );
   let targetOptions = $derived.by(() => {
-    const god = forecastGod;
+    const god = filter.god;
     return god
       ? boons
           .filter(
@@ -49,7 +43,7 @@
       : [];
   });
   let chosenTarget = $derived(
-    nextGod && targetOptions.some((boon) => boon.id === target) ? target : "",
+    nextGod && targetOptions.some((boon) => boon.id === filter.target) ? filter.target : "",
   );
   let result = $state.raw<PanelResult<TaskResult<"encounter">>>({
     status: "loading",
@@ -71,17 +65,13 @@
 
   $effect(() => {
     if (!visible || isHammer) {
-      forecastOpen = false;
-      forecastGod = "";
-      target = "";
-      kind = "";
-      bonus = "0";
+      filter.reset();
     }
   });
 
   $effect(() => {
-    if (target && !targetOptions.some((boon) => boon.id === target))
-      target = "";
+    if (filter.target && !targetOptions.some((boon) => boon.id === filter.target))
+      filter.target = "";
   });
 
   $effect(() => {
@@ -97,8 +87,8 @@
         target: chosenTarget,
         modifiers: {
           ...model.modifiers,
-          trial: kind === "trial",
-          rarityBonus: Number(bonus),
+          trial: filter.kind === "trial",
+          rarityBonus: Number(filter.bonus),
         },
       },
       (value) => {
@@ -120,99 +110,11 @@
   hidden={!visible}
 >
   <EncounterHeader {model} />
-  <details class="offer-forecast" bind:open={forecastOpen} hidden={isHammer}>
-    <summary
-      >Testar uma divindade específica <span class="text-muted-foreground"
-        >(opcional)</span
-      ></summary
-    >
-    <div class="forecast-controls">
-      <label for="forecast-god">Divindade para simular</label>
-      <NativeSelect
-        id="forecast-god"
-        bind:value={forecastGod}
-        onchange={() => {
-          list.scrollTop = 0;
-        }}
-      >
-        <option value="">Selecione uma divindade</option>
-        {#each godIds as god (god)}<option value={god}>{reward(god)[0]}</option
-          >{/each}
-      </NativeSelect>
-      <Button
-        variant="link"
-        size="sm"
-        type="button"
-        onclick={() => {
-          model.dialog = { kind: "forecast" };
-        }}>Como é calculado</Button
-      >
-    </div>
-    <div class="mt-1.5 text-sm" aria-live="polite">
-      {#if forecast}
-        <span class="text-muted-foreground">Estimativa atual</span>
-        <ForecastStats {forecast} />
-        {#if chosenTarget}<br />{nameOf(chosenTarget)} ·
-          <strong>{percent.format(targetChance(forecast, chosenTarget))}</strong
-          >{/if}
-      {/if}
-    </div>
-    <div
-      class="mt-[.45rem] text-[.83rem] [&_p]:mt-[.45rem]"
-      hidden={!forecastGod}
-    >
-      <div class="settings">
-        <label
-          >Bênção-alvo
-          <NativeSelect
-            bind:value={target}
-            onchange={() => {
-              list.scrollTop = 0;
-            }}
-          >
-            <option value="">Qualquer inédita</option>
-            {#each targetOptions as boon (boon.id)}<option value={boon.id}
-                >{boon.name}</option
-              >{/each}
-          </NativeSelect>
-        </label>
-        <label
-          >Tipo de encontro
-          <NativeSelect
-            bind:value={kind}
-            onchange={() => {
-              list.scrollTop = 0;
-            }}
-          >
-            <option value="">Encontro normal</option><option value="trial"
-              >Trial of the Gods</option
-            >
-          </NativeSelect>
-        </label>
-        <label
-          >Bônus temporários de raridade
-          <NativeSelect
-            bind:value={bonus}
-            onchange={() => {
-              list.scrollTop = 0;
-            }}
-          >
-            <option value="0">Nenhum</option><option value="10"
-              >+10 p.p. · 1 bônus ativo</option
-            >
-            <option value="20">+20 p.p. · 2 bônus ativos</option><option
-              value="30">+30 p.p. · 3 bônus ativos</option
-            >
-          </NativeSelect>
-        </label>
-      </div>
-      <p class="text-muted-foreground">
-        Conte Yarn of Ariadne, Refreshing Nectar e Favor de Caos já ativo que
-        valham para a próxima oferta. Ajuste o Espelho e o Pacto em Configuração
-        da tentativa.
-      </p>
-    </div>
-  </details>
+  <ForecastControls {filter}
+    {chosenTarget} {targetOptions} {forecast} {isHammer}
+    resetScroll={() => { list.scrollTop = 0; }}
+    showHelp={() => { model.dialog = { kind: "forecast" }; }} />
+
   <div class="flex items-center justify-between gap-4">
     <h3 id="rank-heading">Lista de prioridade</h3>
     <Button
@@ -298,30 +200,6 @@
     padding: clamp(0.65rem, 1.2vw, 1rem);
   }
 
-  .offer-forecast {
-    @apply mb-2.5 rounded-lg border border-border px-2.5 py-2;
-    background: #2b222c;
-  }
-  .offer-forecast summary {
-    color: var(--coral);
-    cursor: pointer;
-    font-size: 0.83rem;
-  }
-  .offer-forecast[open] summary {
-    margin-bottom: 0.45rem;
-  }
-  .forecast-controls {
-    @apply flex items-center flex-wrap;
-    gap: 0.25rem 0.55rem;
-    font-size: 0.83rem;
-  }
-  .forecast-controls > :global([data-slot="native-select-wrapper"]) {
-    flex: 1 1 7.5rem;
-    width: auto;
-  }
-  .offer-forecast :global(strong) {
-    color: var(--green);
-  }
   .recommendations {
     @apply grid gap-3;
     align-content: start;

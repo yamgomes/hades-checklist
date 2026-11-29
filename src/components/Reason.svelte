@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { Collectible } from "../domain";
-  import { summarize } from "../progress";
+  import { summarize } from "../catalog/display";
   let { label, entries }: { label: string; entries?: Collectible[] } = $props();
 </script>
 

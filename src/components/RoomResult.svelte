@@ -2,7 +2,7 @@
   import { Card } from "$lib/components/ui/card/index.js";
   import { Button } from "$lib/components/ui/button/index.js";
   import type { RankedRoom } from "../domain";
-  import { reward } from "../progress";
+  import { reward } from "../catalog/display";
   import ForecastStats from "./ForecastStats.svelte";
   import Icon from "./Icon.svelte";
   import Reason from "./Reason.svelte";

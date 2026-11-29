@@ -5,7 +5,9 @@
   import { boons, hammerUpgrades } from "../catalog/index.ts";
   import { focus, type Checklist } from "../checklist.svelte";
   import type { Progress } from "../domain";
-  import { exportProgress, parseBackup, reward, rewardIds } from "../progress";
+  import { exportProgress, parseBackup } from "../progress";
+  import { reward } from "../catalog/display";
+  import { rewardIds } from "../catalog/options";
   import Icon from "./Icon.svelte";
 
   let { model }: { model: Checklist } = $props();

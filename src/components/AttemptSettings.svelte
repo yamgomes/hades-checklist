@@ -4,7 +4,9 @@
   import Slider from "$lib/components/ui/slider/slider.svelte";
   import { sigilOfTheDead } from "../catalog/index.ts";
   import type { Checklist } from "../checklist.svelte";
-  import { aspectOptions, equipmentName, settings } from "../progress";
+  import { aspectOptions } from "../catalog/options";
+  import { equipmentName } from "../catalog/display";
+  import { settings } from "../attempt-settings";
 
   let { model }: { model: Checklist } = $props();
 </script>

@@ -5,8 +5,10 @@
   import { gods } from "../catalog/index.ts";
   import type { Checklist } from "../checklist.svelte";
   import type { RankedRoom } from "../domain";
-  import { startPlanning, type PanelResult } from "../planning";
-  import { isGod, reward, shopGods, shopOffers } from "../progress";
+  import { knownStock } from "../planner/rewards";
+  import { planRewardChoices, type PanelResult } from "../planning";
+  import { isGod, shopGods, shopOffers } from "../catalog/options";
+  import { reward } from "../catalog/display";
   import RewardChoices from "./RewardChoices.svelte";
   import Icon from "./Icon.svelte";
   import PlanningStatus from "./PlanningStatus.svelte";
@@ -19,19 +21,9 @@
 
   $effect(() => {
     if (!model.inRoomPane || !shop || shop.pending) return;
-    const choices = shop.stock.filter((offer) => offer !== "Random");
-    if (!choices.length) {
-      shopResult = { status: "ready", value: [] };
-      return;
-    }
-    return startPlanning(
-      model.planner,
-      "rewards",
-      { ...model.context, choices },
-      (result) => {
-        shopResult = result;
-      },
-    );
+    return planRewardChoices(model.planner, model.context, knownStock(shop.stock), result => {
+      shopResult = result;
+    });
   });
 
   function reveal(value: string) {

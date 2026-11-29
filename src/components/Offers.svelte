@@ -4,10 +4,10 @@
   import { Checkbox } from "$lib/components/ui/checkbox/index.js";
   import { untrack } from "svelte";
   import { boons, hammerUpgrades } from "../catalog/index.ts";
-  import { blockedBySigil } from "../../planner.js";
+  import { blockedBySigil } from "../../planner.ts";
   import { focus, type Checklist } from "../checklist.svelte";
   import type { Collectible, Reward } from "../domain";
-  import { matches } from "../progress";
+  import { matches } from "../catalog/display";
   import Badge from "./Badge.svelte";
 
   let { model, encounter, close }: { model: Checklist; encounter: Reward; close: () => void } = $props();

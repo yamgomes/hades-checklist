@@ -1,7 +1,7 @@
 <script lang="ts">
   import type { Checklist } from "../../checklist.svelte";
   import type { Reward } from "../../domain";
-  import { reward } from "../../progress";
+  import { reward } from "../../catalog/display";
   import Offers from "../Offers.svelte";
   import DialogFrame from "./DialogFrame.svelte";
 
