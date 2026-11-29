@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { t, type MessageKey } from "../i18n";
   import { Button } from "$lib/components/ui/button/index.js";
   import { NativeSelect } from "$lib/components/ui/native-select/index.js";
   import { untrack } from "svelte";
@@ -10,6 +9,7 @@
   import { aspectOptions, isWeapon, weaponIds } from "../catalog/options";
   import type { Checklist } from "../checklist.svelte";
   import type { Weapon } from "../domain";
+  import { t, type MessageKey } from "../i18n";
   import Icon from "./Icon.svelte";
   import RadioChoices from "./RadioChoices.svelte";
 
@@ -44,8 +44,12 @@
       current: { ...current, presence: setup.presence, cast: setup.cast },
     }),
   );
-  let recommendedSetups = $derived(suggestion ? [suggestion, ...suggestion.tiedSetups] : []);
-  let recommendedWeapons = $derived([...new Set(recommendedSetups.map(({ weapon }) => weapon))]);
+  let recommendedSetups = $derived(
+    suggestion ? [suggestion, ...suggestion.tiedSetups] : [],
+  );
+  let recommendedWeapons = $derived([
+    ...new Set(recommendedSetups.map(({ weapon }) => weapon)),
+  ]);
   let weaponSuggestion = $derived(
     setup.weapon && !recommendedWeapons.includes(setup.weapon)
       ? recommendEquipment({
@@ -56,12 +60,17 @@
       : undefined,
   );
   let recommendedAspects = $derived(
-    (weaponSuggestion ? [weaponSuggestion, ...weaponSuggestion.tiedSetups] : recommendedSetups)
+    (weaponSuggestion
+      ? [weaponSuggestion, ...weaponSuggestion.tiedSetups]
+      : recommendedSetups
+    )
       .filter(({ weapon }) => weapon === setup.weapon)
-      .flatMap(({ aspect }) => aspect ? [aspect] : []),
+      .flatMap(({ aspect }) => (aspect ? [aspect] : [])),
   );
   let completedWeapons = $derived(
-    new Set(weaponIds.filter((weapon) => isWeaponComplete(weapon, model.collected))),
+    new Set(
+      weaponIds.filter((weapon) => isWeaponComplete(weapon, model.collected)),
+    ),
   );
 
   function chooseWeapon(value: string) {
@@ -83,13 +92,19 @@
 
   function applySuggestion() {
     if (!suggestion) return;
-    const recommended = recommendedSetups.find(
-      ({ weapon, aspect }) => weapon === setup.weapon && aspect === setup.aspect,
-    ) ?? recommendedSetups.find(({ weapon }) => weapon === setup.weapon) ?? suggestion;
+    const recommended =
+      recommendedSetups.find(
+        ({ weapon, aspect }) =>
+          weapon === setup.weapon && aspect === setup.aspect,
+      ) ??
+      recommendedSetups.find(({ weapon }) => weapon === setup.weapon) ??
+      suggestion;
     setup.weapon = recommended.weapon;
-    setup.aspect = recommended.aspect ?? (
-      aspectOptions(setup.weapon).includes(setup.aspect) ? setup.aspect : "Other_Aspect"
-    );
+    setup.aspect =
+      recommended.aspect ??
+      (aspectOptions(setup.weapon).includes(setup.aspect)
+        ? setup.aspect
+        : "Other_Aspect");
     setup.keepsake = suggestion.keepsake;
     status = "openingPlan.applied";
   }
@@ -133,24 +148,38 @@
       {#snippet option(id)}
         {#if shortName}
           <span class="[@media(max-width:460px)]:hidden">{name(id)}</span>
-          <span class="hidden [@media(max-width:460px)]:inline" title={name(id)}>{shortName(id)}</span
+          <span class="hidden [@media(max-width:460px)]:inline" title={name(id)}
+            >{shortName(id)}</span
           >
         {:else}{name(id)}{/if}
         {#if recommended?.includes(id)}
-          <span class="inline-flex text-gold" data-recommended title={t("openingPlan.recommendationTooltip")}>
-            <Icon name="Sparkles" /><span class="sr-only">{t("openingPlan.recommendationScreenReader")}</span>
+          <span
+            class="inline-flex text-gold"
+            data-recommended
+            title={t("openingPlan.recommendationTooltip")}
+          >
+            <Icon name="Sparkles" /><span class="sr-only"
+              >{t("openingPlan.recommendationScreenReader")}</span
+            >
           </span>
         {/if}
         {#if key === "weapon" && isWeapon(id) && completedWeapons.has(id)}
-          <span class="inline-flex text-(--green)" title={t("openingPlan.everythingIsUnlockedForThisWeapon")}>
-            <Icon name="Check" /><span class="sr-only">{t("openingPlan.everythingIsUnlockedForThisWeapon")}</span>
+          <span
+            class="inline-flex text-(--green)"
+            title={t("openingPlan.everythingIsUnlockedForThisWeapon")}
+          >
+            <Icon name="Check" /><span class="sr-only"
+              >{t("openingPlan.everythingIsUnlockedForThisWeapon")}</span
+            >
           </span>
         {/if}
       {/snippet}
       {#snippet after()}
         {#if key === "aspect" && !setup.weapon}
           {@const labels = recommendedSetups.flatMap(({ weapon, aspect }) =>
-            weapon && aspect ? [aspectName(aspect) + " (" + shortWeaponName(weapon) + ")"] : [],
+            weapon && aspect
+              ? [aspectName(aspect) + " (" + shortWeaponName(weapon) + ")"]
+              : [],
           )}
           {#if labels.length}
             {@render recommendation(labels.join(", "))}
@@ -171,7 +200,9 @@
     close();
   }}
 >
-  <div class="rounded-lg border border-border bg-secondary px-2.5 py-0.5 [&_[data-slot=native-select-wrapper]]:w-[min(13rem,100%)] [@media(max-width:460px)]:px-2 [@media(max-width:460px)]:[&_[data-slot=native-select-wrapper]]:w-[min(9rem,100%)] [@media(max-width:460px)_and_(max-height:480px)]:[&_[data-slot=native-select-wrapper]]:w-[min(8rem,100%)]">
+  <div
+    class="rounded-lg border border-border bg-secondary px-2.5 py-0.5 **:data-[slot=native-select-wrapper]:w-[min(13rem,100%)] [@media(max-width:460px)]:px-2 [@media(max-width:460px)]:**:data-[slot=native-select-wrapper]:w-[min(9rem,100%)] [@media(max-width:460px)_and_(max-height:480px)]:**:data-[slot=native-select-wrapper]:w-[min(8rem,100%)]"
+  >
     {@render options(
       "weapon",
       "equipment.weapon",
@@ -221,11 +252,12 @@
       )}
     {/each}
   </div>
-  <p
-    class="mt-2 text-sm empty:mt-0 text-muted-foreground"
-    role="status"
-  >
-    {suggestion ? (status ? t(status) : "") : t("openingPlan.everythingIsUnlockedWithThisSetup")}
+  <p class="mt-2 text-sm empty:mt-0 text-muted-foreground" role="status">
+    {suggestion
+      ? status
+        ? t(status)
+        : ""
+      : t("openingPlan.everythingIsUnlockedWithThisSetup")}
   </p>
   <div class="mt-2 flex flex-wrap justify-between gap-2">
     <Button
@@ -235,9 +267,12 @@
       disabled={!suggestion}
       onclick={applySuggestion}
     >
-      <Icon name="Sparkles" /> {t("openingPlan.applyRecommendation")}
+      <Icon name="Sparkles" />
+      {t("openingPlan.applyRecommendation")}
     </Button>
-    <Button type="submit" size="sm" class="ms-auto">{t("openingPlan.startRun")}</Button>
+    <Button type="submit" size="sm" class="ms-auto"
+      >{t("openingPlan.startRun")}</Button
+    >
   </div>
 </form>
 
