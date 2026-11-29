@@ -97,7 +97,7 @@
         target="_blank"
         rel="noreferrer">{t("app.boonReference")}</a
       >
-      ·
+      -
       <a
         class="text-primary underline underline-offset-[.2em]"
         href="https://hades.fandom.com/wiki/Daedalus_Hammer"

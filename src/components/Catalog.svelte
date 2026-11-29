@@ -101,7 +101,7 @@
         <strong>{entry.name}</strong>
         <small
           >{godNames(entry)}{entry.slot
-            ? " · " + slotName(entry.slot)
+            ? " - " + slotName(entry.slot)
             : ""}</small
         >
       </span>
@@ -173,7 +173,7 @@
       </label>
     </div>
     <p class="mt-1 mb-2 text-sm text-muted-foreground">
-      {scope} · {t("catalog.collectionCount", { count, total: counted.length })}
+      {scope} - {t("catalog.collectionCount", { count, total: counted.length })}
     </p>
     <!-- svelte-ignore a11y_no_noninteractive_tabindex (A lista é rolável pelo teclado.) -->
     <div

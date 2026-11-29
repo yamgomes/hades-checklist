@@ -1,8 +1,8 @@
-# Códice das Bênçãos
+# The Fated Checklist
 
 Checklist de Hades I com progresso salvo localmente.
 
-O **Códice** mostra o progresso atual e os detalhes de cada bênção. Em **Tentativa atual**, use **Sala e recompensas** para escolher portas, comparar ofertas e acompanhar a build e mostrar as menos impactantes (útil para Pool of Purging). Use **Entre regiões** para trocar de Keepsake e garantir a aparição de alguma divindade.
+A **Checklist** mostra o progresso atual de coleta de cada bênção e os detalhes de cada bênção. Em **Tentativa atual**, use **Sala e recompensas** para escolher portas, comparar ofertas e acompanhar a build e mostrar as menos impactantes (útil para Pool of Purging). Use **Entre regiões** para trocar de Keepsake e garantir a aparição de alguma divindade.
 
 ## Probabilidade no próximo encontro
 

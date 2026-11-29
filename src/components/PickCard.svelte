@@ -128,7 +128,7 @@
         <strong>{formatPercent(futureOffer.chance)}</strong>
         {t("pickCard.chanceOfAMissingBoon")}
         {#if futureOffer.specialChance}
-          · <strong>{formatPercent(futureOffer.specialChance)}</strong>
+          - <strong>{formatPercent(futureOffer.specialChance)}</strong>
           {t("pickCard.chanceOfAMissingLegendaryOr")}
         {/if}
       </p>
@@ -146,7 +146,7 @@
           />
         </p>
         {#if target}<p>
-            {nameOf(target)} · {formatPercent(targetChance(forecast, target))}
+            {nameOf(target)} - {formatPercent(targetChance(forecast, target))}
             <Icon name="ArrowRight" />
             <strong>{formatPercent(targetChance(nextOffer, target))}</strong>
           </p>{/if}
@@ -158,7 +158,7 @@
             <ul class="mt-1 list-disc pl-5">
               {#each changed as entry (entry.id)}
                 <li class="mb-1">
-                  {entry.name} · {formatPercent(
+                  {entry.name} - {formatPercent(
                     targetChance(forecast, entry.id),
                   )}
                   <Icon name="ArrowRight" />

@@ -1,11 +1,11 @@
 <script lang="ts">
-  import { t } from "../i18n";
   import { Button } from "$lib/components/ui/button/index.js";
   import { blocked, blockedBySigil, nameOf, unmet } from "../../planner.ts";
   import { settings } from "../attempt-settings";
   import { godNames } from "../catalog/display";
   import type { Checklist } from "../checklist.svelte";
   import type { Collectible } from "../domain";
+  import { t } from "../i18n";
   import Badge from "./Badge.svelte";
   import Icon from "./Icon.svelte";
 
@@ -38,8 +38,12 @@
     {#each groups as group (group.choices)}
       <li>
         <strong class="text-sm font-[650]"
-          >{group.missing ? t("boonDetails.remainingRequirements", { count: group.missing }) : t("boonDetails.met")} · {group.count}
-          {group.choices.length === 1 ? t("boonDetails.required") : t("boonDetails.fromTheOptions")}</strong
+          >{group.missing
+            ? t("boonDetails.remainingRequirements", { count: group.missing })
+            : t("boonDetails.met")} - {group.count}
+          {group.choices.length === 1
+            ? t("boonDetails.required")
+            : t("boonDetails.fromTheOptions")}</strong
         >
         <div class="mt-1 flex flex-wrap gap-1">
           {#each group.choices as id (id)}
@@ -52,10 +56,7 @@
                   : "border-border text-muted-foreground",
               ]}
             >
-              {nameOf(id) ?? id}{#if met}<Icon
-                  name="Check"
-                  class="ml-1"
-                />{/if}
+              {nameOf(id) ?? id}{#if met}<Icon name="Check" class="ml-1" />{/if}
             </span>
           {/each}
         </div>
@@ -66,17 +67,21 @@
     {t("boonDetails.noBoonOrTalentRequirements")}
   </p>{/if}
 {#if conflicts.length}<p class="my-3 text-primary">
-    {t("boonDetails.incompatibleWith")} {conflicts.map(nameOf).join(", ")}.
+    {t("boonDetails.incompatibleWith")}
+    {conflicts.map(nameOf).join(", ")}.
   </p>{/if}
 {#if entry.type === "hammer" && entry.blocks.length}<p
     class="text-muted-foreground"
   >
-    {t("boonDetails.cannotBeCombinedWith")} {entry.blocks.map(nameOf).join(", ")}.
+    {t("boonDetails.cannotBeCombinedWith")}
+    {entry.blocks.map(nameOf).join(", ")}.
   </p>{/if}
-{#if entry.note}<p class="font-prose text-muted-foreground">{t(entry.note)}</p>{/if}
+{#if entry.note}<p class="font-prose text-muted-foreground">
+    {t(entry.note)}
+  </p>{/if}
 {#each locations as group (group.heading)}
   <p class="mt-3 text-sm text-gold">
-    <strong>{t(group.heading)}</strong> · {t(group.place)} · {group.fields
+    <strong>{t(group.heading)}</strong> - {t(group.place)} - {group.fields
       .map((field) => t(field.label))
       .join(" e ")}
   </p>

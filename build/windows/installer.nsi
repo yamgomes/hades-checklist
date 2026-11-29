@@ -5,7 +5,7 @@ RequestExecutionLevel user
 !include "MUI2.nsh"
 !include "x64.nsh"
 
-!define PRODUCT "Códice das Bênçãos (Wails)"
+!define PRODUCT "The Fated Checklist (Wails)"
 !define VERSION "1.3.0"
 !define EXE "hades-checklist.exe"
 !define UNINSTALL_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\app.hadeschecklist.codice.wails"

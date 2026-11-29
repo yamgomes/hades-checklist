@@ -20,7 +20,7 @@ func main() {
 	}
 
 	app := application.New(application.Options{
-		Name:        "Códice das Bênçãos",
+		Name:        "The Fated Checklist",
 		Description: "Checklist de Hades I com progresso salvo localmente.",
 		Assets: application.AssetOptions{
 			Handler: application.AssetFileServerFS(assets),
@@ -40,7 +40,7 @@ func main() {
 	})
 
 	app.Window.NewWithOptions(application.WebviewWindowOptions{
-		Title:            "Códice das Bênçãos · Hades I",
+		Title:            "The Fated Checklist - Hades I",
 		Width:            1180,
 		Height:           820,
 		MinWidth:         380,

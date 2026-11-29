@@ -1,11 +1,11 @@
 <script lang="ts">
-  import { t, formatPercent } from "../i18n";
   import { Button } from "$lib/components/ui/button/index.js";
   import { NativeSelect } from "$lib/components/ui/native-select/index.js";
   import { nameOf, targetChance } from "../../planner.ts";
   import { reward } from "../catalog/display";
   import { godIds } from "../catalog/options";
   import type { Boon, Forecast } from "../domain";
+  import { formatPercent, t } from "../i18n";
   import ForecastStats from "./ForecastStats.svelte";
 
   import type { ForecastSelection } from "../forecast-selection.svelte";
@@ -29,13 +29,19 @@
   } = $props();
 </script>
 
-<details class="mb-2.5 rounded-lg border border-border bg-[#2b222c] px-2.5 py-2 open:[&>summary]:mb-2 [&_strong]:[color:var(--green)]" bind:open={filter.open} hidden={isHammer}>
+<details
+  class="mb-2.5 rounded-lg border border-border bg-[#2b222c] px-2.5 py-2 open:[&>summary]:mb-2 [&_strong]:[color:var(--green)]"
+  bind:open={filter.open}
+  hidden={isHammer}
+>
   <summary class="cursor-pointer text-sm text-primary"
-    >{t("forecastControls.testASpecificGod")} <span class="text-muted-foreground"
-      >{t("forecastControls.optional")}</span
+    >{t("forecastControls.testASpecificGod")}
+    <span class="text-muted-foreground">{t("forecastControls.optional")}</span
     ></summary
   >
-  <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm [&>[data-slot=native-select-wrapper]]:w-auto [&>[data-slot=native-select-wrapper]]:flex-[1_1_7.5rem]">
+  <div
+    class="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm [&>[data-slot=native-select-wrapper]]:w-auto [&>[data-slot=native-select-wrapper]]:flex-[1_1_7.5rem]"
+  >
     <label for="forecast-god">{t("forecastControls.godToSimulate")}</label>
     <NativeSelect
       id="forecast-god"
@@ -52,9 +58,11 @@
   </div>
   <div class="mt-1.5 text-sm" aria-live="polite">
     {#if forecast}
-      <span class="text-muted-foreground">{t("forecastControls.currentEstimate")}</span>
+      <span class="text-muted-foreground"
+        >{t("forecastControls.currentEstimate")}</span
+      >
       <ForecastStats {forecast} />
-      {#if chosenTarget}<br />{nameOf(chosenTarget)} ·
+      {#if chosenTarget}<br />{nameOf(chosenTarget)} -
         <strong>{formatPercent(targetChance(forecast, chosenTarget))}</strong
         >{/if}
     {/if}
@@ -73,9 +81,8 @@
       <label
         >{t("forecastControls.encounterType")}
         <NativeSelect bind:value={filter.kind} onchange={resetScroll}>
-          <option value="">{t("forecastControls.standardEncounter")}</option><option value="trial"
-            >{t("forecastControls.trialOfTheGods")}</option
-          >
+          <option value="">{t("forecastControls.standardEncounter")}</option
+          ><option value="trial">{t("forecastControls.trialOfTheGods")}</option>
         </NativeSelect>
       </label>
     </div>
