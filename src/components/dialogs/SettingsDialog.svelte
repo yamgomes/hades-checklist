@@ -1,0 +1,13 @@
+<script lang="ts">
+  import type { Checklist } from "../../checklist.svelte";
+  import AttemptSettings from "../AttemptSettings.svelte";
+  import DialogFrame from "./DialogFrame.svelte";
+
+  let { model }: { model: Checklist } = $props();
+</script>
+
+<DialogFrame title="Configuração da tentativa" dismissOutside returnFocus="run-settings"
+  class="data-open:flex data-open:flex-col data-open:overflow-hidden" headerClass="mb-3 shrink-0"
+  bodyClass="min-h-0 overflow-y-auto overscroll-contain [scrollbar-gutter:stable]">
+  <AttemptSettings {model} />
+</DialogFrame>

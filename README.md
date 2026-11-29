@@ -43,6 +43,6 @@ O Tauri e o Wails usam perfis e origens de armazenamento distintos. Abra a vers�
 
 O frontend usa Svelte com TypeScript estrito em `src/` e shadcn-svelte com Tailwind CSS. Os componentes shadcn-svelte ficam em `src/lib/components/ui/`, e os tokens do tema ficam em `style.css`. Para adicionar um componente, use `npx shadcn-svelte add <componente>`.
 
-O motor de cálculo e o catálogo continuam nos módulos `planner.js` e `data.js`, com declarações de tipos para o frontend. O progresso continua na chave `hades-checklist-v1`, e os backups exportados continuam na versão 1.
+O motor de cálculo fica em `planner.js`. O catálogo tipado fica em `src/catalog/`, dividido em bênçãos, melhorias do martelo e equipamento. O progresso continua na chave `hades-checklist-v1`, e os backups exportados continuam na versão 1.
 
 Uma cópia do frontend anterior à migração está em [`legacy/`](./legacy/README.md).

@@ -1,5 +1,5 @@
 import { tick } from "svelte";
-import { sigilOfTheDead } from "../data.js";
+import { sigilOfTheDead } from "./catalog/index.ts";
 import { blockedBySigil, byId, nameOf, olympianCall, withBoon } from "../planner.js";
 import type {
   Collectible,
@@ -15,7 +15,8 @@ import type {
 import { Planner } from "./planning";
 import { isWeapon, loadProgress, storeProgress, trackedKeepsakes } from "./progress";
 
-export type Pane = "run-rewards" | "run-break";
+import { routes, runPanes, type Pane } from "./navigation";
+
 export type DialogContent =
   | { kind: "detail"; entry: Collectible }
   | { kind: "offers" | "plan" | "forecast" | "settings" };
@@ -43,7 +44,7 @@ export class Checklist {
   progress = $state<Progress>(this.initial.progress);
   storageAvailable = $state(this.initial.available);
   hash = $state(location.hash);
-  pane = $state<Pane>("run-rewards");
+  pane = $state<Pane>(runPanes.rewards.id);
   dialog = $state<DialogContent | null>(null);
   doors = $state<Door[]>([]);
   offered = $state<string[]>([]);
@@ -56,19 +57,18 @@ export class Checklist {
   private noticeTimer: ReturnType<typeof setTimeout> | undefined;
   readonly planner = new Planner();
 
-  inRun = $derived(this.hash === "#tentativa");
-  inRoomPane = $derived(this.inRun && this.pane === "run-rewards");
+  inRun = $derived(this.hash === routes.run);
+  inRoomPane = $derived(this.inRun && this.pane === runPanes.rewards.id);
   inShop = $derived(this.inRun && this.progress.shop !== null);
   selectedReward = $derived<Reward>(
     this.progress.hammerEncounter ? "Hammer" : this.progress.god,
   );
-  encounter = $derived(
-    this.inShop
-      ? this.progress.shop?.pending === "Random"
-        ? this.progress.shop.revealed
-        : this.progress.shop?.pending || ""
-      : this.selectedReward,
-  );
+  encounter = $derived.by(() => {
+    if (!this.inShop) return this.selectedReward;
+    const shop = this.progress.shop;
+    if (shop?.pending === "Random") return shop.revealed;
+    return shop?.pending || "";
+  });
   collected = $derived(new Set(this.progress.collected));
   held = $derived(
     new Set(
@@ -161,7 +161,7 @@ export class Checklist {
       ((this.hash === "#martelo" && id !== "Hammer") ||
         (this.hash === "#bencaos" && id === "Hammer"))
     ) {
-      history.replaceState(null, "", "#checklist");
+      history.replaceState(null, "", routes.catalog);
       this.hash = location.hash;
     }
     this.storageAvailable = storeProgress(this.progress);
@@ -301,7 +301,10 @@ export class Checklist {
     if (this.progress.run.includes(entry.id)) {
       this.progress.run = this.progress.run.filter((id) => id !== entry.id);
       this.notify(entry.name + " retirada da tentativa.");
-    } else if (!this.register(entry, false)) return;
+    } else {
+      if (!this.register(entry, false)) return;
+      if (focusSearch) this.runSearch = "";
+    }
     this.save();
     if (focusSearch) void focus("run-search");
   }
@@ -378,7 +381,7 @@ export class Checklist {
       hammerEncounter: false,
     });
     this.save(true);
-    this.pane = "run-rewards";
+    this.pane = runPanes.rewards.id;
     this.resetNotice = true;
     void focus("reset-status");
   }

@@ -5,7 +5,7 @@
   import { NativeSelect } from "$lib/components/ui/native-select/index.js";
   import { Checkbox } from "$lib/components/ui/checkbox/index.js";
   import { tick } from "svelte";
-  import { boons, hammerUpgrades, weapons } from "../../data.js";
+  import { boons, hammerUpgrades, weapons } from "../catalog/index.ts";
   import { focus, type Checklist } from "../checklist.svelte";
   import type { Collectible, Weapon } from "../domain";
   import { godNames, matches, reward, weaponIds } from "../progress";
@@ -112,13 +112,13 @@
 
 <div class="workspace catalog-screen" hidden={model.inRun}>
   <Card as="section" class="catalog" aria-labelledby="catalog-heading">
-    <div class="catalog-heading">
+    <div class="flex flex-wrap items-center justify-between gap-x-[.65rem] gap-y-[.3rem]">
       <div><h2 id="catalog-heading" class="mt-0.5" tabindex="-1">{god}</h2></div>
       <label class="check-control" for="all-gods" hidden={hammer}
         ><Checkbox id="all-gods" bind:checked={all} /> Todas as divindades</label
       >
     </div>
-    <div class="catalog-controls">
+    <div class="mt-[.65rem] mb-1 grid grid-cols-2 gap-[.4rem]">
       <Input
         type="search"
         class="col-span-full"
@@ -180,7 +180,7 @@
           )}
           {#if upgrades.length}
             <section class="weapon-checklist" aria-labelledby={"weapon-" + id}>
-              <div class="weapon-checklist-heading">
+              <div class="mb-[.45rem] flex flex-wrap items-baseline justify-between gap-[.45rem] [&_span]:text-[.85rem] [&_span]:tabular-nums">
                 <h3 id={"weapon-" + id}>{weapons[id].name}</h3>
                 <span class="text-muted-foreground"
                   >{entries.filter((entry) => model.collected.has(entry.id))
@@ -214,16 +214,12 @@
   }
   .catalog-screen :global(.catalog > :not(.catalog-list)) { flex-shrink: 0; }
   .catalog-list { @apply min-h-0 overflow-auto overscroll-contain p-1; scrollbar-gutter: stable; }
-  .catalog-heading { @apply flex flex-wrap items-center justify-between; gap: .3rem .65rem; }
-  .catalog-controls { @apply grid grid-cols-2; margin: .65rem 0 .25rem; gap: .4rem; }
   .boon-row { @apply grid items-center; grid-template-columns: minmax(0, 1fr) auto auto; gap: clamp(.45rem, 1.9vw, 1.3rem); background: var(--panel); border: 1px solid var(--line); border-bottom: 0; padding: .65rem .85rem; }
   .boon-row:first-child { border-radius: .65rem .65rem 0 0; }
   .boon-row:last-child { border-bottom: 1px solid var(--line); border-radius: 0 0 .65rem .65rem; }
   .boon-row:only-child { border-radius: .65rem; }
   .boon-row.collected { background: #242625; }
   .weapon-checklist + .weapon-checklist { margin-top: 1.25rem; }
-  .weapon-checklist-heading { @apply flex items-baseline justify-between flex-wrap; gap: .45rem; margin-bottom: .45rem; }
-  .weapon-checklist-heading span { font-size: .85rem; font-variant-numeric: tabular-nums; }
   .boon-label strong, .boon-label small { display: block; }
   .boon-label small { font-size: .82rem; color: var(--muted); }
 

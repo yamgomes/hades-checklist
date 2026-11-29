@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
 import lucide from "lucide-static";
-import { gods } from "./data.js";
+import { gods } from "./src/catalog/index.ts";
 
 const names = new Set([
   ...Object.values(gods).map(([, icon]) => icon),
@@ -9,13 +9,13 @@ const names = new Set([
 ]);
 const license = await readFile(new URL("./LICENSE", import.meta.resolve("lucide-static/package.json")), "utf8");
 const symbols = Array.from(names, name => {
-  const svg = lucide[name];
+  const svg = lucide[name as keyof typeof lucide];
   if (!svg) throw new Error(`Ícone Lucide desconhecido: ${name}`);
   const paths = svg.slice(svg.indexOf(">") + 1, svg.lastIndexOf("</svg>"));
   return `<symbol id="icon-${name}" viewBox="0 0 24 24">${paths}</symbol>`;
 }).join("\n");
 
-export function injectIconSprite(html) {
+export function injectIconSprite(html: string) {
   return html.replace("<!-- icon-sprite -->", () =>
     `<!--\n${license}-->\n<svg xmlns="http://www.w3.org/2000/svg" hidden aria-hidden="true">${symbols}</svg>`);
 }

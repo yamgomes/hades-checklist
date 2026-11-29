@@ -1,8 +1,9 @@
 <script lang="ts">
+  import { runPanes } from "../navigation";
   import { Card } from "$lib/components/ui/card/index.js";
   import { Button } from "$lib/components/ui/button/index.js";
   import { Checkbox } from "$lib/components/ui/checkbox/index.js";
-  import { conditions, gods, keepsakeGods, sigilOfTheDead } from "../../data.js";
+  import { conditions, gods, keepsakeGods, sigilOfTheDead } from "../catalog/index.ts";
   import { compareSigil } from "../../planner.js";
   import { focus, type Checklist } from "../checklist.svelte";
   import type { RankedKeepsake } from "../domain";
@@ -15,13 +16,13 @@
   const keepsakes = Object.keys(trackedKeepsakes);
   let current = $derived(model.progress.keepsake);
   let spent = $derived(new Set(model.progress.spentKeepsakes));
-  let sigil = $derived(model.inRun && model.pane === "run-break" && !model.hasSigil && !model.sigilUnavailable
+  let sigil = $derived(model.inRun && model.pane === runPanes.regionBreak.id && !model.hasSigil && !model.sigilUnavailable
     ? compareSigil({ ...model.context, current }) : undefined);
   let historyOpen = $state(false);
   let result = $state.raw<PanelResult<RankedKeepsake[]>>({ status: "loading" });
 
   $effect(() => {
-    if (!model.inRun || model.pane !== "run-break") return;
+    if (!model.inRun || model.pane !== runPanes.regionBreak.id) return;
     return startPlanning(model.planner, "keepsakes", { ...model.context, current, spent }, value => { result = value; });
   });
 
@@ -34,10 +35,10 @@
 
 <Card as="section" class="run-panel keepsake-panel" aria-labelledby="keepsake-heading">
   <h2 id="keepsake-heading">Troca de Keepsake</h2>
-  <p class="keepsake-current" id="keepsake-current" tabindex="-1">Equipado no app: {conditions[current] ?? "Outra ou nenhuma"}{keepsakeGods[current] && spent.has(current) ? " · garantia já usada" : ""}</p>
+  <p class="text-gold" id="keepsake-current" tabindex="-1">Equipado no app: {conditions[current] ?? "Outra ou nenhuma"}{keepsakeGods[current] && spent.has(current) ? " · garantia já usada" : ""}</p>
   <Button variant="link" size="sm" type="button" hidden={!keepsakeGods[current] || spent.has(current)}
     onclick={useGuarantee}>Marcar garantia como usada</Button>
-  <h3 class="keepsake-swap-heading">Sugestões de troca</h3>
+  <h3 class="mt-[.85rem] text-[.95rem]">Sugestões de troca</h3>
   <div class="keepsake-swaps" aria-busy={result.status === "loading"}>
     <PlanningStatus status={result.status} />
     {#if result.status === "ready"}
@@ -46,7 +47,7 @@
           <Card as="article" class={["keepsake-swap", { best: index === 0 }]}>
             <h4>{conditions[keepsake]} <span class="text-muted-foreground">· {gods[god][0]}</span></h4>
             <p class="text-muted-foreground">Equipe para atrair {gods[god][0]} e procure <strong>{best.boon.name}</strong>.</p>
-            <ul class="reasons"><Reason label="Libera" entries={best.unlocks} /><Reason label="Aproxima" entries={best.advances} /></ul>
+            <ul class="reasons empty:hidden!"><Reason label="Libera" entries={best.unlocks} /><Reason label="Aproxima" entries={best.advances} /></ul>
             <Button variant="outline" size="sm" class="mt-1.5" onclick={() => model.swapKeepsake(keepsake)}>Equipei {conditions[keepsake]}</Button>
           </Card>
         {/if}
@@ -77,7 +78,7 @@
   <details class="keepsake-help" bind:open={historyOpen}>
     <summary>Garantias já usadas ou Keepsakes retirados</summary>
     <p class="my-1 text-sm text-muted-foreground">Marque a garantia quando ela já tiver aparecido no jogo. As trocas registradas aqui marcam automaticamente o Keepsake anterior.</p>
-    <div class="keepsake-history-list">
+    <div class="mt-[.55rem] grid gap-[.4rem] text-[.86rem]">
       {#each keepsakes as id (id)}
         <label class="check-control" for={"spent-" + id}><Checkbox id={"spent-" + id} checked={spent.has(id)}
           onCheckedChange={checked => model.markKeepsake(id, checked)} /> {conditions[id]}</label>
@@ -91,14 +92,10 @@
 
   .keepsake-swaps { @apply mt-2.5 grid gap-2; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); }
   :global(.keepsake-panel) > p { font-size: .88rem; margin-top: .55rem; }
-  .keepsake-current { color: var(--gold); }
-  .keepsake-swap-heading { margin-top: .85rem; font-size: .95rem; }
   .keepsake-swaps :global(.keepsake-swap) { @apply rounded-lg border border-border bg-secondary p-2.5; }
   .keepsake-swaps :global(.keepsake-swap.best) { border-color: #aa6f70; }
   :global(.keepsake-swap) h4 { font-size: 1rem; }
   :global(.keepsake-swap) p { @apply my-1 text-sm; }
-  :global(.keepsake-swap) .reasons:empty { display: none; }
   .keepsake-help { @apply mt-3; }
   .keepsake-help summary { @apply text-sm font-semibold; font-family: inherit; }
-  .keepsake-history-list { display: grid; gap: .4rem; margin-top: .55rem; font-size: .86rem; }
 </style>

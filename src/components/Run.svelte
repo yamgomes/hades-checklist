@@ -1,35 +1,30 @@
 <script lang="ts">
   import { Card } from "$lib/components/ui/card/index.js";
-  import { Button } from "$lib/components/ui/button/index.js";
-  import type { Checklist, Pane } from "../checklist.svelte";
+  import { Tabs } from "bits-ui";
+  import { Button, buttonVariants } from "$lib/components/ui/button/index.js";
+  import type { Checklist } from "../checklist.svelte";
+  import { runPanes } from "../navigation";
   import Build from "./Build.svelte";
   import Icon from "./Icon.svelte";
   import Keepsakes from "./Keepsakes.svelte";
   import Room from "./Room.svelte";
 
   let { model }: { model: Checklist } = $props();
-  const panes = [
-    { id: "run-rewards", label: "Sala e recompensas", icon: "DoorOpen" },
-    { id: "run-break", label: "Entre regiões", icon: "MapPin" },
-  ] satisfies { id: Pane; label: string; icon: string }[];
 </script>
 
-<div class="workspace" hidden={!model.inRun}>
+<Tabs.Root class="workspace" hidden={!model.inRun} value={model.pane}
+  onValueChange={value => {
+    if (value === runPanes.rewards.id || value === runPanes.regionBreak.id) model.pane = value;
+  }}>
   <div class="run-toolbar">
-    <div class="section-switch" role="group" aria-label="Painéis da tentativa">
-      {#each panes as { id, label, icon } (id)}
-        <Button
-          variant="outline"
-          type="button"
-          data-pane={id}
-          aria-controls={id}
-          aria-pressed={model.pane === id}
-          onclick={() => {
-            model.pane = id;
-          }}><Icon name={icon} />{label}</Button
-        >
+    <Tabs.List class="flex flex-wrap gap-[.35rem]" aria-label="Painéis da tentativa">
+      {#each Object.values(runPanes) as { id, label, icon } (id)}
+        <Tabs.Trigger value={id} data-pane={id}
+          class={[buttonVariants({ variant: "outline" }), "data-[state=active]:border-[var(--gold)] data-[state=active]:text-[var(--gold)]"]}>
+          <Icon name={icon} />{label}
+        </Tabs.Trigger>
       {/each}
-    </div>
+    </Tabs.List>
     <div class="page-actions">
       <Button
         variant="outline"
@@ -66,52 +61,33 @@
       onclick={() => model.undoRun()}>Desfazer</Button
     >
   </Card>
-  <div class="run-layout">
-    <!-- svelte-ignore a11y_no_noninteractive_tabindex (O painel é rolável pelo teclado.) -->
-    <div
-      class="run-column run-overview"
-      id="run-rewards"
-      role="region"
-      aria-label="Sala e recompensas"
-      tabindex="0"
-      hidden={model.pane !== "run-rewards"}
-    >
-      <div class="run-panels">
+  <div class="grid min-h-0 min-w-0 flex-1 grid-cols-1 grid-rows-1">
+    <Tabs.Content class="run-column run-overview" id={runPanes.rewards.id} value={runPanes.rewards.id}>
+      <div class="grid min-w-0 content-start gap-[.8rem]">
         <Room {model} />
       </div>
-      <div class="run-panels">
+      <div class="grid min-w-0 content-start gap-[.8rem]">
         <Build {model} />
       </div>
-    </div>
-    <!-- svelte-ignore a11y_no_noninteractive_tabindex (O painel é rolável pelo teclado.) -->
-    <div
-      class="run-column"
-      id="run-break"
-      role="region"
-      aria-label="Entre regiões"
-      tabindex="0"
-      hidden={model.pane !== "run-break"}
-    >
+    </Tabs.Content>
+    <Tabs.Content class="run-column" id={runPanes.regionBreak.id} value={runPanes.regionBreak.id}>
       <Keepsakes {model} />
-    </div>
+    </Tabs.Content>
   </div>
-</div>
+</Tabs.Root>
 
 <style lang="postcss">
   @reference "../../style.css";
 
-  .run-toolbar, .section-switch, .page-actions { @apply flex flex-wrap; gap: .35rem; }
+  .run-toolbar, .page-actions { @apply flex flex-wrap; gap: .35rem; }
   .run-toolbar { align-items: center; gap: .35rem .75rem; }
   .page-actions { justify-content: flex-end; margin-inline-start: auto; }
-  .section-switch :global([aria-pressed="true"]) { color: var(--gold); border-color: var(--gold); }
-  .run-layout { @apply grid flex-1 min-w-0 min-h-0; grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
-  .run-column { @apply grid min-w-0 min-h-0 overflow-auto overscroll-contain; align-content: start; gap: .8rem; padding: .2rem; scrollbar-gutter: stable; }
-  .run-overview { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); container-type: size; }
-  .run-panels { @apply grid min-w-0; align-content: start; gap: .8rem; }
-  .workspace :global(.reset-run) { @apply flex flex-wrap items-center justify-between gap-x-2.5 gap-y-1 border border-border px-3 py-2 text-sm; }
+  :global(.run-column) { @apply grid min-w-0 min-h-0 overflow-auto overscroll-contain; align-content: start; gap: .8rem; padding: .2rem; scrollbar-gutter: stable; }
+  :global(.run-overview) { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); container-type: size; }
+  :global(.workspace .reset-run) { @apply flex flex-wrap items-center justify-between gap-x-2.5 gap-y-1 border border-border px-3 py-2 text-sm; }
 
   @media (max-width: 780px) {
-    .run-overview { grid-template-columns: minmax(0, 1fr); }
+    :global(.run-overview) { grid-template-columns: minmax(0, 1fr); }
   }
 
   @media (max-width: 460px) {

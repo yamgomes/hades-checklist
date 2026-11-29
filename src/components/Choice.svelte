@@ -9,14 +9,7 @@
   let [name, icon, accent] = $derived(info);
 </script>
 
-<label class="door-choice" for={id} style:--god={accent}>
+<label class="flex cursor-pointer items-center gap-[.36rem] rounded-[.45rem] border border-border bg-secondary px-2 py-[.32rem] text-[.85rem] hover:border-(--god) has-data-checked:border-(--god) has-data-checked:bg-[color-mix(in_srgb,var(--god)_14%,var(--surface))]" for={id} style:--god={accent}>
   <Checkbox {id} {checked} onCheckedChange={change} />
-  <Icon name={icon} class="god-icon" /><span>{name}</span>
+  <Icon name={icon} class="text-[1.05rem] text-(--god)" /><span>{name}</span>
 </label>
-
-<style>
-  .door-choice { display: flex; align-items: center; gap: .36rem; padding: .32rem .5rem; font-size: .85rem; border-radius: .45rem; border: 1px solid var(--line); background: var(--surface); cursor: pointer; }
-  .door-choice:hover, .door-choice:has(:global([data-checked])) { border-color: var(--god); }
-  .door-choice:has(:global([data-checked])) { background: color-mix(in srgb, var(--god) 14%, var(--surface)); }
-  .door-choice :global(.god-icon) { font-size: 1.05rem; }
-</style>

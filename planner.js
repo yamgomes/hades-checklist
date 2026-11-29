@@ -1,4 +1,4 @@
-import { boons, conditions, gods, hammerUpgrades, keepsakeGods, setupOptions, sigilOfTheDead, weapons } from "./data.js";
+import { boons, conditions, gods, hammerUpgrades, keepsakeGods, setupOptions, sigilOfTheDead, weapons } from "./src/catalog/index.ts";
 
 export const byId = Object.fromEntries([...boons, ...hammerUpgrades].map(entry => [entry.id, entry]));
 export const nameOf = id => byId[id]?.name ?? conditions[id];

@@ -1,0 +1,15 @@
+<script lang="ts">
+  import type { Checklist } from "../../checklist.svelte";
+  import type { Reward } from "../../domain";
+  import { reward } from "../../progress";
+  import Offers from "../Offers.svelte";
+  import DialogFrame from "./DialogFrame.svelte";
+
+  let { model, encounter }: { model: Checklist; encounter: Reward } = $props();
+  let title = $derived((encounter === "Hammer" ? "Opções do " : "Opções de ") + reward(encounter)[0]);
+</script>
+
+<DialogFrame {title} initialFocus="offer-search" class="data-open:flex data-open:h-dvh data-open:max-h-dvh data-open:flex-col"
+  headerClass="mb-3 shrink-0" bodyClass="flex min-h-0 flex-1 flex-col">
+  <Offers {model} {encounter} close={() => { model.dialog = null; }} />
+</DialogFrame>

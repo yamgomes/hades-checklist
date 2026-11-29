@@ -21,6 +21,7 @@
   --color-destructive: var(--coral);
   --color-border: var(--line);
   --color-input: #654959;
+  --color-gold: var(--gold);
   --color-ring: var(--gold);
   --radius-sm: .35rem;
   --radius-md: .45rem;

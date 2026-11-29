@@ -2,7 +2,7 @@ import { defineConfig } from "vite";
 import { svelte } from "@sveltejs/vite-plugin-svelte";
 import tailwindcss from "@tailwindcss/vite";
 import { fileURLToPath } from "node:url";
-import { injectIconSprite } from "./icon-sprite.js";
+import { injectIconSprite } from "./icon-sprite.ts";
 
 const server = {
   host: "127.0.0.1",

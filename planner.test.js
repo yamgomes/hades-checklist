@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { boons, hammerUpgrades, sigilOfTheDead } from "./data.js";
+import { boons, hammerUpgrades, sigilOfTheDead } from "./src/catalog/index.ts";
 import { byId, canAppear, compareSigil, estimateOffer, goldLaurelTarget, olympianCall, recommendEquipment, targetChance } from "./planner.js";
 import { runPlanningTask } from "./planner-tasks.js";
 

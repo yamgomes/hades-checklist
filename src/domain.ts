@@ -22,6 +22,8 @@ interface Entry {
 }
 
 export interface Boon extends Entry {
+  sellable?: boolean;
+  consumable?: boolean;
   type: "normal" | "legendary" | "duo";
   gods: God[];
 }

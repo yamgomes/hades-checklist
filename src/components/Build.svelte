@@ -1,14 +1,13 @@
 <script lang="ts">
   import { Card } from "$lib/components/ui/card/index.js";
   import { Button } from "$lib/components/ui/button/index.js";
-  import { Input } from "$lib/components/ui/input/index.js";
   import { Checkbox } from "$lib/components/ui/checkbox/index.js";
-  import { boons, hammerUpgrades, sigilOfTheDead } from "../../data.js";
-  import { blockedBySigil, byId, comparePurgePriority, rankPurges } from "../../planner.js";
+  import { sigilOfTheDead } from "../catalog/index.ts";
+  import { byId, comparePurgePriority, rankPurges } from "../../planner.js";
   import type { Checklist } from "../checklist.svelte";
   import type { Collectible, Purge } from "../domain";
-  import { byName, godNames, matches, summarize } from "../progress";
-  import Badge from "./Badge.svelte";
+  import { byName, summarize } from "../progress";
+  import RewardSearch from "./RewardSearch.svelte";
   import Icon from "./Icon.svelte";
 
   let { model }: { model: Checklist } = $props();
@@ -20,11 +19,6 @@
   let leaders = $derived(recommendation ? candidates.filter(item => recommendation && comparePurgePriority(item, recommendation) === 0) : []);
   let suggestions = $derived(new Map(leaders.map(item => [item.boon.id, item])));
   let active = $derived(model.progress.run.map(id => byId[id]).filter((entry): entry is Collectible => Boolean(entry)).sort(byName));
-  let entries = $derived([...boons, ...hammerUpgrades.filter(entry => entry.weapon === model.progress.weapon)]);
-  let results = $derived(model.runSearch.trim()
-    ? entries.filter(entry => !model.progress.run.includes(entry.id) && !blockedBySigil(entry, model.held) &&
-      matches(entry, model.runSearch)).slice(0, 12) : []);
-
   function impact({ affected, activeDependencies }: Purge) {
     return (affected.length ? "Dificulta conseguir " + summarize(affected) + "."
       : "Preserva os pré-requisitos das bênçãos que faltam na checklist.") +
@@ -56,7 +50,7 @@
       {leaders.length ? "Sugestão de venda: " + leaders.map(({ boon }) => boon.name).join(", ") : ""}
     </p>
   {/if}
-  <div class="active-list" class:show-purge={ranked.length > 0}>
+  <div class="mt-2 mb-4 grid grid-cols-1 gap-x-[.6rem] gap-y-[.4rem] @min-[27rem]:grid-cols-2" class:show-purge={ranked.length > 0}>
     {#if model.hasSigil}
       <div class="active-reward">
         <span class="active-call rounded-lg border border-border bg-secondary px-2.5 py-1.5 text-sm">Hades’ Aid · Chamado</span>
@@ -91,35 +85,19 @@
       {/if}
     {/each}
   </div>
-  <label class="text-sm" for="run-search">Adicionar bênção ou melhoria do martelo</label>
-  <Input type="search" id="run-search" class="mt-1" placeholder="Buscar pelo nome" bind:value={model.runSearch} />
-  <div class="option-list run-results">
-    {#each results as entry (entry.id)}
-      <Button variant="outline" class="option token" type="button" data-run-toggle={entry.id} onclick={() => model.toggleActive(entry)}>
-        <span>{entry.name}<small>{godNames(entry)}</small></span><Badge type={entry.type} />
-      </Button>
-    {:else}
-      {#if model.runSearch.trim()}<p class="empty">Nenhuma recompensa disponível com esse nome.</p>{/if}
-    {/each}
-  </div>
+  <RewardSearch {model} />
 </Card>
 <style lang="postcss">
   @reference "../../style.css";
 
-  .run-results :global(button.option) { @apply mb-1 flex items-center justify-between; }
   :global(.active-rewards) { container-type: inline-size; }
-  .active-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: .4rem .6rem; margin: .5rem 0 1rem; }
-  @container (min-width: 27rem) {
-    .active-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  }
 
   .active-reward { display: grid; grid-template-columns: 0 minmax(0, 1fr) 0; }
   .show-purge .active-reward { grid-template-columns: 1.9rem minmax(0, 1fr) 2.25rem; }
-  .active-reward :global(.token), .run-results :global(.token) { @apply h-auto px-2.5 py-1.5 whitespace-normal; }
+  .active-reward :global(.token) { @apply h-auto px-2.5 py-1.5 whitespace-normal; }
   .active-reward :global(.token), .active-call { grid-column: 2; min-width: 0; overflow-wrap: anywhere; }
   .active-reward :global(.token) { @apply justify-between text-left; }
   .active-reward :global(.token .icon) { color: var(--coral); }
-  :global(.token) small { @apply block text-muted-foreground font-normal; margin-top: .1rem; font-size: .8rem; }
   .active-reward :global(.purge-checkbox) { grid-column: 1; @apply ml-1 size-5 self-center after:-inset-x-1; }
   .purge-suggestion :global(.token) { @apply rounded-l-lg rounded-r-none; border-color: #806344; }
   .active-reward :global(.purge-info) { grid-column: 3; @apply grid place-items-center rounded-l-none rounded-r-lg px-2 py-1; border: 1px solid #806344; border-left: 0; color: var(--gold); background: #403029; }

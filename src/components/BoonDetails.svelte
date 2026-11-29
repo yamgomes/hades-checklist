@@ -17,27 +17,31 @@
   }));
 </script>
 
-<p class="detail-meta">{godNames(entry)} <Badge type={entry.type} /></p>
+<p class="mb-[.9rem] text-muted-foreground [&_[data-slot=badge]]:ml-1">{godNames(entry)} <Badge type={entry.type} /></p>
 <h3>Pré-requisitos</h3>
 {#if groups.length}
-  <ul class="requirements">
+  <ul class="my-[.55rem] grid list-none gap-[.7rem] p-0">
     {#each groups as group}
       <li>
-        <strong>{group.missing ? "Falta escolher " + group.missing : "Cumprido"} · {group.count} {group.choices.length === 1 ? "requisito" : "entre as opções"}</strong>
-        <div>
+        <strong class="text-[.9rem] font-[650]">{group.missing ? "Falta escolher " + group.missing : "Cumprido"} · {group.count} {group.choices.length === 1 ? "requisito" : "entre as opções"}</strong>
+        <div class="mt-[.3rem] flex flex-wrap gap-[.3rem]">
           {#each group.choices as id (id)}
-            <span class="requirement" class:met={model.held.has(id)}>{nameOf(id) ?? id}{#if model.held.has(id)}<Icon name="Check" />{/if}</span>
+            {@const met = model.held.has(id)}
+            <span class={["rounded-[.4rem] border px-[.45rem] py-[.15rem] text-[.86rem]",
+              met ? "border-[#597761] bg-[#283932] text-(--green)" : "border-border text-muted-foreground"]}>
+              {nameOf(id) ?? id}{#if met}<Icon name="Check" class="ml-[.26rem]" />{/if}
+            </span>
           {/each}
         </div>
       </li>
     {/each}
   </ul>
 {:else}<p class="text-muted-foreground">Sem pré-requisitos de bênçãos ou talentos.</p>{/if}
-{#if conflicts.length}<p class="conflicts">Incompatível com {conflicts.map(nameOf).join(", ")}.</p>{/if}
+{#if conflicts.length}<p class="my-[.7rem] text-primary">Incompatível com {conflicts.map(nameOf).join(", ")}.</p>{/if}
 {#if entry.type === "hammer" && entry.blocks.length}<p class="text-muted-foreground">Não combina com {entry.blocks.map(nameOf).join(", ")}.</p>{/if}
 {#if entry.note}<p class="text-muted-foreground">{entry.note}</p>{/if}
 {#each locations as group (group.heading)}
-  <p class="location-note"><strong>{group.heading}</strong> · {group.place} · {group.fields.map(field => field.label).join(" e ")}</p>
+  <p class="mt-[.65rem] text-[.9rem] text-gold"><strong>{group.heading}</strong> · {group.place} · {group.fields.map(field => field.label).join(" e ")}</p>
 {/each}
 {#if model.inRun}
   <div class="dialog-actions">
@@ -46,16 +50,3 @@
       onclick={() => model.toggleActive(entry, false)}>{model.progress.run.includes(entry.id) ? "Retirar da tentativa" : "Marcar na tentativa"}</Button>
   </div>
 {/if}
-
-<style>
-  .location-note { color: var(--gold); font-size: .9rem; margin-top: .65rem; }
-  .detail-meta { color: var(--muted); margin-bottom: .9rem; }
-  .detail-meta :global([data-slot="badge"]) { margin-left: .25rem; }
-  .requirements { margin: .55rem 0; padding: 0; list-style: none; display: grid; gap: .7rem; }
-  .requirements strong { font-size: .9rem; font-weight: 650; }
-  .requirements li div { display: flex; flex-wrap: wrap; gap: .3rem; margin-top: .3rem; }
-  .requirement { padding: .15rem .45rem; border: 1px solid var(--line); border-radius: .4rem; color: var(--muted); font-size: .86rem; }
-  .requirement.met { border-color: #597761; color: var(--green); background: #283932; }
-  .requirement :global(.icon) { margin-left: .26rem; }
-  .conflicts { margin: .7rem 0; color: var(--coral); }
-</style>

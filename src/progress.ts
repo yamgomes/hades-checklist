@@ -1,4 +1,4 @@
-import { boons, conditions, gods, hammerUpgrades, keepsakeGods, setupOptions, sigilOfTheDead, weapons } from "../data.js";
+import { boons, conditions, gods, hammerUpgrades, keepsakeGods, setupOptions, sigilOfTheDead, weapons } from "./catalog/index.ts";
 import { byId, olympianCall } from "../planner.js";
 import type { Collectible, God, Progress, Reward, RewardInfo, Setting, ShopOffer, Weapon } from "./domain";
 

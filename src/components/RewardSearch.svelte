@@ -1,0 +1,36 @@
+<script lang="ts">
+  import * as Command from "$lib/components/ui/command/index.js";
+  import { boons, hammerUpgrades } from "../catalog/index.ts";
+  import { blockedBySigil } from "../../planner.js";
+  import type { Checklist } from "../checklist.svelte";
+  import { godNames, matches } from "../progress";
+  import Badge from "./Badge.svelte";
+
+  let { model }: { model: Checklist } = $props();
+  const label = "Adicionar bênção ou melhoria do martelo";
+  let entries = $derived([...boons, ...hammerUpgrades.filter(entry => entry.weapon === model.progress.weapon)]);
+  let results = $derived(model.runSearch.trim()
+    ? entries.filter(entry => !model.progress.run.includes(entry.id) && !blockedBySigil(entry, model.held) &&
+      matches(entry, model.runSearch)).slice(0, 12) : []);
+</script>
+
+<label for="run-search" class="text-sm">{label}</label>
+<Command.Root {label} shouldFilter={false} class="mt-1 h-auto bg-transparent p-0.5">
+  <Command.Input id="run-search" placeholder="Buscar pelo nome" bind:value={model.runSearch} />
+  <Command.List aria-label="Recompensas disponíveis" class="max-h-60">
+    <Command.Viewport>
+      {#each results as entry (entry.id)}
+        <Command.Item value={entry.id} data-run-toggle={entry.id}
+          class="justify-between data-selected:bg-accent"
+          onSelect={() => model.toggleActive(entry)}>
+          <span>{entry.name}<small class="block text-muted-foreground">{godNames(entry)}</small></span>
+          <Badge type={entry.type} />
+        </Command.Item>
+      {:else}
+        {#if model.runSearch.trim()}
+          <Command.Empty forceMount>Nenhuma recompensa disponível com esse nome.</Command.Empty>
+        {/if}
+      {/each}
+    </Command.Viewport>
+  </Command.List>
+</Command.Root>

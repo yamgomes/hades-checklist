@@ -2,14 +2,14 @@
   import { Card } from "$lib/components/ui/card/index.js";
   import { Button } from "$lib/components/ui/button/index.js";
   import { NativeSelect } from "$lib/components/ui/native-select/index.js";
-  import { boons } from "../../data.js";
+  import { boons } from "../catalog/index.ts";
   import { blockedBySigil, groupPicksByPriority, nameOf, targetChance } from "../../planner.js";
   import { focus, type Checklist } from "../checklist.svelte";
   import type { God, TaskResult } from "../domain";
   import { startPlanning, type PanelResult } from "../planning";
-  import { aspectOptions, byName, equipmentName, godIds, percent, reward, rewardIds, weaponIds } from "../progress";
+  import { byName, godIds, percent, reward } from "../progress";
   import ForecastStats from "./ForecastStats.svelte";
-  import Icon from "./Icon.svelte";
+  import EncounterHeader from "./EncounterHeader.svelte";
   import PickCard from "./PickCard.svelte";
   import PlanningStatus from "./PlanningStatus.svelte";
 
@@ -67,53 +67,7 @@
 </script>
 
 <Card as="section" class="encounter" aria-labelledby="encounter-heading" hidden={!visible}>
-  <header class="room-heading encounter-navigation">
-    <Button variant="link" size="sm" type="button" onclick={() => model.backToRoom()}>{model.inShop ? "Voltar às ofertas" : "Voltar às portas"}</Button>
-    {#if !model.inShop}
-      <fieldset class="encounter-sources">
-        <legend>Recompensa do encontro</legend>
-        <div class="mt-1 flex flex-wrap gap-1">
-          {#each rewardIds as id (id)}
-            <label class="choice-button">
-              <input
-                id={"encounter-source-" + id}
-                type="radio"
-                name="encounter-source"
-                value={id}
-                checked={model.selectedReward === id}
-                onchange={() => model.enterEncounter(id)}
-              />
-              {reward(id)[0]}
-            </label>
-          {/each}
-        </div>
-      </fieldset>
-    {/if}
-  </header>
-  {#if encounter}
-    {@const [name, icon, accent] = reward(encounter)}
-    <div class="encounter-heading">
-      <div class="encounter-id">
-        <span class="god-emblem" aria-hidden="true" style:--god={accent}><Icon name={icon} /></span>
-        <div><p class="eyebrow">{model.inShop ? "Recompensa comprada" : "Encontro atual"}</p><h2 id="encounter-heading" tabindex="-1">{name}</h2></div>
-      </div>
-      <Button variant="outline" type="button" id="open-offers" hidden={isHammer && !model.progress.weapon}
-        onclick={() => { model.dialog = { kind: "offers" }; }}>Informar opções da tela</Button>
-    </div>
-  {/if}
-  <div class="hammer-setup" hidden={!isHammer}>
-    <label>Arma equipada
-      <NativeSelect id="hammer-weapon" value={model.progress.weapon} onchange={event => model.setSetting("weapon", event.currentTarget.value)}>
-        <option value="">Selecione a arma</option>
-        {#each weaponIds as id (id)}<option value={id}>{equipmentName(id)}</option>{/each}
-      </NativeSelect>
-    </label>
-    <label>Weapon Aspect
-      <NativeSelect value={model.progress.aspect} onchange={event => model.setSetting("aspect", event.currentTarget.value)}>
-        {#each aspectOptions(model.progress.weapon) as id (id)}<option value={id}>{equipmentName(id)}</option>{/each}
-      </NativeSelect>
-    </label>
-  </div>
+  <EncounterHeader {model} />
   <details class="offer-forecast" bind:open={forecastOpen} hidden={isHammer}>
     <summary>Testar uma divindade específica <span class="text-muted-foreground">(opcional)</span></summary>
     <div class="forecast-controls">
@@ -130,7 +84,7 @@
         {#if chosenTarget}<br>{nameOf(chosenTarget)} · <strong>{percent.format(targetChance(forecast, chosenTarget))}</strong>{/if}
       {/if}
     </div>
-    <div class="forecast-settings" hidden={!forecastGod}>
+    <div class="mt-[.45rem] text-[.83rem] [&_p]:mt-[.45rem]" hidden={!forecastGod}>
       <div class="settings">
         <label>Bênção-alvo
           <NativeSelect bind:value={target} onchange={() => { list.scrollTop = 0; }}>
@@ -153,15 +107,19 @@
       <p class="text-muted-foreground">Conte Yarn of Ariadne, Refreshing Nectar e Favor de Caos já ativo que valham para a próxima oferta. Ajuste o Espelho e o Pacto em Configuração da tentativa.</p>
     </div>
   </details>
-  <div class="recommendation-heading">
+  <div class="flex items-center justify-between gap-4">
     <h3 id="rank-heading">Lista de prioridade</h3>
     <Button variant="link" size="sm" type="button" hidden={!model.offered.length} onclick={clearOffers}>Limpar opções</Button>
   </div>
-  <p class="mt-1 mb-2 text-sm text-muted-foreground">{isHammer
-    ? model.progress.weapon ? "Priorize melhorias faltantes que preservam outras opções para esta tentativa."
-      : "Selecione sua arma para consultar as melhorias do martelo."
-    : model.offered.length ? "Compare o avanço na coleção, os pré-requisitos e o efeito de cada escolha nos espaços ocupados."
-      : "Informe as opções do jogo para restringir a comparação."}
+  <p class="mt-1 mb-2 text-sm text-muted-foreground">{#if isHammer && !model.progress.weapon}
+      Selecione sua arma para consultar as melhorias do martelo.
+    {:else if isHammer}
+      Priorize melhorias faltantes que preservam outras opções para esta tentativa.
+    {:else if model.offered.length}
+      Compare o avanço na coleção, os pré-requisitos e o efeito de cada escolha nos espaços ocupados.
+    {:else}
+      Informe as opções do jogo para restringir a comparação.
+    {/if}
     {#if !isHammer && !nextGod}
       A prioridade já considera como cada escolha afeta futuras ofertas olímpicas.
     {/if}
@@ -196,19 +154,13 @@
   @reference "../../style.css";
 
   :global(.encounter) { @apply min-w-0 border border-border; padding: clamp(.65rem, 1.2vw, 1rem); }
-  .encounter-heading, .recommendation-heading { @apply flex items-center justify-between gap-4; }
-  .encounter-heading { flex-wrap: wrap; gap: .45rem .75rem; padding-bottom: .65rem; margin-bottom: .65rem; border-bottom: 1px solid var(--line); }
-  .encounter-id { @apply flex items-center; gap: .85rem; }
-  .encounter-id h2 { margin-top: .17rem; }
-  .god-emblem { @apply grid place-items-center aspect-square flex-none; width: 2.6rem; color: var(--god); border: 1px solid color-mix(in srgb, var(--god) 38%, transparent); border-radius: .65rem; background: color-mix(in srgb, var(--god) 12%, var(--panel)); font-size: 1.25rem; }
+
   .offer-forecast { @apply mb-2.5 rounded-lg border border-border px-2.5 py-2; background: #2b222c; }
   .offer-forecast summary { color: var(--coral); cursor: pointer; font-size: .83rem; }
   .offer-forecast[open] summary { margin-bottom: .45rem; }
   .forecast-controls { @apply flex items-center flex-wrap; gap: .25rem .55rem; font-size: .83rem; }
   .forecast-controls > :global([data-slot="native-select-wrapper"]) { flex: 1 1 7.5rem; width: auto; }
   .offer-forecast :global(strong) { color: var(--green); }
-  .forecast-settings { margin-top: .45rem; font-size: .83rem; }
-  .forecast-settings p { margin-top: .45rem; }
   .recommendations { @apply grid gap-3; align-content: start; }
   .recommendations :global(.priority-group) { background: #2b222c; border: 1px solid #4f3b4b; border-radius: .7rem; }
   .recommendations :global(.priority-group.leading) { border-color: #aa6f70; }
@@ -217,9 +169,5 @@
   .priority-group-heading h4 { font: 650 1rem "Segoe UI", system-ui, sans-serif; }
   .priority-group-heading span { font-size: .85rem; }
   .priority-entries > :global(.pick + .pick) { border-top: 1px solid var(--line); }
-  .hammer-setup { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); gap: .6rem; margin-bottom: .85rem; }
-  .hammer-setup label { font-size: .88rem; }
-  .encounter-navigation { border-bottom: 1px solid var(--line); margin-bottom: .65rem; padding-bottom: .65rem; }
-  .encounter-sources { @apply w-full min-w-0; }
-  .encounter-sources legend { font-size: .85rem; }
+
 </style>

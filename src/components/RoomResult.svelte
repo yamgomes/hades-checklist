@@ -20,14 +20,14 @@
 <Card as="article" class={["door-result", { best: Boolean(priority) }]} style={"--god: " + accent}>
   <div class="door-name"><Icon name={icon} class="god-icon" />
     <h3>{name}</h3>
-    {#if priority}<span class="priority"><Icon name="Sparkles" /> {priority}</span>{/if}
+    {#if priority}<span class="text-[.78rem] font-bold text-primary"><Icon name="Sparkles" /> {priority}</span>{/if}
   </div>
   <p class="text-muted-foreground">
     {#if room.forecast}Estimativa · <ForecastStats forecast={room.forecast} />
     {:else}{availability}{/if}
   </p>
   {#if best && (best.score ?? 0) > 0}
-    <ul class="reasons"><Reason label="Libera" entries={best.unlocks} /><Reason label="Aproxima" entries={best.advances} /></ul>
+    <ul class="reasons empty:hidden!"><Reason label="Libera" entries={best.unlocks} /><Reason label="Aproxima" entries={best.advances} /></ul>
   {/if}
   <Button variant="outline" type="button" onclick={choose} data-buy={shop ? room.god : undefined}
     data-room-god={shop ? undefined : room.god}>
@@ -36,7 +36,5 @@
 </Card>
 
 <style>
-  .priority { font-size: .78rem; color: var(--coral); font-weight: 700; }
   :global(.door-result.best):has(.door-name) { border-color: color-mix(in srgb, var(--god) 65%, var(--line)); }
-  .reasons:empty { display: none; }
 </style>
