@@ -28,25 +28,25 @@
   );
 </script>
 
-<p class="mb-[.9rem] text-muted-foreground **:data-[slot=badge]:ml-1">
+<p class="mb-4 text-muted-foreground **:data-[slot=badge]:ml-1">
   {godNames(entry)}
   <Badge type={entry.type} />
 </p>
 <h3>{t("boonDetails.requirements")}</h3>
 {#if groups.length}
-  <ul class="my-[.55rem] grid list-none gap-[.7rem] p-0">
+  <ul class="my-2 grid list-none gap-3 p-0">
     {#each groups as group (group.choices)}
       <li>
-        <strong class="text-[.9rem] font-[650]"
+        <strong class="text-sm font-[650]"
           >{group.missing ? t("boonDetails.remainingRequirements", { count: group.missing }) : t("boonDetails.met")} · {group.count}
           {group.choices.length === 1 ? t("boonDetails.required") : t("boonDetails.fromTheOptions")}</strong
         >
-        <div class="mt-[.3rem] flex flex-wrap gap-[.3rem]">
+        <div class="mt-1 flex flex-wrap gap-1">
           {#each group.choices as id (id)}
             {@const met = model.held.has(id)}
             <span
               class={[
-                "rounded-[.4rem] border px-[.45rem] py-[.15rem] text-[.86rem]",
+                "rounded-sm border px-2 py-0.5 text-sm",
                 met
                   ? "border-[#597761] bg-[#283932] text-(--green)"
                   : "border-border text-muted-foreground",
@@ -54,7 +54,7 @@
             >
               {nameOf(id) ?? id}{#if met}<Icon
                   name="Check"
-                  class="ml-[.26rem]"
+                  class="ml-1"
                 />{/if}
             </span>
           {/each}
@@ -65,7 +65,7 @@
 {:else}<p class="text-muted-foreground">
     {t("boonDetails.noBoonOrTalentRequirements")}
   </p>{/if}
-{#if conflicts.length}<p class="my-[.7rem] text-primary">
+{#if conflicts.length}<p class="my-3 text-primary">
     {t("boonDetails.incompatibleWith")} {conflicts.map(nameOf).join(", ")}.
   </p>{/if}
 {#if entry.type === "hammer" && entry.blocks.length}<p
@@ -73,9 +73,9 @@
   >
     {t("boonDetails.cannotBeCombinedWith")} {entry.blocks.map(nameOf).join(", ")}.
   </p>{/if}
-{#if entry.note}<p class="text-muted-foreground">{t(entry.note)}</p>{/if}
+{#if entry.note}<p class="font-prose text-muted-foreground">{t(entry.note)}</p>{/if}
 {#each locations as group (group.heading)}
-  <p class="mt-[.65rem] text-[.9rem] text-gold">
+  <p class="mt-3 text-sm text-gold">
     <strong>{t(group.heading)}</strong> · {t(group.place)} · {group.fields
       .map((field) => t(field.label))
       .join(" e ")}

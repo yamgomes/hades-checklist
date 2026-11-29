@@ -29,11 +29,13 @@
 >
   {#each choices as value (value)}
     <label
-      class="choice-button"
+      data-slot="radio-choice"
+      class="relative inline-flex cursor-pointer items-center gap-1 rounded-sm border border-border px-2 py-1 text-sm text-muted-foreground has-checked:border-primary has-checked:bg-accent has-checked:text-foreground has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ring [&:hover]:border-primary"
       class:justify-center={columns}
       class:text-center={columns}
     >
       <input
+        class="absolute inset-0 m-0 size-full cursor-pointer opacity-0"
         id={name + "-" + value}
         type="radio"
         {name}

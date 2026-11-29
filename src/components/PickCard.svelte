@@ -1,10 +1,10 @@
 <script lang="ts">
-  import { t, formatPercent } from "../i18n";
   import { Button } from "$lib/components/ui/button/index.js";
   import { nameOf, targetChance } from "../../planner.ts";
   import { slotName } from "../catalog/display";
   import type { Checklist } from "../checklist.svelte";
   import type { Forecast, Pick } from "../domain";
+  import { formatPercent, t } from "../i18n";
   import Badge from "./Badge.svelte";
   import ForecastStats from "./ForecastStats.svelte";
   import Icon from "./Icon.svelte";
@@ -68,14 +68,16 @@
   }
 </script>
 
-<article class="pick">
-  <div class="grid min-w-0 gap-[.3rem]">
-    <div class="pick-top">
-      <h5>
+<article
+  class="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3 px-3 py-3 [@media(max-width:460px)]:grid-cols-1 [@media(max-width:460px)]:gap-2"
+>
+  <div class="grid min-w-0 gap-1">
+    <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+      <h5 class="m-0 font-heading text-xl leading-normal font-medium">
         <Button
           variant="link"
           size="sm"
-          class="title-button"
+          class="text-left [font:inherit] text-foreground"
           type="button"
           onclick={() => {
             model.dialog = { kind: "detail", entry: boon };
@@ -83,8 +85,7 @@
         >
       </h5>
       <Badge type={boon.type} />
-      <span
-        class={["text-[.86rem]", fresh ? "text-gold" : "text-muted-foreground"]}
+      <span class={["text-sm", fresh ? "text-gold" : "text-muted-foreground"]}
         >{fresh
           ? t("pickCard.missingFromCollection")
           : inRun
@@ -92,11 +93,17 @@
             : t("pickCard.alreadyCollected")}</span
       >
     </div>
-    {#if replaces}<p class="text-[.86rem] text-gold">
-        <Icon name="Repeat2" /> {t("pickCard.replacesBoon", { name: replaces.name, slot: slotName(boon.slot ?? "") })}
+    {#if replaces}<p class="text-sm text-gold">
+        <Icon name="Repeat2" />
+        {t("pickCard.replacesBoon", {
+          name: replaces.name,
+          slot: slotName(boon.slot ?? ""),
+        })}
       </p>
-    {:else if needsSwap.length}<p class="text-[.86rem] text-gold">
-        <strong class="mr-[.18rem]">{t("pickCard.occupies")} {slotName(boon.slot ?? "")}</strong>
+    {:else if needsSwap.length}<p class="text-sm text-gold">
+        <strong class="mr-0.5"
+          >{t("pickCard.occupies")} {slotName(boon.slot ?? "")}</strong
+        >
       </p>{/if}
     {#if unlocks.length || approaching.length || blocked.length || delays.length || needsSwap.length}
       <ul class="reasons">
@@ -107,23 +114,32 @@
           label={t("pickCard.delaysBoons", { count: delays.length })}
           entries={delays}
         />
-        <Reason label={t("pickCard.mayRequireSwappingToPursue")} entries={needsSwap} />
+        <Reason
+          label={t("pickCard.mayRequireSwappingToPursue")}
+          entries={needsSwap}
+        />
       </ul>
-    {:else if !fresh}<p class="text-[.86rem] text-muted-foreground">
+    {:else if !fresh}<p class="text-sm text-muted-foreground">
         {t("pickCard.theActiveRewardsDoNotAdvance")}
       </p>{/if}
     {#if showFutureOffer && futureOffer}
-      <p class="pick-forecast">
+      <p class="border-t border-border pt-1 text-sm [&_strong]:text-(--green)">
         {t("pickCard.averagePerOlympianOfferAfterChoosing")}
-        <strong>{formatPercent(futureOffer.chance)}</strong> {t("pickCard.chanceOfAMissingBoon")}
+        <strong>{formatPercent(futureOffer.chance)}</strong>
+        {t("pickCard.chanceOfAMissingBoon")}
         {#if futureOffer.specialChance}
-          · <strong>{formatPercent(futureOffer.specialChance)}</strong> {t("pickCard.chanceOfAMissingLegendaryOr")}
+          · <strong>{formatPercent(futureOffer.specialChance)}</strong>
+          {t("pickCard.chanceOfAMissingLegendaryOr")}
         {/if}
       </p>
     {:else if forecast && nextOffer}
-      <div class="pick-forecast">
+      <div
+        class="border-t border-border pt-1 text-sm [&_strong]:text-(--green)"
+      >
         <p>
-          <span class="text-muted-foreground">{t("pickCard.ifYouPickThis")}</span>
+          <span class="text-muted-foreground"
+            >{t("pickCard.ifYouPickThis")}</span
+          >
           <ForecastStats
             forecast={nextOffer}
             showCore={forecast.coreChance > 0 || nextOffer.coreChance > 0}
@@ -139,9 +155,9 @@
             <summary class="cursor-pointer text-primary"
               >{t("pickCard.chancesByCoreBoon")}</summary
             >
-            <ul class="mt-1 list-disc pl-[1.15rem]">
+            <ul class="mt-1 list-disc pl-5">
               {#each changed as entry (entry.id)}
-                <li class="mb-[.2rem]">
+                <li class="mb-1">
                   {entry.name} · {formatPercent(
                     targetChance(forecast, entry.id),
                   )}
@@ -166,48 +182,3 @@
     >{inRun ? t("pickCard.confirmChoice") : t("pickCard.iPickedThis")}</Button
   >
 </article>
-
-<style>
-  .pick-forecast {
-    font-size: 0.83rem;
-  }
-  .pick-forecast :global(strong) {
-    color: var(--green);
-  }
-  .pick-forecast {
-    padding-top: 0.35rem;
-    border-top: 1px solid var(--line);
-  }
-  .pick {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: start;
-    gap: 0.75rem;
-    padding: 0.75rem 0.85rem;
-  }
-  .pick-top {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.25rem 0.55rem;
-    align-items: center;
-  }
-  .pick-top h5 {
-    margin: 0;
-    font: 500 1.25rem var(--serif);
-  }
-  .pick-top :global(.title-button) {
-    color: var(--text);
-    font: inherit;
-    text-align: left;
-  }
-
-  @media (max-width: 460px) {
-    .pick {
-      grid-template-columns: 1fr;
-      gap: 0.45rem;
-    }
-    .pick :global(.pick-button) {
-      justify-self: start;
-    }
-  }
-</style>

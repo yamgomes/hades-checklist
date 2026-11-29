@@ -29,13 +29,13 @@
   } = $props();
 </script>
 
-<details class="offer-forecast" bind:open={filter.open} hidden={isHammer}>
-  <summary
+<details class="mb-2.5 rounded-lg border border-border bg-[#2b222c] px-2.5 py-2 open:[&>summary]:mb-2 [&_strong]:[color:var(--green)]" bind:open={filter.open} hidden={isHammer}>
+  <summary class="cursor-pointer text-sm text-primary"
     >{t("forecastControls.testASpecificGod")} <span class="text-muted-foreground"
       >{t("forecastControls.optional")}</span
     ></summary
   >
-  <div class="forecast-controls">
+  <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm [&>[data-slot=native-select-wrapper]]:w-auto [&>[data-slot=native-select-wrapper]]:flex-[1_1_7.5rem]">
     <label for="forecast-god">{t("forecastControls.godToSimulate")}</label>
     <NativeSelect
       id="forecast-god"
@@ -59,7 +59,7 @@
         >{/if}
     {/if}
   </div>
-  <div class="mt-[.45rem] text-[.83rem]" hidden={!filter.god}>
+  <div class="mt-2 text-sm" hidden={!filter.god}>
     <div class="settings">
       <label
         >{t("forecastControls.targetBoon")}
@@ -81,31 +81,3 @@
     </div>
   </div>
 </details>
-
-<style lang="postcss">
-  @reference "../../style.css";
-  .offer-forecast {
-    @apply mb-2.5 rounded-lg border border-border px-2.5 py-2;
-    background: #2b222c;
-  }
-  .offer-forecast summary {
-    color: var(--coral);
-    cursor: pointer;
-    font-size: 0.83rem;
-  }
-  .offer-forecast[open] summary {
-    margin-bottom: 0.45rem;
-  }
-  .forecast-controls {
-    @apply flex items-center flex-wrap;
-    gap: 0.25rem 0.55rem;
-    font-size: 0.83rem;
-  }
-  .forecast-controls > :global([data-slot="native-select-wrapper"]) {
-    flex: 1 1 7.5rem;
-    width: auto;
-  }
-  .offer-forecast :global(strong) {
-    color: var(--green);
-  }
-</style>

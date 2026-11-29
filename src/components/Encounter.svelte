@@ -108,7 +108,7 @@
 
 <Card
   as="section"
-  class="encounter"
+  class="min-w-0 border border-border p-[clamp(.65rem,1.2vw,1rem)]"
   aria-labelledby="encounter-heading"
   hidden={!visible}
 >
@@ -153,7 +153,7 @@
   </p>
   <!-- svelte-ignore a11y_no_noninteractive_tabindex (A lista é rolável pelo teclado.) -->
   <div
-    class="recommendations"
+    class="grid content-start gap-3"
     role="region"
     aria-labelledby="rank-heading"
     tabindex="0"
@@ -165,20 +165,27 @@
       <PlanningStatus status={result.status} />
       {#if result.status === "ready"}
         {#each groups as group, index (group[0]?.boon.id)}
+          {@const highlighted = index === 0 && leading}
           <Card
             as="section"
-            class={["priority-group pt-0", { leading: index === 0 && leading }]}
+            class={[
+              "rounded-lg border bg-[#2b222c] pt-0",
+              highlighted ? "border-[#aa6f70]" : "border-[#4f3b4b]",
+            ]}
             aria-labelledby={"priority-heading-" + (index + 1)}
           >
-            <header class="priority-group-heading">
-              <h4 id={"priority-heading-" + (index + 1)}>
+            <header class={[
+              "flex flex-wrap items-baseline gap-x-3 gap-y-1 border-b border-border px-3 py-3",
+              highlighted && "rounded-t-lg bg-[#3d2932]",
+            ]}>
+              <h4 class="text-base! leading-normal! font-bold!" id={"priority-heading-" + (index + 1)}>
                 {t("encounter.priority")} {index + 1}
               </h4>
-              {#if group.length > 1}<span class="text-muted-foreground"
+              {#if group.length > 1}<span class="text-sm text-muted-foreground"
                   >{group.length} {t("encounter.tiedOptions")}</span
                 >{/if}
             </header>
-            <div class="priority-entries">
+            <div class="divide-y divide-border">
               {#each group as pick (pick.boon.id)}
                 <PickCard
                   {model}
@@ -186,7 +193,7 @@
                   {forecast}
                   {showFutureOffer}
                   target={chosenTarget}
-                  highlighted={index === 0 && leading}
+                  {highlighted}
                 />
               {/each}
             </div>
@@ -200,47 +207,3 @@
     {/if}
   </div>
 </Card>
-
-<style lang="postcss">
-  @reference "../../style.css";
-
-  :global(.encounter) {
-    @apply min-w-0 border border-border;
-    padding: clamp(0.65rem, 1.2vw, 1rem);
-  }
-
-  .recommendations {
-    @apply grid gap-3;
-    align-content: start;
-  }
-  .recommendations :global(.priority-group) {
-    background: #2b222c;
-    border: 1px solid #4f3b4b;
-    border-radius: 0.7rem;
-  }
-  .recommendations :global(.priority-group.leading) {
-    border-color: #aa6f70;
-  }
-  .priority-group-heading {
-    @apply flex items-baseline flex-wrap;
-    gap: 0.35rem 0.7rem;
-    padding: 0.65rem 0.85rem;
-    border-bottom: 1px solid var(--line);
-  }
-  .recommendations :global(.priority-group.leading .priority-group-heading) {
-    background: #3d2932;
-    border-radius: 0.65rem 0.65rem 0 0;
-  }
-  .priority-group-heading h4 {
-    font:
-      650 1rem "Segoe UI",
-      system-ui,
-      sans-serif;
-  }
-  .priority-group-heading span {
-    font-size: 0.85rem;
-  }
-  .priority-entries > :global(.pick + .pick) {
-    border-top: 1px solid var(--line);
-  }
-</style>

@@ -104,7 +104,7 @@
       {/if}
     </div>
     {#if shop.pending}
-      <div class="mt-[.8rem] grid justify-items-start gap-[.6rem]">
+      <div class="mt-3 grid justify-items-start gap-2">
         <p>
           {model.encounter
             ? t("shop.purchaseRecorded", { name: reward(model.encounter)[0] })
@@ -137,7 +137,7 @@
       </div>
     {/if}
   {/if}
-  <div class="mt-[.65rem] flex flex-wrap gap-2">
+  <div class="mt-3 flex flex-wrap gap-2">
     <Button
       variant="outline"
       type="button"

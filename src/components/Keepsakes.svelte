@@ -53,11 +53,11 @@
 
 <Card
   as="section"
-  class="run-panel keepsake-panel"
+  class="run-panel"
   aria-labelledby="keepsake-heading"
 >
   <h2 id="keepsake-heading">{t("keepsakes.swapKeepsake")}</h2>
-  <p class="text-gold" id="keepsake-current" tabindex="-1">
+  <p class="mt-2 text-sm text-gold" id="keepsake-current" tabindex="-1">
     {t("keepsakes.equippedInTheApp")} {equipmentName(current)}{keepsakeGods[
       current
     ] && spent.has(current)
@@ -71,13 +71,13 @@
     hidden={!keepsakeGods[current] || spent.has(current)}
     onclick={useGuarantee}>{t("keepsakes.markGuaranteeAsUsed")}</Button
   >
-  <h3 class="mt-[.85rem] text-[.95rem]">{t("keepsakes.suggestedSwaps")}</h3>
-  <div class="keepsake-swaps" aria-busy={result.status === "loading"}>
+  <h3 class="mt-3 text-base">{t("keepsakes.suggestedSwaps")}</h3>
+  <div class="mt-2.5 grid grid-cols-[repeat(auto-fit,minmax(min(100%,16rem),1fr))] gap-2" aria-busy={result.status === "loading"}>
     <PlanningStatus status={result.status} />
     {#if result.status === "ready"}
       {#each result.value.slice(0, 3) as { keepsake, god, best }, index (keepsake)}
         {#if best}
-          <Card as="article" class={["keepsake-swap", { best: index === 0 }]}>
+          <Card as="article" class={["rounded-lg border bg-secondary p-2.5 [&_h4]:text-base! [&_p]:my-1 [&_p]:text-sm", index === 0 ? "border-[#aa6f70]" : "border-border"]}>
             <h4>
               {equipmentName(keepsake)}
               <span class="text-muted-foreground">· {reward(god)[0]}</span>
@@ -134,18 +134,18 @@
       </Button>
     {/if}
   </section>
-  <details class="keepsake-help">
+  <details class="mt-3 [&>summary]:text-sm [&>summary]:font-semibold [&>summary]:[font-family:inherit]">
     <summary>{t("keepsakes.swapRules")}</summary>
     <p class="text-muted-foreground">
       {t("keepsakes.unlock")} <b>Keepsake Collection, Regional</b> {t("keepsakes.displayInstructions")}
     </p>
   </details>
-  <details class="keepsake-help" bind:open={historyOpen}>
+  <details class="mt-3 [&>summary]:text-sm [&>summary]:font-semibold [&>summary]:[font-family:inherit]" bind:open={historyOpen}>
     <summary>{t("keepsakes.usedGuaranteesOrRemovedKeepsakes")}</summary>
     <p class="my-1 text-sm text-muted-foreground">
       {t("keepsakes.markGuaranteeInstructions")}
     </p>
-    <div class="mt-[.55rem] grid gap-[.4rem] text-[.86rem]">
+    <div class="mt-2 grid gap-2 text-sm">
       {#each keepsakes as id (id)}
         <label class="check-control" for={"spent-" + id}
           ><Checkbox
@@ -159,35 +159,3 @@
     </div>
   </details>
 </Card>
-
-<style lang="postcss">
-  @reference "../../style.css";
-
-  .keepsake-swaps {
-    @apply mt-2.5 grid gap-2;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
-  }
-  :global(.keepsake-panel) > p {
-    font-size: 0.88rem;
-    margin-top: 0.55rem;
-  }
-  .keepsake-swaps :global(.keepsake-swap) {
-    @apply rounded-lg border border-border bg-secondary p-2.5;
-  }
-  .keepsake-swaps :global(.keepsake-swap.best) {
-    border-color: #aa6f70;
-  }
-  :global(.keepsake-swap) h4 {
-    font-size: 1rem;
-  }
-  :global(.keepsake-swap) p {
-    @apply my-1 text-sm;
-  }
-  .keepsake-help {
-    @apply mt-3;
-  }
-  .keepsake-help summary {
-    @apply text-sm font-semibold;
-    font-family: inherit;
-  }
-</style>

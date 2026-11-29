@@ -15,7 +15,7 @@
 {#each settings as group (group.heading)}
   <div class="mb-4 rounded-lg border border-border bg-secondary p-3 last:mb-0">
     <h3>{t(group.heading)}</h3>
-    <p class="mt-[.15rem] text-[.9rem] text-gold">{t(group.place)}</p>
+    <p class="mt-0.5 text-sm text-gold">{t(group.place)}</p>
     {#if group.instructions}<p class="mt-1.5 text-sm text-muted-foreground">
         {t(group.instructions)}
       </p>{/if}

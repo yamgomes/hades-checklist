@@ -24,9 +24,9 @@
   } = $props();
 </script>
 
-<fieldset class="mt-[.9rem] mb-[.7rem] min-w-0 border-0 p-0" {hidden}>
+<fieldset class="mt-4 mb-3 min-w-0 border-0 p-0" {hidden}>
   <legend class="p-0 font-[650] text-foreground">{legend}</legend>
-  <div {id} class="my-[.55rem] flex flex-wrap gap-[.4rem]">
+  <div {id} class="my-2 flex flex-wrap gap-2">
     {#each choices as value (value)}
       <Choice
         info={info(value)}

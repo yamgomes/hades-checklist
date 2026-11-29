@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { getLanguage, languageOptions, setLanguage, t } from "./i18n";
   import { Button } from "$lib/components/ui/button/index.js";
   import { NativeSelect } from "$lib/components/ui/native-select/index.js";
   import { onDestroy } from "svelte";
@@ -9,6 +8,7 @@
   import Icon from "./components/Icon.svelte";
   import Run from "./components/Run.svelte";
   import Sidebar from "./components/Sidebar.svelte";
+  import { getLanguage, languageOptions, setLanguage, t } from "./i18n";
   import { routes } from "./navigation";
 
   const model = new Checklist();
@@ -16,9 +16,9 @@
   onDestroy(() => model.dispose());
 
   $effect(() => {
-    document.querySelector('meta[name="description"]')?.setAttribute(
-      "content", t("app.description"),
-    );
+    document
+      .querySelector('meta[name="description"]')
+      ?.setAttribute("content", t("app.description"));
   });
 </script>
 
@@ -28,10 +28,18 @@
 
 <svelte:window onhashchange={() => model.onHashChange(true)} />
 
-<div class="layout" data-view={model.inRun ? "run" : "catalog"}>
+<div
+  class="grid h-dvh grid-cols-[13rem_minmax(0,1fr)] grid-rows-[minmax(0,1fr)] [@media(max-width:1000px)]:grid-cols-[11rem_minmax(0,1fr)] [@media(max-width:640px)]:grid-cols-[minmax(0,1fr)] [@media(max-width:640px)]:grid-rows-[auto_minmax(0,1fr)] data-[view=run]:grid-cols-[minmax(0,1fr)] data-[view=run]:grid-rows-[minmax(0,1fr)] [&[data-view=run]>aside]:hidden [&[data-view=run]_footer]:hidden"
+  data-view={model.inRun ? "run" : "catalog"}
+>
   <Sidebar {model} />
-  <main>
-    <nav class="workspace-nav" aria-label={t("app.areasOfTheCodex")}>
+  <main
+    class="mx-auto flex min-h-0 w-full max-w-432 flex-col gap-3 px-[clamp(.65rem,1.7vw,1.5rem)] pt-4 pb-2 [&>.workspace]:flex [&>.workspace]:min-h-0 [&>.workspace]:flex-1 [&>.workspace]:flex-col [&>.workspace]:gap-3 [@media(max-width:640px)]:gap-1 [@media(max-width:640px)]:px-2 [@media(max-width:640px)]:py-2 [@media(max-width:640px)]:[&>.workspace]:gap-2"
+  >
+    <nav
+      class="flex flex-wrap gap-1 border-b border-border pb-2 [&_a[aria-current=page]]:border-primary! [&_a[aria-current=page]]:bg-accent! [&_a[aria-current=page]]:text-primary!"
+      aria-label={t("app.areasOfTheCodex")}
+    >
       <Button
         variant="outline"
         id="back-home"
@@ -51,7 +59,7 @@
           aria-label={t("app.activeRewards")}>{model.progress.run.length}</span
         >
       </Button>
-      <div class="ml-auto flex flex-wrap items-center gap-[.35rem]">
+      <div class="ml-auto flex flex-wrap items-center gap-1">
         <Button
           variant="outline"
           type="button"
@@ -81,10 +89,9 @@
     </nav>
     <Catalog {model} />
     <Run {model} />
-    <footer
-      class="text-[.73rem] text-muted-foreground [@media(max-width:640px)]:text-[.66rem]"
-    >
-      {t("app.catalogNote")} <a
+    <footer class="text-xs text-muted-foreground">
+      {t("app.catalogNote")}
+      <a
         class="text-primary underline underline-offset-[.2em]"
         href="https://hades.wiki.gg/wiki/Hades:Boon_list"
         target="_blank"
@@ -101,76 +108,10 @@
   </main>
 </div>
 <Dialog {model} />
-<p class="toast" role="status" hidden={!model.notice}>
+<p
+  class="fixed right-5 bottom-5 z-2 max-w-[min(29rem,calc(100%-2.4rem))] rounded-lg border border-[#90666c] bg-[#392932] px-4 py-3 text-foreground shadow-[0_6px_24px_#0007]"
+  role="status"
+  hidden={!model.notice}
+>
   {model.notice}
 </p>
-
-<style lang="postcss">
-  @reference "../style.css";
-
-  .layout {
-    @apply grid h-dvh;
-    grid-template-columns: 13rem minmax(0, 1fr);
-    grid-template-rows: minmax(0, 1fr);
-  }
-  .layout[data-view="run"] {
-    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
-  }
-  .layout[data-view="run"] :global(.sidebar),
-  .layout[data-view="run"] footer {
-    display: none;
-  }
-  main {
-    @apply flex flex-col min-h-0 w-full;
-    gap: 0.65rem;
-    max-width: 108rem;
-    margin: 0 auto;
-    padding: 1rem clamp(0.65rem, 1.7vw, 1.5rem) 0.6rem;
-  }
-  main > :global(.workspace) {
-    @apply flex min-h-0 flex-1 flex-col gap-3;
-  }
-  .workspace-nav {
-    @apply flex flex-wrap;
-    gap: 0.35rem;
-    border-bottom: 1px solid var(--line);
-    padding-bottom: 0.55rem;
-  }
-  .workspace-nav :global(a[aria-current="page"]) {
-    border-color: var(--coral);
-    background: #402d3b;
-    color: var(--coral);
-  }
-  .toast {
-    @apply fixed text-foreground;
-    z-index: 2;
-    right: 1.2rem;
-    bottom: 1.2rem;
-    max-width: min(29rem, calc(100% - 2.4rem));
-    padding: 0.65rem 0.9rem;
-    border: 1px solid #90666c;
-    border-radius: 0.6rem;
-    background: #392932;
-    box-shadow: 0 6px 24px #0007;
-  }
-
-  @media (max-width: 1000px) {
-    .layout {
-      grid-template-columns: 11rem minmax(0, 1fr);
-    }
-  }
-
-  @media (max-width: 640px) {
-    .layout {
-      grid-template-columns: minmax(0, 1fr);
-      grid-template-rows: auto minmax(0, 1fr);
-    }
-    main {
-      gap: 0.3rem;
-      padding: 0.45rem 0.55rem;
-    }
-    main > :global(.workspace) {
-      @apply gap-2;
-    }
-  }
-</style>

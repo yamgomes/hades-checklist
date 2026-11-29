@@ -13,7 +13,7 @@
   let isHammer = $derived(encounter === "Hammer");
 </script>
 
-<header class="room-heading mb-[.65rem] border-b border-border pb-[.65rem]">
+<header class="room-heading mb-3 border-b border-border pb-3">
   <Button
     variant="link"
     size="sm"
@@ -23,7 +23,7 @@
   >
   {#if !model.inShop}
     <fieldset class="w-full min-w-0">
-      <legend class="mb-1 text-[.85rem]">{t("encounterHeader.encounterReward")}</legend>
+      <legend class="mb-1 text-sm">{t("encounterHeader.encounterReward")}</legend>
       <RadioChoices
         name="encounter-source"
         choices={rewardIds}
@@ -37,17 +37,17 @@
 {#if encounter}
   {@const [name, icon, accent] = reward(encounter)}
   <div
-    class="mb-[.65rem] flex flex-wrap items-center justify-between gap-x-3 gap-y-[.45rem] border-b border-border pb-[.65rem]"
+    class="mb-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b border-border pb-3"
   >
-    <div class="flex items-center gap-[.85rem]">
-      <span class="god-emblem" aria-hidden="true" style:--god={accent}
+    <div class="flex items-center gap-3">
+      <span class="grid aspect-square w-10 flex-none place-items-center rounded-lg border [border-color:color-mix(in_srgb,var(--god)_38%,transparent)] [background:color-mix(in_srgb,var(--god)_12%,var(--panel))] text-xl [color:var(--god)]" aria-hidden="true" style:--god={accent}
         ><Icon name={icon} /></span
       >
       <div>
         <p class="eyebrow">
           {model.inShop ? t("encounterHeader.purchasedReward") : t("encounterHeader.currentEncounter")}
         </p>
-        <h2 class="mt-[.17rem]" id="encounter-heading" tabindex="-1">{name}</h2>
+        <h2 class="mt-0.5" id="encounter-heading" tabindex="-1">{name}</h2>
       </div>
     </div>
     <Button
@@ -62,7 +62,7 @@
   </div>
 {/if}
 <div
-  class="mb-[.85rem] grid grid-cols-[repeat(auto-fit,minmax(min(100%,9rem),1fr))] gap-[.6rem] text-[.88rem]"
+  class="mb-3 grid grid-cols-[repeat(auto-fit,minmax(min(100%,9rem),1fr))] gap-2 text-sm"
   hidden={!isHammer}
 >
   <label
@@ -91,16 +91,3 @@
     </NativeSelect>
   </label>
 </div>
-
-<style lang="postcss">
-  @reference "../../style.css";
-  .god-emblem {
-    @apply grid place-items-center aspect-square flex-none;
-    width: 2.6rem;
-    color: var(--god);
-    border: 1px solid color-mix(in srgb, var(--god) 38%, transparent);
-    border-radius: 0.65rem;
-    background: color-mix(in srgb, var(--god) 12%, var(--panel));
-    font-size: 1.25rem;
-  }
-</style>

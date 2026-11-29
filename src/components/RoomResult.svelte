@@ -34,13 +34,13 @@
 
 <Card
   as="article"
-  class={["door-result", { best: Boolean(priority) }]}
+  class={["door-result", priority && "[border-color:color-mix(in_srgb,var(--god)_65%,var(--line))]!"]}
   style={"--god: " + accent}
 >
   <div class="door-name">
     <Icon name={icon} class="god-icon" />
     <h3>{name}</h3>
-    {#if priority}<span class="text-[.78rem] font-bold text-primary"
+    {#if priority}<span class="text-xs font-bold text-primary"
         ><Icon name="Sparkles" /> {priority}</span
       >{/if}
   </div>
@@ -70,9 +70,3 @@
         : t("roomResult.enteredRoom", { name })}
   </Button>
 </Card>
-
-<style>
-  :global(.door-result.best):has(.door-name) {
-    border-color: color-mix(in srgb, var(--god) 65%, var(--line));
-  }
-</style>

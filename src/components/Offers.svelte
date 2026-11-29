@@ -56,7 +56,7 @@
 <p class="text-muted-foreground">
   {t("offers.instructions", { kind: hammer ? "hammer" : "boon" })}
 </p>
-<div class="mt-[.65rem] flex flex-wrap gap-2">
+<div class="mt-3 flex flex-wrap gap-2">
   <Input
     type="search"
     id="offer-search"
@@ -74,11 +74,11 @@
   >
 </div>
 <div
-  class="mt-[.65rem] min-h-0 flex-1 overflow-auto overscroll-contain"
+  class="mt-3 min-h-0 flex-1 overflow-auto overscroll-contain"
   bind:this={list}
 >
   {#each entries as entry (entry.id)}
-    <label class="option check-control" for={"offer-" + entry.id}>
+    <label class="check-control w-full border-b border-border px-2 py-3 text-left hover:bg-secondary [&_[data-slot=badge]]:ml-auto" for={"offer-" + entry.id}>
       <Checkbox
         id={"offer-" + entry.id}
         data-offer={entry.id}

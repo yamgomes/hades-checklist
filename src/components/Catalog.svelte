@@ -80,8 +80,11 @@
 </script>
 
 {#snippet row(entry: Collectible)}
-  <div class="boon-row" class:collected={model.collected.has(entry.id)}>
-    <label class="check-control boon-label" for={"collected-" + entry.id}>
+  <div class={[
+    "grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-[clamp(.45rem,1.9vw,1.3rem)] border border-b-0 border-border px-3 py-3 first:rounded-t-lg last:rounded-b-lg last:border-b",
+    model.collected.has(entry.id) ? "bg-[#242625]" : "bg-card",
+  ]}>
+    <label class="check-control [&_strong]:block [&_small]:block [&_small]:text-sm [&_small]:text-muted-foreground" for={"collected-" + entry.id}>
       <Checkbox
         id={"collected-" + entry.id}
         data-collected={entry.id}
@@ -100,7 +103,6 @@
       type="button"
       variant="link"
       size="sm"
-      class="detail-button"
       aria-label={t("catalog.entryDetails", { name: entry.name })}
       onclick={() => {
         model.dialog = { kind: "detail", entry };
@@ -109,10 +111,10 @@
   </div>
 {/snippet}
 
-<div class="workspace catalog-screen" hidden={model.inRun}>
-  <Card as="section" class="catalog" aria-labelledby="catalog-heading">
+<div class="workspace" hidden={model.inRun}>
+  <Card as="section" class="flex min-h-0 min-w-0 flex-1 flex-col border border-border p-[clamp(.65rem,1.2vw,1rem)] [&>:not([role=region])]:shrink-0 [@media(max-height:560px)]:overflow-auto [@media(max-height:560px)]:overscroll-contain" aria-labelledby="catalog-heading">
     <div
-      class="flex flex-wrap items-center justify-between gap-x-[.65rem] gap-y-[.3rem]"
+      class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1"
     >
       <div>
         <h2 id="catalog-heading" class="mt-0.5" tabindex="-1">{god}</h2>
@@ -121,7 +123,7 @@
         ><Checkbox id="all-gods" bind:checked={all} /> {t("catalog.allGods")}</label
       >
     </div>
-    <div class="mt-[.65rem] mb-1 grid grid-cols-2 gap-[.4rem]">
+    <div class="mt-3 mb-1 grid grid-cols-2 gap-2">
       <Input
         type="search"
         class="col-span-full"
@@ -166,7 +168,7 @@
     </p>
     <!-- svelte-ignore a11y_no_noninteractive_tabindex (A lista é rolável pelo teclado.) -->
     <div
-      class="catalog-list"
+      class="min-h-0 overflow-auto overscroll-contain p-1 [scrollbar-gutter:stable] [@media(max-height:560px)]:shrink-0 [@media(max-height:560px)]:overflow-visible"
       role="region"
       aria-labelledby="catalog-heading"
       tabindex="0"
@@ -182,9 +184,9 @@
             (entry) => entry.type === "hammer" && entry.weapon === id,
           )}
           {#if upgrades.length}
-            <section class="weapon-checklist" aria-labelledby={"weapon-" + id}>
+            <section class="[&+section]:mt-5" aria-labelledby={"weapon-" + id}>
               <div
-                class="mb-[.45rem] flex flex-wrap items-baseline justify-between gap-[.45rem] [&_span]:text-[.85rem] [&_span]:tabular-nums"
+                class="mb-2 flex flex-wrap items-baseline justify-between gap-2 [&_span]:text-sm [&_span]:tabular-nums"
               >
                 <h3 id={"weapon-" + id}>{weapons[id].name}</h3>
                 <span class="text-muted-foreground"
@@ -204,66 +206,3 @@
     </div>
   </Card>
 </div>
-
-<style lang="postcss">
-  @reference "../../style.css";
-
-  .catalog-screen :global(.catalog) {
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-    min-width: 0;
-    min-height: 0;
-    padding: clamp(0.65rem, 1.2vw, 1rem);
-    border: 1px solid var(--line);
-  }
-  .catalog-screen :global(.catalog > :not(.catalog-list)) {
-    flex-shrink: 0;
-  }
-  .catalog-list {
-    @apply min-h-0 overflow-auto overscroll-contain p-1;
-    scrollbar-gutter: stable;
-  }
-  .boon-row {
-    @apply grid items-center;
-    grid-template-columns: minmax(0, 1fr) auto auto;
-    gap: clamp(0.45rem, 1.9vw, 1.3rem);
-    background: var(--panel);
-    border: 1px solid var(--line);
-    border-bottom: 0;
-    padding: 0.65rem 0.85rem;
-  }
-  .boon-row:first-child {
-    border-radius: 0.65rem 0.65rem 0 0;
-  }
-  .boon-row:last-child {
-    border-bottom: 1px solid var(--line);
-    border-radius: 0 0 0.65rem 0.65rem;
-  }
-  .boon-row:only-child {
-    border-radius: 0.65rem;
-  }
-  .boon-row.collected {
-    background: #242625;
-  }
-  .weapon-checklist + .weapon-checklist {
-    margin-top: 1.25rem;
-  }
-  .boon-label strong,
-  .boon-label small {
-    display: block;
-  }
-  .boon-label small {
-    font-size: 0.82rem;
-    color: var(--muted);
-  }
-
-  @media (max-height: 560px) {
-    .catalog-screen :global(.catalog) {
-      @apply overflow-auto overscroll-contain;
-    }
-    .catalog-list {
-      @apply shrink-0 overflow-visible;
-    }
-  }
-</style>

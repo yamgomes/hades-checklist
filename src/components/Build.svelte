@@ -12,6 +12,11 @@
 
   let { model }: { model: Checklist } = $props();
   let ranked = $derived(model.inRoomPane ? rankPurges(model.context) : []);
+  let rewardColumns = $derived(
+    ranked.length > 0
+      ? "grid-cols-[1.9rem_minmax(0,1fr)_2.25rem]"
+      : "grid-cols-[0_minmax(0,1fr)_0]",
+  );
   let sellable = $derived(new Set(ranked.map(({ boon }) => boon.id)));
   let shown = $derived(
     ranked.filter(({ boon }) => model.purgeOffers.includes(boon.id)),
@@ -72,14 +77,14 @@
 </script>
 
 {#snippet sourceIcon(name: string, icon: string, accent: string)}
-  <span class="reward-source" style:--god={accent} title={name}>
+  <span class="inline-flex shrink-0" style:--god={accent} title={name}>
     <Icon name={icon} class="god-icon" />
   </span>
 {/snippet}
 
 <Card
   as="section"
-  class="run-panel active-rewards"
+  class="run-panel @container"
   aria-labelledby="build-heading"
 >
   <h2 id="build-heading" tabindex="-1">{t("app.activeRewards")}</h2>
@@ -94,13 +99,12 @@
     </p>
   {/if}
   <div
-    class="mt-2 mb-4 grid grid-cols-1 gap-x-[.6rem] gap-y-[.4rem] @min-[27rem]:grid-cols-2"
-    class:show-purge={ranked.length > 0}
+    class="mt-2 mb-4 grid grid-cols-1 gap-x-2 gap-y-2 @min-[27rem]:grid-cols-2"
   >
     {#if model.hasSigil}
-      <div class="active-reward">
+      <div class={["grid", rewardColumns]}>
         <span
-          class="active-call flex items-center gap-2 rounded-lg border border-border bg-secondary px-2.5 py-1.5 text-sm"
+          class="col-start-2 flex min-w-0 [overflow-wrap:anywhere] items-center gap-2 rounded-lg border border-border bg-secondary px-2.5 py-1.5 text-sm"
         >
           {@render sourceIcon("Hades", "Skull", "var(--coral)")}
           <span>{t("build.hadesAidCall")}</span>
@@ -110,10 +114,10 @@
     {#each active as entry (entry.id)}
       {@const suggestion = suggestions.get(entry.id)}
       {@const sources = entry.type === "hammer" ? [reward("Hammer")] : entry.gods.map(reward)}
-      <div class="active-reward" class:purge-suggestion={Boolean(suggestion)}>
+      <div class={["grid", rewardColumns]}>
         {#if sellable.has(entry.id)}
           <Checkbox
-            class="purge-checkbox"
+            class="col-start-1 ml-1 size-5 self-center after:-inset-x-1"
             aria-label={t("build.purgeOffer", { name: entry.name })}
             aria-describedby="purge-help"
             checked={model.purgeOffers.includes(entry.id)}
@@ -122,7 +126,10 @@
         {/if}
         <Button
           variant="outline"
-          class="token"
+          class={[
+            "col-start-2 h-auto min-w-0 justify-between px-2.5 py-1.5 text-left whitespace-normal [overflow-wrap:anywhere]",
+            suggestion && "rounded-l-lg rounded-r-none border-[#806344]!",
+          ]}
           type="button"
           data-remove={entry.id}
           aria-label={t("build.removeReward", { name: entry.name })}
@@ -136,14 +143,14 @@
             </span>
             <span class="min-w-0">{entry.name}</span>
           </span>
-          <Icon name="X" class="remove-icon" />
+          <Icon name="X" class="text-primary" />
         </Button>
         {#if suggestion}
           {@const message = impact(suggestion)}
           {@const id = "purge-impact-" + entry.id}
           <Button
             variant="outline"
-            class="purge-info h-auto"
+            class="col-start-3 grid h-auto place-items-center rounded-l-none rounded-r-lg border border-l-0 border-[#806344]! bg-[#403029]! px-2 py-1 text-gold [&:hover]:bg-[#594434]! focus-visible:bg-[#594434]!"
             type="button"
             aria-label={t("build.saleReason", { name: entry.name })}
             title={message}
@@ -152,7 +159,7 @@
             onclick={(event) => positionTooltip(event.currentTarget, id)}
             ><Icon name="Coins" /></Button
           >
-          <div class="purge-tooltip" popover="auto" role="tooltip" {id}>
+          <div class="fixed inset-auto m-0 w-[min(320px,calc(100vw-24px))] rounded-lg border border-[#806344] bg-[#352832] px-3 py-2 text-sm text-foreground shadow-[0_.4rem_1rem_#130c14b3]" popover="auto" role="tooltip" {id}>
             {message}
           </div>
         {/if}
@@ -167,67 +174,3 @@
   </div>
   <RewardSearch {model} />
 </Card>
-
-<style lang="postcss">
-  @reference "../../style.css";
-
-  :global(.active-rewards) {
-    container-type: inline-size;
-  }
-
-  .active-reward {
-    display: grid;
-    grid-template-columns: 0 minmax(0, 1fr) 0;
-  }
-  .show-purge .active-reward {
-    grid-template-columns: 1.9rem minmax(0, 1fr) 2.25rem;
-  }
-  .active-reward :global(.token) {
-    @apply h-auto px-2.5 py-1.5 whitespace-normal;
-  }
-  .active-reward :global(.token),
-  .active-call {
-    grid-column: 2;
-    min-width: 0;
-    overflow-wrap: anywhere;
-  }
-  .active-reward :global(.token) {
-    @apply justify-between text-left;
-  }
-  .reward-source {
-    @apply inline-flex shrink-0;
-  }
-  .active-reward :global(.remove-icon) {
-    color: var(--coral);
-  }
-  .active-reward :global(.purge-checkbox) {
-    grid-column: 1;
-    @apply ml-1 size-5 self-center after:-inset-x-1;
-  }
-  .purge-suggestion :global(.token) {
-    @apply rounded-l-lg rounded-r-none;
-    border-color: #806344;
-  }
-  .active-reward :global(.purge-info) {
-    grid-column: 3;
-    @apply grid place-items-center rounded-l-none rounded-r-lg px-2 py-1;
-    border: 1px solid #806344;
-    border-left: 0;
-    color: var(--gold);
-    background: #403029;
-  }
-  .active-reward :global(.purge-info:hover),
-  .active-reward :global(.purge-info:focus-visible) {
-    background: #594434;
-  }
-  .purge-tooltip {
-    @apply fixed inset-auto m-0 text-foreground;
-    width: min(320px, calc(100vw - 24px));
-    padding: 0.6rem 0.75rem;
-    border: 1px solid #806344;
-    border-radius: 0.55rem;
-    background: #352832;
-    box-shadow: 0 0.4rem 1rem #130c14b3;
-    font-size: 0.86rem;
-  }
-</style>

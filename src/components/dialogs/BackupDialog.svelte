@@ -54,7 +54,7 @@
 </script>
 
 <DialogFrame title={t("sidebar.localData")} returnFocus="open-backup">
-  <p class="text-[.8rem] text-muted-foreground">
+  <p class="text-xs text-muted-foreground">
     {model.storageAvailable
       ? t("sidebar.progressSavedInThisBrowser")
       : t("sidebar.storageUnavailableInThisSession")}
