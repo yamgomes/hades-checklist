@@ -12,7 +12,10 @@ const catalogs = {
 export type Language = keyof typeof catalogs;
 
 export const languageOptions = Object.entries(catalogs).map(
-  ([code, { label }]) => ({ code, label }),
+  ([
+    code,
+    { label },
+  ]) => ({ code, label }),
 );
 
 const fallbackLanguage = "pt-BR";
@@ -32,7 +35,10 @@ function initialLanguage(): Language {
   return fallbackLanguage;
 }
 
-for (const [language, { messages }] of Object.entries(catalogs)) {
+for (const [
+  language,
+  { messages },
+] of Object.entries(catalogs)) {
   addMessages(language, messages);
 }
 void init({

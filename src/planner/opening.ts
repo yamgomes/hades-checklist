@@ -27,27 +27,36 @@ export function recommendHammerSetup({
   onlyWeapon?: Weapon;
 }) {
   const choices = (
-    Object.entries(weapons) as [Weapon, (typeof weapons)[Weapon]][]
+    Object.entries(weapons) as [
+      Weapon,
+      (typeof weapons)[Weapon],
+    ][]
   )
     .filter(([weapon]) => !onlyWeapon || weapon === onlyWeapon)
-    .flatMap(([weapon, { aspects }]) =>
-      aspects
-        .filter((aspect) => !allowedAspects || allowedAspects.includes(aspect))
-        .map((aspect) => {
-          const ranked = rankHammers({
-            weapon,
-            aspect,
-            held: new Set(),
-            collected,
-          });
-          const missing = ranked.filter((entry) => entry.fresh);
-          return {
-            weapon,
-            aspect,
-            missing,
-            share: missing.length / ranked.length,
-          };
-        }),
+    .flatMap(
+      ([
+        weapon,
+        { aspects },
+      ]) =>
+        aspects
+          .filter(
+            (aspect) => !allowedAspects || allowedAspects.includes(aspect),
+          )
+          .map((aspect) => {
+            const ranked = rankHammers({
+              weapon,
+              aspect,
+              held: new Set(),
+              collected,
+            });
+            const missing = ranked.filter((entry) => entry.fresh);
+            return {
+              weapon,
+              aspect,
+              missing,
+              share: missing.length / ranked.length,
+            };
+          }),
     );
   function compare(a: (typeof choices)[number], b: (typeof choices)[number]) {
     return (
@@ -85,7 +94,10 @@ export function planOpening({
       }
     }
 
-    for (const [id, route] of routesByStart) {
+    for (const [
+      id,
+      route,
+    ] of routesByStart) {
       const start = starts.get(id) ?? {
         opening: byId[id] as Boon,
         routes: [],
@@ -172,7 +184,12 @@ export function recommendSetup({
           const requirement = prerequisiteItems.has(keepsake) ? keepsake : "";
           if (!openingsByRequirement.has(requirement)) {
             const setup = new Set(
-              [presence, cast, aspect, requirement].filter(Boolean),
+              [
+                presence,
+                cast,
+                aspect,
+                requirement,
+              ].filter(Boolean),
             );
             openingsByRequirement.set(
               requirement,
@@ -242,8 +259,11 @@ export function recommendEquipment({
   const allowedAspects = requiredAspect
     ? [requiredAspect]
     : boonSetup
-      ? weaponEntries.flatMap(([, { aspects }]) =>
-          aspects.filter((aspect) => !specialAspects.has(aspect)),
+      ? weaponEntries.flatMap(
+          ([
+            ,
+            { aspects },
+          ]) => aspects.filter((aspect) => !specialAspects.has(aspect)),
         )
       : undefined;
   const hammerSetups = recommendHammerSetup({
@@ -258,8 +278,11 @@ export function recommendEquipment({
 
   const requiredWeapon =
     requiredAspect &&
-    weaponEntries.find(([, { aspects }]) =>
-      aspects.includes(requiredAspect),
+    weaponEntries.find(
+      ([
+        ,
+        { aspects },
+      ]) => aspects.includes(requiredAspect),
     )?.[0];
   const weapon =
     hammerSetup?.weapon ?? (requiredWeapon || onlyWeapon || current.weapon);

@@ -94,9 +94,7 @@ export class Planner {
 }
 
 export type PanelResult<T> =
-  | { status: "loading" }
-  | { status: "error" }
-  | { status: "ready"; value: T };
+  { status: "loading" } | { status: "error" } | { status: "ready"; value: T };
 
 export function startPlanning<K extends Task>(
   planner: Planner,

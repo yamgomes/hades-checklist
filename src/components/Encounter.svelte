@@ -174,12 +174,18 @@
             ]}
             aria-labelledby={"priority-heading-" + (index + 1)}
           >
-            <header class={[
-              "flex flex-wrap items-baseline gap-x-3 gap-y-1 border-b border-border px-3 py-3",
-              highlighted && "rounded-t-lg bg-[#3d2932]",
-            ]}>
-              <h4 class="text-base! leading-normal! font-bold!" id={"priority-heading-" + (index + 1)}>
-                {t("encounter.priority")} {index + 1}
+            <header
+              class={[
+                "flex flex-wrap items-baseline gap-x-3 gap-y-1 border-b border-border px-3 py-3",
+                highlighted && "rounded-t-lg bg-[#3d2932]",
+              ]}
+            >
+              <h4
+                class="text-base! leading-normal! font-bold!"
+                id={"priority-heading-" + (index + 1)}
+              >
+                {t("encounter.priority")}
+                {index + 1}
               </h4>
               {#if group.length > 1}<span class="text-sm text-muted-foreground"
                   >{group.length} {t("encounter.tiedOptions")}</span

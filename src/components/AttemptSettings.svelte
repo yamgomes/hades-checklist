@@ -48,7 +48,9 @@
           {:else if control === "slider"}
             {@const max = options.length - 1}
             {@const valueText =
-              value === "0" ? t("settings.inactive") : t("settings.levelOf", { level: value, max })}
+              value === "0"
+                ? t("settings.inactive")
+                : t("settings.levelOf", { level: value, max })}
             <div class="flex items-baseline justify-between gap-2">
               <span {id}>{t(label)}</span>
               <span
@@ -87,7 +89,9 @@
               {/each}
             </NativeSelect>
           {/if}
-          <p class="mt-1.5 text-sm text-muted-foreground" id={helpId}>{t(help)}</p>
+          <p class="mt-1.5 text-sm text-muted-foreground" id={helpId}>
+            {t(help)}
+          </p>
           {#if key === "keepsake" && model.sigilUnavailable}
             <p class="mt-1.5 text-sm text-muted-foreground">
               {model.sigilUnavailable}

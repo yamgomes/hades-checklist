@@ -32,7 +32,12 @@
       : [],
   );
   let suggestions = $derived(
-    new Map(leaders.map((item) => [item.boon.id, item])),
+    new Map(
+      leaders.map((item) => [
+        item.boon.id,
+        item,
+      ]),
+    ),
   );
   let active = $derived(
     model.progress.run
@@ -46,7 +51,8 @@
         ? t("build.purgeImpact", { names: summarize(affected) })
         : t("build.purgeSafe")) +
       (activeDependencies.length
-        ? " " + t("build.purgeDependency", { names: summarize(activeDependencies) })
+        ? " " +
+          t("build.purgeDependency", { names: summarize(activeDependencies) })
         : "")
     );
   }
@@ -71,7 +77,10 @@
 
   function markPurge(id: string, checked: boolean) {
     model.purgeOffers = checked
-      ? [...model.purgeOffers, id]
+      ? [
+          ...model.purgeOffers,
+          id,
+        ]
       : model.purgeOffers.filter((entry) => entry !== id);
   }
 </script>
@@ -82,11 +91,7 @@
   </span>
 {/snippet}
 
-<Card
-  as="section"
-  class="run-panel @container"
-  aria-labelledby="build-heading"
->
+<Card as="section" class="run-panel @container" aria-labelledby="build-heading">
   <h2 id="build-heading" tabindex="-1">{t("app.activeRewards")}</h2>
   {#if ranked.length}
     <p id="purge-help" class="text-sm text-muted-foreground">
@@ -94,7 +99,9 @@
     </p>
     <p class="sr-only" role="status">
       {leaders.length
-        ? t("build.suggestedSales", { names: leaders.map(({ boon }) => boon.name).join(", ") })
+        ? t("build.suggestedSales", {
+            names: leaders.map(({ boon }) => boon.name).join(", "),
+          })
         : ""}
     </p>
   {/if}
@@ -113,7 +120,8 @@
     {/if}
     {#each active as entry (entry.id)}
       {@const suggestion = suggestions.get(entry.id)}
-      {@const sources = entry.type === "hammer" ? [reward("Hammer")] : entry.gods.map(reward)}
+      {@const sources =
+        entry.type === "hammer" ? [reward("Hammer")] : entry.gods.map(reward)}
       <div class={["grid", rewardColumns]}>
         {#if sellable.has(entry.id)}
           <Checkbox
@@ -159,7 +167,12 @@
             onclick={(event) => positionTooltip(event.currentTarget, id)}
             ><Icon name="Coins" /></Button
           >
-          <div class="fixed inset-auto m-0 w-[min(320px,calc(100vw-24px))] rounded-lg border border-[#806344] bg-[#352832] px-3 py-2 text-sm text-foreground shadow-[0_.4rem_1rem_#130c14b3]" popover="auto" role="tooltip" {id}>
+          <div
+            class="fixed inset-auto m-0 w-[min(320px,calc(100vw-24px))] rounded-lg border border-[#806344] bg-[#352832] px-3 py-2 text-sm text-foreground shadow-[0_.4rem_1rem_#130c14b3]"
+            popover="auto"
+            role="tooltip"
+            {id}
+          >
             {message}
           </div>
         {/if}

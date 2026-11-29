@@ -10,29 +10,57 @@
   import Icon from "./Icon.svelte";
 
   let { model }: { model: Checklist } = $props();
-  let entries = $derived(rewardIds.map((id) => ({
-    id,
-    info: reward(id),
-    list:
-      id === "Hammer"
-        ? hammerUpgrades
-        : boons.filter((boon) => boon.gods.includes(id)),
-  })));
+  let entries = $derived(
+    rewardIds.map((id) => ({
+      id,
+      info: reward(id),
+      list:
+        id === "Hammer"
+          ? hammerUpgrades
+          : boons.filter((boon) => boon.gods.includes(id)),
+    })),
+  );
   const total = boons.length;
   let collected = $derived(
     boons.filter((boon) => model.collected.has(boon.id)).length,
   );
 </script>
 
-<aside class="flex min-h-0 flex-col gap-3 border-r border-border bg-(--sidebar) px-3 py-4 [@media(max-width:640px)]:grid [@media(max-width:640px)]:max-h-[40dvh] [@media(max-width:640px)]:grid-cols-[auto_1fr] [@media(max-width:640px)]:items-center [@media(max-width:640px)]:gap-x-2 [@media(max-width:640px)]:gap-y-1 [@media(max-width:640px)]:overflow-auto [@media(max-width:640px)]:overscroll-contain [@media(max-width:640px)]:border-r-0 [@media(max-width:640px)]:border-b [@media(max-width:640px)]:px-2 [@media(max-width:640px)]:py-2">
-  <a class="mx-1 flex items-center gap-3 text-foreground no-underline [@media(max-width:640px)]:mx-0 [@media(max-width:640px)]:gap-1" href="./" aria-label={t("sidebar.boonCodexHome")}>
-    <span class="grid aspect-square w-10 place-items-center rounded-lg border border-[#74444e] bg-[#442a33] text-2xl text-primary [@media(max-width:640px)]:w-7 [@media(max-width:640px)]:text-base" aria-hidden="true"><Icon name="BookOpen" /></span>
-    <span><strong class="block font-brand text-xl leading-[1.15] font-normal tracking-[.14em] [@media(max-width:640px)]:text-xs">{t("sidebar.codex")}</strong><small class="text-xs tracking-[.22em] text-muted-foreground [@media(max-width:640px)]:hidden">HADES I</small></span>
+<aside
+  class="flex min-h-0 flex-col gap-3 border-r border-border bg-(--sidebar) px-3 py-4 [@media(max-width:640px)]:grid [@media(max-width:640px)]:max-h-[40dvh] [@media(max-width:640px)]:grid-cols-[auto_1fr] [@media(max-width:640px)]:items-center [@media(max-width:640px)]:gap-x-2 [@media(max-width:640px)]:gap-y-1 [@media(max-width:640px)]:overflow-auto [@media(max-width:640px)]:overscroll-contain [@media(max-width:640px)]:border-r-0 [@media(max-width:640px)]:border-b [@media(max-width:640px)]:px-2 [@media(max-width:640px)]:py-2"
+>
+  <a
+    class="mx-1 flex items-center gap-3 text-foreground no-underline [@media(max-width:640px)]:mx-0 [@media(max-width:640px)]:gap-1"
+    href="./"
+    aria-label={t("sidebar.boonCodexHome")}
+  >
+    <span
+      class="grid aspect-square w-10 place-items-center rounded-lg border border-[#74444e] bg-[#442a33] text-2xl text-primary [@media(max-width:640px)]:w-7 [@media(max-width:640px)]:text-base"
+      aria-hidden="true"><Icon name="BookOpen" /></span
+    >
+    <span
+      ><strong
+        class="block font-brand text-xl leading-[1.15] font-normal tracking-[.14em] [@media(max-width:640px)]:text-xs"
+        >{t("sidebar.codex")}</strong
+      ><small
+        class="text-xs tracking-[.22em] text-muted-foreground [@media(max-width:640px)]:hidden"
+        >HADES I</small
+      ></span
+    >
   </a>
-  <Card class="rounded-xl border border-border bg-[#261d27] px-3 py-3 [@media(max-width:640px)]:px-2 [@media(max-width:640px)]:py-1">
-    <div class="eyebrow [@media(max-width:640px)]:sr-only">{t("sidebar.yourCollection")}</div>
-    <div class="my-1 flex items-baseline gap-1 text-muted-foreground tabular-nums [@media(max-width:640px)]:my-0 [@media(max-width:640px)]:text-xs">
-      <strong class="text-3xl leading-normal text-foreground [@media(max-width:640px)]:text-base">{collected}</strong> <span>/ {total}</span>
+  <Card
+    class="rounded-xl border border-border bg-[#261d27] px-3 py-3 [@media(max-width:640px)]:px-2 [@media(max-width:640px)]:py-1"
+  >
+    <div class="eyebrow [@media(max-width:640px)]:sr-only">
+      {t("sidebar.yourCollection")}
+    </div>
+    <div
+      class="my-1 flex items-baseline gap-1 text-muted-foreground tabular-nums [@media(max-width:640px)]:my-0 [@media(max-width:640px)]:text-xs"
+    >
+      <strong
+        class="text-3xl leading-normal text-foreground [@media(max-width:640px)]:text-base"
+        >{collected}</strong
+      > <span>/ {total}</span>
       <span class="ml-auto text-sm text-primary"
         >{Math.round((collected / total) * 100)}%</span
       >
@@ -44,9 +72,18 @@
       class="mt-2.5 h-1.5 max-sm:mt-1"
     />
   </Card>
-  <div class="eyebrow mt-1 -mb-2 ml-1 [@media(max-width:640px)]:sr-only" id="god-heading">{t("sidebar.godsAndHammer")}</div>
+  <div
+    class="eyebrow mt-1 -mb-2 ml-1 [@media(max-width:640px)]:sr-only"
+    id="god-heading"
+  >
+    {t("sidebar.godsAndHammer")}
+  </div>
   <!-- svelte-ignore a11y_no_noninteractive_tabindex (A lista é rolável pelo teclado.) -->
-  <nav class="grid min-h-0 gap-0.5 overflow-auto overscroll-contain p-1 [@media(max-width:640px)]:col-span-full [@media(max-width:640px)]:row-start-2 [@media(max-width:640px)]:auto-cols-max [@media(max-width:640px)]:grid-flow-col [@media(max-width:640px)]:overflow-y-hidden" aria-labelledby="god-heading" tabindex="0">
+  <nav
+    class="grid min-h-0 gap-0.5 overflow-auto overscroll-contain p-1 [@media(max-width:640px)]:col-span-full [@media(max-width:640px)]:row-start-2 [@media(max-width:640px)]:auto-cols-max [@media(max-width:640px)]:grid-flow-col [@media(max-width:640px)]:overflow-y-hidden"
+    aria-labelledby="god-heading"
+    tabindex="0"
+  >
     {#each entries as { id, info: [name, icon, accent], list } (id)}
       <Button
         type="button"
@@ -57,7 +94,10 @@
         aria-pressed={model.progress.catalogGod === id}
         onclick={() => model.selectCatalog(id)}
       >
-        <Icon name={icon} class="god-icon justify-self-center [@media(max-width:640px)]:text-sm!" /><span>{id === "Hammer" ? "Daedalus" : name}</span>
+        <Icon
+          name={icon}
+          class="god-icon justify-self-center [@media(max-width:640px)]:text-sm!"
+        /><span>{id === "Hammer" ? "Daedalus" : name}</span>
         <span
           class="text-xs tabular-nums text-muted-foreground [@media(max-width:640px)]:hidden"
           >{list.filter((entry) => model.collected.has(entry.id))

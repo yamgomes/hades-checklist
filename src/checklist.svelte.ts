@@ -154,7 +154,13 @@ export class Checklist {
       this.selectCatalog(this.progress.god, false);
     if (!moveFocus) return;
     if (this.inRun) void focus("open-run", true);
-    else if (["#martelo", "#bencaos", "#catalog-heading"].includes(this.hash))
+    else if (
+      [
+        "#martelo",
+        "#bencaos",
+        "#catalog-heading",
+      ].includes(this.hash)
+    )
       void focus("catalog-heading");
     else void focus("back-home", true);
   }
@@ -175,7 +181,10 @@ export class Checklist {
 
   setCollected(id: string, checked: boolean) {
     this.progress.collected = checked
-      ? [...this.progress.collected, id]
+      ? [
+          ...this.progress.collected,
+          id,
+        ]
       : this.progress.collected.filter((item) => item !== id);
     this.save();
   }
@@ -204,7 +213,10 @@ export class Checklist {
 
   setDoor(id: Door, checked: boolean) {
     this.doors = checked
-      ? [...this.doors, id]
+      ? [
+          ...this.doors,
+          id,
+        ]
       : this.doors.filter((door) => door !== id);
   }
 
@@ -243,7 +255,10 @@ export class Checklist {
     const shop = this.progress.shop;
     if (!shop) return;
     shop.stock = checked
-      ? [...shop.stock, id]
+      ? [
+          ...shop.stock,
+          id,
+        ]
       : shop.stock.filter((item) => item !== id);
     this.save();
   }
@@ -279,9 +294,12 @@ export class Checklist {
     if (collect && !this.collected.has(entry.id))
       this.progress.collected.push(entry.id);
     const removed = previous.find((id) => !this.progress.run.includes(id));
-    this.notify(
-      () => removed
-        ? t("checklist.rewardReplaced", { name: entry.name, previous: nameOf(removed) ?? removed })
+    this.notify(() =>
+      removed
+        ? t("checklist.rewardReplaced", {
+            name: entry.name,
+            previous: nameOf(removed) ?? removed,
+          })
         : t("checklist.rewardAdded", { name: entry.name }),
     );
     return true;
@@ -314,7 +332,10 @@ export class Checklist {
 
   markKeepsake(id: string, checked: boolean) {
     this.progress.spentKeepsakes = checked
-      ? [...this.progress.spentKeepsakes, id]
+      ? [
+          ...this.progress.spentKeepsakes,
+          id,
+        ]
       : this.progress.spentKeepsakes.filter((item) => item !== id);
     this.save();
   }

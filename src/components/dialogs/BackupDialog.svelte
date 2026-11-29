@@ -86,11 +86,16 @@
       onchange={preview}
       hidden
     />
-    <p class="basis-full text-sm text-primary" role="status" hidden={!error}>{error ? t(error) : ""}</p>
+    <p class="basis-full text-sm text-primary" role="status" hidden={!error}>
+      {error ? t(error) : ""}
+    </p>
     {#if pending}
       <div class="basis-full space-y-2 [&>button]:mr-2">
         <p class="text-sm text-muted-foreground">
-          {t("backup.confirmReplace", { items: pending.collected.length, rewards: pending.run.length })}
+          {t("backup.confirmReplace", {
+            items: pending.collected.length,
+            rewards: pending.run.length,
+          })}
         </p>
         <Button
           variant="outline"

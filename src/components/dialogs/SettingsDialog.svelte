@@ -7,9 +7,13 @@
   let { model }: { model: Checklist } = $props();
 </script>
 
-<DialogFrame title={t("run.settings")} dismissOutside returnFocus="run-settings"
+<DialogFrame
+  title={t("run.settings")}
+  dismissOutside
+  returnFocus="run-settings"
   class="data-[state=open]:flex data-[state=open]:flex-col data-[state=open]:overflow-hidden"
   headerClass="mb-3 shrink-0"
-  bodyClass="min-h-0 overflow-y-auto overscroll-contain [scrollbar-gutter:stable]">
+  bodyClass="min-h-0 overflow-y-auto overscroll-contain [scrollbar-gutter:stable]"
+>
   <AttemptSettings {model} />
 </DialogFrame>

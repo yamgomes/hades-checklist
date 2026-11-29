@@ -21,7 +21,11 @@
     shop?: boolean;
     choose: () => void;
   } = $props();
-  let [name, icon, accent] = $derived(reward(room.god));
+  let [
+    name,
+    icon,
+    accent,
+  ] = $derived(reward(room.god));
   let best = $derived(room.best);
   let availability = $derived(
     !weapon
@@ -34,7 +38,10 @@
 
 <Card
   as="article"
-  class={["door-result", priority && "[border-color:color-mix(in_srgb,var(--god)_65%,var(--line))]!"]}
+  class={[
+    "door-result",
+    priority && "[border-color:color-mix(in_srgb,var(--god)_65%,var(--line))]!",
+  ]}
   style={"--god: " + accent}
 >
   <div class="door-name">
@@ -45,7 +52,8 @@
       >{/if}
   </div>
   <p class="text-muted-foreground">
-    {#if room.forecast}{t("roomResult.estimate")} <ForecastStats forecast={room.forecast} />
+    {#if room.forecast}{t("roomResult.estimate")}
+      <ForecastStats forecast={room.forecast} />
     {:else}{availability}{/if}
   </p>
   {#if best && (best.score ?? 0) > 0}

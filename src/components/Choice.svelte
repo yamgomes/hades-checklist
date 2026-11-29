@@ -12,7 +12,11 @@
     change: (checked: boolean) => void;
   } = $props();
   const id = $props.id();
-  let [name, icon, accent] = $derived(info);
+  let [
+    name,
+    icon,
+    accent,
+  ] = $derived(info);
 </script>
 
 <label

@@ -24,7 +24,10 @@ export function isPriorityCore(boon: Boon) {
   return (
     boon.slot &&
     boon.slot !== "Call" &&
-    !["Flood_Flare", "Trippy_Flare"].includes(boon.id)
+    ![
+      "Flood_Flare",
+      "Trippy_Flare",
+    ].includes(boon.id)
   );
 }
 
@@ -53,7 +56,19 @@ function offerOutcomes(
   visibleOptions: number,
 ) {
   const outcomes = new Map<string, { counts: number[]; weight: number }>();
-  const [core, common, special, linked, swaps] = [0, 1, 2, 3, 4] as const;
+  const [
+    core,
+    common,
+    special,
+    linked,
+    swaps,
+  ] = [
+    0,
+    1,
+    2,
+    3,
+    4,
+  ] as const;
 
   function show(counts: number[], slots: number, weight: number): void {
     if (slots > visibleOptions) {
@@ -82,7 +97,11 @@ function offerOutcomes(
     const roll = remaining[special] ? (ordinary ? specialRoll : 1) : 0;
     if (roll) fill(change(counts, special, 1), slots + 1, weight * roll);
     if (roll < 1) {
-      for (const group of [core, common, linked]) {
+      for (const group of [
+        core,
+        common,
+        linked,
+      ]) {
         if (remaining[group]) {
           fill(
             change(counts, group, 1),
@@ -106,8 +125,29 @@ function offerOutcomes(
   }
 
   const swapChance = totals[swaps] ? baseSwapChance : 0;
-  reserveLinked([reserved, 0, 0, 0, 0], reserved, 1 - swapChance);
-  if (swapChance) reserveLinked([0, 0, 0, 0, 1], 1, swapChance);
+  reserveLinked(
+    [
+      reserved,
+      0,
+      0,
+      0,
+      0,
+    ],
+    reserved,
+    1 - swapChance,
+  );
+  if (swapChance)
+    reserveLinked(
+      [
+        0,
+        0,
+        0,
+        0,
+        1,
+      ],
+      1,
+      swapChance,
+    );
   return [...outcomes.values()];
 }
 
@@ -152,10 +192,19 @@ export function estimateOffer(
     (boon) =>
       !core.includes(boon) && !special.includes(boon) && !linked.includes(boon),
   );
-  const groups = [core, ordinary, special, linked, swaps];
+  const groups = [
+    core,
+    ordinary,
+    special,
+    linked,
+    swaps,
+  ];
   const totals = groups.map((group) => group.length);
   const keepsakeBonus = Object.entries(keepsakeGods).some(
-    ([id, owner]) => owner === god && held.has(id),
+    ([
+      id,
+      owner,
+    ]) => owner === god && held.has(id),
   )
     ? 0.1
     : 0;

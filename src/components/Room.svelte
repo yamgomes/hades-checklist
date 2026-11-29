@@ -17,8 +17,15 @@
   import Shop from "./Shop.svelte";
 
   let { model }: { model: Checklist } = $props();
-  const doors: Door[] = [...rewardIds, "Charon"];
-  let charon = $derived([t("room.charonsShop"), "Store", "#edd09a"] as const);
+  const doors: Door[] = [
+    ...rewardIds,
+    "Charon",
+  ];
+  let charon = $derived([
+    t("room.charonsShop"),
+    "Store",
+    "#edd09a",
+  ] as const);
   let comparing = $derived(
     model.inShop ? Boolean(model.encounter) : model.comparing,
   );
@@ -36,17 +43,19 @@
   );
   let doorMessage = $derived.by(() => {
     if (doorResult.status !== "ready") return "";
-    const names = new Intl.ListFormat(getLanguage()).format(leaders.map((room) => reward(room.god)[0]));
+    const names = new Intl.ListFormat(getLanguage()).format(
+      leaders.map((room) => reward(room.god)[0]),
+    );
     if (leaders.length === 1) {
-      if (shopMarked)
-        return t("room.prioritizeKnownReward", { names });
+      if (shopMarked) return t("room.prioritizeKnownReward", { names });
       if (doorCount) return t("room.prioritizeMarkedDoor", { names });
       return t("room.prioritizeIfAvailable", { names });
     }
-    if (leaders.length === 2) return t("room.namesAreTheTwoBestOptions", { names });
-    if (leaders.length > 2) return t("room.namesTieForTheBestOptions", { names });
-    if (shopMarked && doorCount === 1)
-      return t("room.checkShopOffers");
+    if (leaders.length === 2)
+      return t("room.namesAreTheTwoBestOptions", { names });
+    if (leaders.length > 2)
+      return t("room.namesTieForTheBestOptions", { names });
+    if (shopMarked && doorCount === 1) return t("room.checkShopOffers");
     if (model.collected.size === totalEntries)
       return t("room.yourCollectionIsComplete");
     return t("room.noHelpfulDoor");
@@ -107,9 +116,8 @@
   </RewardChoices>
   <p class="text-sm text-muted-foreground" role="status">{doorMessage}</p>
   <p class="mt-1 text-sm text-muted-foreground" hidden={doorCount !== 0}>
-    {t("room.goldLaurelTargetInStandardRooms")} {formatPercent(
-      goldLaurelTarget(Number(model.progress.darkForesight)),
-    )}
+    {t("room.goldLaurelTargetInStandardRooms")}
+    {formatPercent(goldLaurelTarget(Number(model.progress.darkForesight)))}
   </p>
   <!-- svelte-ignore a11y_no_noninteractive_tabindex (A lista é rolável pelo teclado.) -->
   <div

@@ -25,7 +25,15 @@ export function captureAttempt(progress: Progress, view: AttemptView) {
     cast,
     keepsake,
   } = progress;
-  const { pane, comparing, offered, doors, runSearch, rarityBonus, purgeOffers } = view;
+  const {
+    pane,
+    comparing,
+    offered,
+    doors,
+    runSearch,
+    rarityBonus,
+    purgeOffers,
+  } = view;
   return {
     saved: {
       run: [...run],

@@ -19,11 +19,15 @@
     size="sm"
     type="button"
     onclick={() => model.backToRoom()}
-    >{model.inShop ? t("encounterHeader.backToOffers") : t("encounterHeader.backToDoors")}</Button
+    >{model.inShop
+      ? t("encounterHeader.backToOffers")
+      : t("encounterHeader.backToDoors")}</Button
   >
   {#if !model.inShop}
     <fieldset class="w-full min-w-0">
-      <legend class="mb-1 text-sm">{t("encounterHeader.encounterReward")}</legend>
+      <legend class="mb-1 text-sm"
+        >{t("encounterHeader.encounterReward")}</legend
+      >
       <RadioChoices
         name="encounter-source"
         choices={rewardIds}
@@ -40,12 +44,16 @@
     class="mb-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b border-border pb-3"
   >
     <div class="flex items-center gap-3">
-      <span class="grid aspect-square w-10 flex-none place-items-center rounded-lg border [border-color:color-mix(in_srgb,var(--god)_38%,transparent)] [background:color-mix(in_srgb,var(--god)_12%,var(--panel))] text-xl [color:var(--god)]" aria-hidden="true" style:--god={accent}
-        ><Icon name={icon} /></span
+      <span
+        class="grid aspect-square w-10 flex-none place-items-center rounded-lg border [border-color:color-mix(in_srgb,var(--god)_38%,transparent)] [background:color-mix(in_srgb,var(--god)_12%,var(--panel))] text-xl [color:var(--god)]"
+        aria-hidden="true"
+        style:--god={accent}><Icon name={icon} /></span
       >
       <div>
         <p class="eyebrow">
-          {model.inShop ? t("encounterHeader.purchasedReward") : t("encounterHeader.currentEncounter")}
+          {model.inShop
+            ? t("encounterHeader.purchasedReward")
+            : t("encounterHeader.currentEncounter")}
         </p>
         <h2 class="mt-0.5" id="encounter-heading" tabindex="-1">{name}</h2>
       </div>

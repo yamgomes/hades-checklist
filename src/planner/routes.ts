@@ -33,11 +33,20 @@ export function shortestRoutes(
   while (frontier.length) {
     if (firstMatch) {
       const found = frontier.find(isComplete);
-      if (found) return [[...found.steps, target]];
+      if (found)
+        return [
+          [
+            ...found.steps,
+            target,
+          ],
+        ];
     } else {
       const complete = frontier.filter(isComplete);
       if (complete.length)
-        return complete.map((node) => [...node.steps, target]);
+        return complete.map((node) => [
+          ...node.steps,
+          target,
+        ]);
     }
 
     const nextFrontier = [];
@@ -50,7 +59,10 @@ export function shortestRoutes(
         )
           continue;
         const held = withBoon(node.held, boon);
-        const steps = [...node.steps, boon];
+        const steps = [
+          ...node.steps,
+          boon,
+        ];
         // Opening recommendations need a route per starting pick.
         const loadout = [...held].sort().join(",");
         const key = firstMatch ? loadout : `${steps[0]!.id}:${loadout}`;

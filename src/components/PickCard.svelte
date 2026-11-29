@@ -39,7 +39,10 @@
     futureOffer,
   } = $derived(pick);
   let inRun = $derived(model.progress.run.includes(boon.id));
-  let blocked = $derived([...loses, ...blockedPaths]);
+  let blocked = $derived([
+    ...loses,
+    ...blockedPaths,
+  ]);
   let approaching = $derived(
     advances.filter((entry) => !needsSwap.includes(entry)),
   );
@@ -53,7 +56,10 @@
   function changedCore(before: Forecast, after: Forecast, target: string) {
     return [
       ...new Map(
-        [...before.targets, ...after.targets].map(({ boon }) => [
+        [
+          ...before.targets,
+          ...after.targets,
+        ].map(({ boon }) => [
           boon.id,
           boon,
         ]),

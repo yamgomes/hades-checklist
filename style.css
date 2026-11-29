@@ -83,10 +83,10 @@
   --color-input: #654959;
   --color-gold: var(--gold);
   --color-ring: var(--gold);
-  --radius-sm: .35rem;
-  --radius-md: .45rem;
-  --radius-lg: .55rem;
-  --radius-xl: .85rem;
+  --radius-sm: 0.35rem;
+  --radius-md: 0.45rem;
+  --radius-lg: 0.55rem;
+  --radius-xl: 0.85rem;
 }
 
 :root {
@@ -106,37 +106,115 @@
   color: var(--text);
 }
 
-body { overflow: hidden; }
-button, select { cursor: pointer; }
-button, input, select { min-width: 0; }
-:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+body {
+  overflow: hidden;
+}
+button,
+select {
+  cursor: pointer;
+}
+button,
+input,
+select {
+  min-width: 0;
+}
+:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
 
-.eyebrow { @apply text-xs font-bold text-muted-foreground uppercase; letter-spacing: .15em; }
-.god-icon { color: var(--god); font-size: 1rem; }
-h2, h4 { @apply font-heading; font-weight: 500; line-height: 1.1; }
-h2 { font-size: clamp(1.4rem, 2.4vw, 2rem); }
-h3 { font-size: 1.1rem; font-weight: 650; }
-h4 { font-size: 1.55rem; }
-.reasons { @apply list-none p-0 grid text-muted-foreground; margin: 0 0 .3rem; gap: .35rem; font-size: .86rem; }
-.reasons strong { color: var(--text); margin-right: .18rem; }
-.check-control { @apply flex items-center cursor-pointer; gap: .65rem; }
-.empty { @apply rounded-lg border border-dashed p-4 text-muted-foreground; border-color: #665262; }
+.eyebrow {
+  @apply text-xs font-bold text-muted-foreground uppercase;
+  letter-spacing: 0.15em;
+}
+.god-icon {
+  color: var(--god);
+  font-size: 1rem;
+}
+h2,
+h4 {
+  @apply font-heading;
+  font-weight: 500;
+  line-height: 1.1;
+}
+h2 {
+  font-size: clamp(1.4rem, 2.4vw, 2rem);
+}
+h3 {
+  font-size: 1.1rem;
+  font-weight: 650;
+}
+h4 {
+  font-size: 1.55rem;
+}
+.reasons {
+  @apply list-none p-0 grid text-muted-foreground;
+  margin: 0 0 0.3rem;
+  gap: 0.35rem;
+  font-size: 0.86rem;
+}
+.reasons strong {
+  color: var(--text);
+  margin-right: 0.18rem;
+}
+.check-control {
+  @apply flex items-center cursor-pointer;
+  gap: 0.65rem;
+}
+.empty {
+  @apply rounded-lg border border-dashed p-4 text-muted-foreground;
+  border-color: #665262;
+}
 
-.dialog-actions { @apply flex justify-end flex-wrap gap-2 mt-4; }
-.settings { @apply mt-2.5 grid grid-cols-2 gap-3; }
-.settings label[for] { @apply text-sm text-foreground; }
-.settings [data-slot="native-select-wrapper"] { @apply mt-1; }
+.dialog-actions {
+  @apply flex justify-end flex-wrap gap-2 mt-4;
+}
+.settings {
+  @apply mt-2.5 grid grid-cols-2 gap-3;
+}
+.settings label[for] {
+  @apply text-sm text-foreground;
+}
+.settings [data-slot="native-select-wrapper"] {
+  @apply mt-1;
+}
 
-.room-heading { @apply flex flex-wrap items-center justify-between; gap: .55rem; }
-.run-panel summary { @apply font-heading; cursor: pointer; font-size: 1.35rem; }
-.run-panel summary:hover { color: var(--coral); }
-.door-result { @apply grid justify-items-start gap-1 rounded-lg border border-border bg-secondary p-3; }
-.door-name { @apply flex flex-wrap items-center; gap: .4rem .55rem; }
-.door-name h3 { @apply font-heading; font-size: 1.35rem; }
-.door-result p { @apply text-sm; }
-.door-result [data-slot="button"] { margin-top: .15rem; }
-.run-panel { padding: clamp(1rem, 2.3vw, 1.35rem); border: 1px solid var(--line); }
+.room-heading {
+  @apply flex flex-wrap items-center justify-between;
+  gap: 0.55rem;
+}
+.run-panel summary {
+  @apply font-heading;
+  cursor: pointer;
+  font-size: 1.35rem;
+}
+.run-panel summary:hover {
+  color: var(--coral);
+}
+.door-result {
+  @apply grid justify-items-start gap-1 rounded-lg border border-border bg-secondary p-3;
+}
+.door-name {
+  @apply flex flex-wrap items-center;
+  gap: 0.4rem 0.55rem;
+}
+.door-name h3 {
+  @apply font-heading;
+  font-size: 1.35rem;
+}
+.door-result p {
+  @apply text-sm;
+}
+.door-result [data-slot="button"] {
+  margin-top: 0.15rem;
+}
+.run-panel {
+  padding: clamp(1rem, 2.3vw, 1.35rem);
+  border: 1px solid var(--line);
+}
 
 @media (max-width: 460px) {
-  .settings { grid-template-columns: 1fr; }
+  .settings {
+    grid-template-columns: 1fr;
+  }
 }

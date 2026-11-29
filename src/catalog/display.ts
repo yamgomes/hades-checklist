@@ -31,9 +31,22 @@ const godKeys = {
 } as const;
 
 export function reward(id: Reward): RewardInfo {
-  if (id === "Hammer") return [t("equipment.hammer"), "Hammer", "#f2ca8c"];
-  const [, icon, accent] = gods[id];
-  return [t(godKeys[id]), icon, accent];
+  if (id === "Hammer")
+    return [
+      t("equipment.hammer"),
+      "Hammer",
+      "#f2ca8c",
+    ];
+  const [
+    ,
+    icon,
+    accent,
+  ] = gods[id];
+  return [
+    t(godKeys[id]),
+    icon,
+    accent,
+  ];
 }
 
 export function equipmentName(id: string) {

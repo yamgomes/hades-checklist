@@ -21,8 +21,7 @@ export const settings: SettingsGroup[] = [
   {
     heading: "settings.mirrorOfNight",
     place: "settings.mirrorLocation",
-    instructions:
-      "settings.mirrorInstructions",
+    instructions: "settings.mirrorInstructions",
     fields: [
       {
         key: "presence",

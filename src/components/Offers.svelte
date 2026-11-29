@@ -38,7 +38,12 @@
   });
 
   function mark(id: string, checked: boolean) {
-    draft = checked ? [...draft, id] : draft.filter((entry) => entry !== id);
+    draft = checked
+      ? [
+          ...draft,
+          id,
+        ]
+      : draft.filter((entry) => entry !== id);
   }
 
   function sort() {
@@ -78,7 +83,10 @@
   bind:this={list}
 >
   {#each entries as entry (entry.id)}
-    <label class="check-control w-full border-b border-border px-2 py-3 text-left hover:bg-secondary [&_[data-slot=badge]]:ml-auto" for={"offer-" + entry.id}>
+    <label
+      class="check-control w-full border-b border-border px-2 py-3 text-left hover:bg-secondary [&_[data-slot=badge]]:ml-auto"
+      for={"offer-" + entry.id}
+    >
       <Checkbox
         id={"offer-" + entry.id}
         data-offer={entry.id}

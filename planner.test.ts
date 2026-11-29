@@ -32,7 +32,13 @@ const held = new Set([
 const collected = new Set(
   boons
     .map(({ id }) => id)
-    .filter((id) => !["Cold_Fusion", "Electric_Shot"].includes(id)),
+    .filter(
+      (id) =>
+        ![
+          "Cold_Fusion",
+          "Electric_Shot",
+        ].includes(id),
+    ),
 );
 const forecast = (modifiers: Modifiers = {}, active = held) =>
   estimateOffer("Zeus", active, collected, modifiers);
@@ -50,7 +56,10 @@ test("Gods’ Legacy and rarity bonuses favor eligible special boons", () => {
   );
   const boosted = forecast(
     { godsLegacy: 10, rarityBonus: 10 },
-    new Set([...held, "Thunder_Signet"]),
+    new Set([
+      ...held,
+      "Thunder_Signet",
+    ]),
   );
   close(duoChance(boosted), 1 - 0.58 ** 2);
   assert.equal(duoChance(forecast({ godsLegacy: 10, trial: true })), 0);
@@ -58,7 +67,10 @@ test("Gods’ Legacy and rarity bonuses favor eligible special boons", () => {
 
 test("Approval Process hides options after the draw", () => {
   const base = forecast({ godsLegacy: 10 });
-  for (const approvalProcess of [1, 2]) {
+  for (const approvalProcess of [
+    1,
+    2,
+  ]) {
     const limited = forecast({ godsLegacy: 10, approvalProcess });
     assert.equal(limited.options, 3 - approvalProcess);
     close(duoChance(limited), (duoChance(base) * limited.options) / 3);
@@ -91,7 +103,10 @@ test("encounter recommendations automatically account for future offers", () => 
     god: "Zeus",
     held: new Set(["Tempest_Strike"]),
     collected: missingSeaStorm,
-    offered: ["Thunder_Flourish", "Lightning_Reflexes"],
+    offered: [
+      "Thunder_Flourish",
+      "Lightning_Reflexes",
+    ],
   };
   const automatic = runPlanningTask("encounter", seaStormSetup).ranked;
   const boosted = runPlanningTask("encounter", {
@@ -157,7 +172,10 @@ test("Hades’ Aid replaces the Call pool and redistributes the other offer prob
     "Electric_Shot",
     "Thunder_Dash",
   ]);
-  const withSigil = new Set([...core, sigilOfTheDead]);
+  const withSigil = new Set([
+    ...core,
+    sigilOfTheDead,
+  ]);
   const uncollected = new Set<string>();
   const plain = estimateOffer("Zeus", core, uncollected);
   const equipped = estimateOffer("Zeus", withSigil, uncollected);
@@ -176,9 +194,19 @@ test("Hades’ Aid replaces the Call pool and redistributes the other offer prob
 });
 
 test("Hades’ Aid filters incompatible options even when they were entered manually", () => {
-  const active = new Set(["Heartbreak_Flourish", "Lightning_Strike"]);
-  const withSigil = new Set([...active, sigilOfTheDead]);
-  const offered = ["Zeus_Aid", "Smoldering_Air", "Billowing_Strength"];
+  const active = new Set([
+    "Heartbreak_Flourish",
+    "Lightning_Strike",
+  ]);
+  const withSigil = new Set([
+    ...active,
+    sigilOfTheDead,
+  ]);
+  const offered = [
+    "Zeus_Aid",
+    "Smoldering_Air",
+    "Billowing_Strength",
+  ];
   const result = runPlanningTask("encounter", {
     ...defaults,
     god: "Zeus",
@@ -210,7 +238,10 @@ test("switching away from Hades’ Aid reopens the Call pool without giving Hade
   );
   const swaps = runPlanningTask("keepsakes", {
     ...defaults,
-    held: new Set([sigilOfTheDead, "Lightning_Strike"]),
+    held: new Set([
+      sigilOfTheDead,
+      "Lightning_Strike",
+    ]),
     collected: completed,
     current: sigilOfTheDead,
     spent: new Set<string>(),
@@ -230,7 +261,10 @@ test("opening equipment can recommend Hades’ Aid to satisfy a Call prerequisit
     cast: "Infernal_Soul",
   };
   const completed = new Set(
-    [...boons, ...hammerUpgrades]
+    [
+      ...boons,
+      ...hammerUpgrades,
+    ]
       .filter(({ id }) => id !== "Billowing_Strength")
       .map(({ id }) => id),
   );
@@ -285,7 +319,10 @@ test("equipment suggestions retain aspects still tied after current equipment pr
     cast: "Infernal_Soul",
   };
   const completed = new Set(
-    [...boons, ...hammerUpgrades]
+    [
+      ...boons,
+      ...hammerUpgrades,
+    ]
       .filter(({ id }) => id !== "Hammer_Cruel_Thrust")
       .map(({ id }) => id),
   );
@@ -333,10 +370,22 @@ test("equipment suggestions respect the selected Mirror talent", () => {
 test("unmarked doors offer general advice, while unknown shop stock has no candidates", () => {
   assert.deepEqual(knownDoors([]), []);
   assert.equal(knownDoors(["Charon"]), null);
-  assert.deepEqual(knownDoors(["Charon", "Hammer"]), ["Hammer"]);
+  assert.deepEqual(
+    knownDoors([
+      "Charon",
+      "Hammer",
+    ]),
+    ["Hammer"],
+  );
   assert.equal(knownStock([]), null);
   assert.equal(knownStock(["Random"]), null);
-  assert.deepEqual(knownStock(["Random", "Zeus"]), ["Zeus"]);
+  assert.deepEqual(
+    knownStock([
+      "Random",
+      "Zeus",
+    ]),
+    ["Zeus"],
+  );
   const general = runPlanningTask("rewards", {
     ...defaults,
     held,
@@ -351,7 +400,10 @@ test("adding a hammer door preserves the god scores and ranks the hammer by miss
   const [zeus] = runPlanningTask("rewards", { ...context, choices: ["Zeus"] });
   const mixed = runPlanningTask("rewards", {
     ...context,
-    choices: ["Hammer", "Zeus"],
+    choices: [
+      "Hammer",
+      "Zeus",
+    ],
   });
   assert.deepEqual(
     mixed.find((room) => room.god === "Zeus"),

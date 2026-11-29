@@ -143,7 +143,10 @@ export function rankBoons({
         nextOffer = estimateOffer(
           forecastGod,
           next,
-          new Set([...collected, boon.id]),
+          new Set([
+            ...collected,
+            boon.id,
+          ]),
           modifiers,
         );
         // A future offer is worth less than collecting an inédita on the current screen.
@@ -158,7 +161,10 @@ export function rankBoons({
       } else if (baseline) {
         futureOffer = averageOlympianOffer(
           next,
-          new Set([...collected, boon.id]),
+          new Set([
+            ...collected,
+            boon.id,
+          ]),
           modifiers,
         );
         score +=
@@ -203,7 +209,10 @@ export function rankRooms({
   return available
     .map((god) => {
       const eligible = ranked.filter(({ boon }) => boon.gods.includes(god));
-      const [best, ...other] = eligible;
+      const [
+        best,
+        ...other
+      ] = eligible;
       const forecast = estimateOffer(god, held, collected, modifiers);
       const freshCount = forecast.fresh;
       // Give an advantage to doors with multiple useful offers if the best pick is absent.
@@ -279,7 +288,10 @@ export function rankHammers({
   collected,
   offered = [],
 }: Collection & { weapon: string; aspect: string; offered?: string[] }) {
-  const current = new Set([...held, aspect]);
+  const current = new Set([
+    ...held,
+    aspect,
+  ]);
   const upgrades = hammerUpgrades.filter(
     (upgrade) => upgrade.weapon === weapon,
   );
@@ -323,15 +335,23 @@ export function rankKeepsakeSwaps({
   );
   if (!available.length) return [];
   return available
-    .map(([id, god]) => {
-      const room = rankRooms({
-        choices: [god!],
-        held: new Set([...withoutCurrent, id]),
-        collected,
-        modifiers,
-      })[0]!;
-      return { ...room, keepsake: id };
-    })
+    .map(
+      ([
+        id,
+        god,
+      ]) => {
+        const room = rankRooms({
+          choices: [god!],
+          held: new Set([
+            ...withoutCurrent,
+            id,
+          ]),
+          collected,
+          modifiers,
+        })[0]!;
+        return { ...room, keepsake: id };
+      },
+    )
     .filter((room) => room.score > 0)
     .sort((a, b) => b.score - a.score || b.freshCount - a.freshCount);
 }

@@ -1,4 +1,4 @@
-version: '3'
+version: "3"
 
 vars:
   APP_NAME: hades-checklist
@@ -12,7 +12,7 @@ tasks:
     env:
       GOOS: windows
       GOARCH: amd64
-      CGO_ENABLED: '0'
+      CGO_ENABLED: "0"
     cmds:
       - npm run build:web
       - wails3 generate syso -arch amd64 -icon "{{.WINDOWS_ASSETS}}/icon.ico" -manifest "{{.WINDOWS_ASSETS}}/app.manifest" -info "{{.WINDOWS_ASSETS}}/info.json" -out wails_windows_amd64.syso

@@ -14,7 +14,11 @@ export type Reward = God | "Hammer";
 export type ShopOffer = Reward | "Random";
 export type Door = Reward | "Charon";
 export type Slot = "Attack" | "Special" | "Cast" | "Dash" | "Call";
-export type RewardInfo = readonly [name: string, icon: string, accent: string];
+export type RewardInfo = readonly [
+  name: string,
+  icon: string,
+  accent: string,
+];
 
 export interface Requirement {
   count: number;
@@ -74,11 +78,7 @@ export interface Progress extends Setup {
 }
 
 export type Setting =
-  | keyof Setup
-  | "weapon"
-  | "godsLegacy"
-  | "darkForesight"
-  | "approvalProcess";
+  keyof Setup | "weapon" | "godsLegacy" | "darkForesight" | "approvalProcess";
 
 export interface Modifiers {
   godsLegacy?: number;
@@ -175,6 +175,5 @@ export type PlanningJob = {
 }[Task];
 export type WorkerRequest = PlanningJob & { id: number };
 export type WorkerReply = { id: number } & (
-  | { result: TaskResult<Task> }
-  | { error: string }
+  { result: TaskResult<Task> } | { error: string }
 );

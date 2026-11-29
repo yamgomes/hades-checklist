@@ -38,7 +38,10 @@
     placeholder={t("offers.searchByName")}
     bind:value={model.runSearch}
   />
-  <Command.List aria-label={t("rewardSearch.availableRewards")} class="max-h-60">
+  <Command.List
+    aria-label={t("rewardSearch.availableRewards")}
+    class="max-h-60"
+  >
     <Command.Viewport>
       {#each results as entry (entry.id)}
         <Command.Item

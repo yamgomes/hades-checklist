@@ -8,7 +8,13 @@ import type { Collectible } from "../domain";
 
 export const byId: Readonly<Record<string, Collectible | undefined>> =
   Object.fromEntries(
-    [...boons, ...hammerUpgrades].map((entry) => [entry.id, entry]),
+    [
+      ...boons,
+      ...hammerUpgrades,
+    ].map((entry) => [
+      entry.id,
+      entry,
+    ]),
   );
 export const nameOf = (id: string) => byId[id]?.name ?? conditions[id];
 const olympianCalls = boons.filter((boon) => boon.slot === "Call");

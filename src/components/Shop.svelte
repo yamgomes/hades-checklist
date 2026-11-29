@@ -15,7 +15,11 @@
   import RoomResult from "./RoomResult.svelte";
 
   let { model, comparing }: { model: Checklist; comparing: boolean } = $props();
-  let random = $derived([t("shop.randomOffer"), "Shuffle", "#edd09a"] as const);
+  let random = $derived([
+    t("shop.randomOffer"),
+    "Shuffle",
+    "#edd09a",
+  ] as const);
   let shop = $derived(model.progress.shop);
   let shopResult = $state.raw<PanelResult<RankedRoom[]>>({ status: "loading" });
 
@@ -132,7 +136,8 @@
           variant="link"
           size="sm"
           type="button"
-          onclick={() => model.backToRoom()}>{t("encounterHeader.backToOffers")}</Button
+          onclick={() => model.backToRoom()}
+          >{t("encounterHeader.backToOffers")}</Button
         >
       </div>
     {/if}

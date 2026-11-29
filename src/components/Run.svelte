@@ -27,10 +27,7 @@
   }}
 >
   <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
-    <Tabs.List
-      class="flex flex-wrap gap-1"
-      aria-label={t("run.runPanels")}
-    >
+    <Tabs.List class="flex flex-wrap gap-1" aria-label={t("run.runPanels")}>
       {#each Object.values(runPanes) as { id, label, icon } (id)}
         <Tabs.Trigger
           value={id}
@@ -61,7 +58,9 @@
           aria-labelledby="rarity-bonus-label"
           class="z-10 w-72 max-w-[calc(100vw-1rem)] rounded-xl border border-border bg-popover p-3 text-popover-foreground shadow-lg"
         >
-          <div class="flex flex-wrap items-baseline justify-between gap-x-2 text-sm">
+          <div
+            class="flex flex-wrap items-baseline justify-between gap-x-2 text-sm"
+          >
             <span id="rarity-bonus-label">{t("run.rarityBonus")}</span>
             <span class="tabular-nums text-primary">{rarityBonusText}</span>
           </div>
@@ -80,7 +79,9 @@
         </Popover.Content>
       </Popover.Portal>
     </Popover.Root>
-    <div class="ms-auto flex flex-wrap justify-end gap-1 [@media(max-width:460px)]:flex-nowrap [@media(max-width:460px)]:[&_button]:h-auto [@media(max-width:460px)]:[&_button]:min-h-8 [@media(max-width:460px)]:[&_button]:shrink [@media(max-width:460px)]:[&_button]:whitespace-normal [@media(max-width:460px)]:[&_button]:text-left">
+    <div
+      class="ms-auto flex flex-wrap justify-end gap-1 [@media(max-width:460px)]:flex-nowrap [@media(max-width:460px)]:[&_button]:h-auto [@media(max-width:460px)]:[&_button]:min-h-8 [@media(max-width:460px)]:[&_button]:shrink [@media(max-width:460px)]:[&_button]:whitespace-normal [@media(max-width:460px)]:[&_button]:text-left"
+    >
       <Button
         variant="outline"
         type="button"
@@ -96,8 +97,7 @@
         aria-haspopup="dialog"
         onclick={() => {
           model.dialog = { kind: "settings" };
-        }}
-        ><Icon name="Settings" /><span>{t("run.settings")}</span></Button
+        }}><Icon name="Settings" /><span>{t("run.settings")}</span></Button
       >
     </div>
   </div>

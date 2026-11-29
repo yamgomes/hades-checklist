@@ -3,7 +3,12 @@ import { readFile } from "node:fs/promises";
 import { gods } from "./src/catalog/index.ts";
 
 const names = new Set([
-  ...Object.values(gods).map(([, icon]) => icon),
+  ...Object.values(gods).map(
+    ([
+      ,
+      icon,
+    ]) => icon,
+  ),
   "BookOpen",
   "Check",
   "Coins",

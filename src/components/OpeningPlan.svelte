@@ -23,8 +23,14 @@
     Rail: "weapon.rail",
   };
   const mirrorTalents = [
-    ["presence", "openingPlan.mirror1stRow"],
-    ["cast", "openingPlan.mirror6thRow"],
+    [
+      "presence",
+      "openingPlan.mirror1stRow",
+    ],
+    [
+      "cast",
+      "openingPlan.mirror6thRow",
+    ],
   ] as const;
   const current: AttemptSetup = untrack(() => {
     const { weapon, aspect, presence, cast, keepsake } = model.progress;
@@ -45,7 +51,12 @@
     }),
   );
   let recommendedSetups = $derived(
-    suggestion ? [suggestion, ...suggestion.tiedSetups] : [],
+    suggestion
+      ? [
+          suggestion,
+          ...suggestion.tiedSetups,
+        ]
+      : [],
   );
   let recommendedWeapons = $derived([
     ...new Set(recommendedSetups.map(({ weapon }) => weapon)),
@@ -61,7 +72,10 @@
   );
   let recommendedAspects = $derived(
     (weaponSuggestion
-      ? [weaponSuggestion, ...weaponSuggestion.tiedSetups]
+      ? [
+          weaponSuggestion,
+          ...weaponSuggestion.tiedSetups,
+        ]
       : recommendedSetups
     )
       .filter(({ weapon }) => weapon === setup.weapon)
