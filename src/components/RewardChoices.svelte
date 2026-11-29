@@ -3,7 +3,16 @@
   import type { RewardInfo } from "../domain";
   import Choice from "./Choice.svelte";
 
-  let { legend, choices, selected, info, change, actions, id, hidden = false }: {
+  let {
+    legend,
+    choices,
+    selected,
+    info,
+    change,
+    actions,
+    id,
+    hidden = false,
+  }: {
     legend: string;
     choices: readonly T[];
     selected: readonly T[];
@@ -19,8 +28,11 @@
   <legend class="p-0 font-[650] text-foreground">{legend}</legend>
   <div {id} class="my-[.55rem] flex flex-wrap gap-[.4rem]">
     {#each choices as value (value)}
-      <Choice info={info(value)} checked={selected.includes(value)}
-        change={checked => change(value, checked)} />
+      <Choice
+        info={info(value)}
+        checked={selected.includes(value)}
+        change={(checked) => change(value, checked)}
+      />
     {/each}
   </div>
   {@render actions?.()}

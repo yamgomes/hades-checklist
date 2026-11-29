@@ -15,9 +15,15 @@
   });
 </script>
 
-<Dialog.Root open={Boolean(model.dialog)}
-  onOpenChange={open => { if (!open) model.dialog = null; }}
-  onOpenChangeComplete={open => { if (!open && !model.dialog) content = null; }}>
+<Dialog.Root
+  open={Boolean(model.dialog)}
+  onOpenChange={(open) => {
+    if (!open) model.dialog = null;
+  }}
+  onOpenChangeComplete={(open) => {
+    if (!open && !model.dialog) content = null;
+  }}
+>
   {#if content?.kind === "detail"}
     <DetailDialog {model} entry={content.entry} />
   {:else if content?.kind === "offers" && model.encounter}

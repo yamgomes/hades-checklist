@@ -2,12 +2,12 @@
   import { Button } from "$lib/components/ui/button/index.js";
   import { onDestroy } from "svelte";
   import { Checklist } from "./checklist.svelte";
-  import { routes } from "./navigation";
   import Catalog from "./components/Catalog.svelte";
   import Dialog from "./components/Dialog.svelte";
   import Icon from "./components/Icon.svelte";
   import Run from "./components/Run.svelte";
   import Sidebar from "./components/Sidebar.svelte";
+  import { routes } from "./navigation";
 
   const model = new Checklist();
   model.onHashChange(false);
@@ -42,14 +42,18 @@
     </nav>
     <Catalog {model} />
     <Run {model} />
-    <footer class="text-[.73rem] text-muted-foreground [@media(max-width:640px)]:text-[.66rem]">
-      Catálogo de Hades I com os nomes em inglês do Códice. <a class="text-primary underline underline-offset-[.2em]"
+    <footer
+      class="text-[.73rem] text-muted-foreground [@media(max-width:640px)]:text-[.66rem]"
+    >
+      Catálogo de Hades I com os nomes em inglês do Códice. <a
+        class="text-primary underline underline-offset-[.2em]"
         href="https://hades.wiki.gg/wiki/Hades:Boon_list"
         target="_blank"
         rel="noreferrer">Referência das bênçãos</a
       >
       ·
-      <a class="text-primary underline underline-offset-[.2em]"
+      <a
+        class="text-primary underline underline-offset-[.2em]"
         href="https://hades.fandom.com/wiki/Daedalus_Hammer"
         target="_blank"
         rel="noreferrer">Daedalus Hammer</a

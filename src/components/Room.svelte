@@ -2,16 +2,16 @@
   import { Button } from "$lib/components/ui/button/index.js";
   import { Card } from "$lib/components/ui/card/index.js";
   import { goldLaurelTarget } from "../../planner.ts";
+  import { percent, reward, totalEntries } from "../catalog/display";
+  import { rewardIds } from "../catalog/options";
   import { focus, type Checklist } from "../checklist.svelte";
   import type { Door, RankedRoom } from "../domain";
   import { knownDoors } from "../planner/rewards";
   import { planRewardChoices, type PanelResult } from "../planning";
-  import { percent, reward, totalEntries } from "../catalog/display";
-  import { rewardIds } from "../catalog/options";
-  import RewardChoices from "./RewardChoices.svelte";
   import Encounter from "./Encounter.svelte";
   import Icon from "./Icon.svelte";
   import PlanningStatus from "./PlanningStatus.svelte";
+  import RewardChoices from "./RewardChoices.svelte";
   import RoomResult from "./RoomResult.svelte";
   import Shop from "./Shop.svelte";
 
@@ -54,9 +54,14 @@
 
   $effect(() => {
     if (!model.inRoomPane || model.inShop || comparing) return;
-    return planRewardChoices(model.planner, model.context, knownDoors(model.doors), result => {
-      doorResult = result;
-    });
+    return planRewardChoices(
+      model.planner,
+      model.context,
+      knownDoors(model.doors),
+      (result) => {
+        doorResult = result;
+      },
+    );
   });
 </script>
 
@@ -77,10 +82,14 @@
       }}>Já estou no encontro</Button
     >
   </header>
-  <RewardChoices id="door-choices" legend="Marque as recompensas que apareceram nas portas"
-    choices={doors} selected={model.doors}
-    info={door => door === "Charon" ? charon : reward(door)}
-    change={(door, checked) => model.setDoor(door, checked)}>
+  <RewardChoices
+    id="door-choices"
+    legend="Marque as recompensas que apareceram nas portas"
+    choices={doors}
+    selected={model.doors}
+    info={(door) => (door === "Charon" ? charon : reward(door))}
+    change={(door, checked) => model.setDoor(door, checked)}
+  >
     {#snippet actions()}
       <Button
         variant="link"
@@ -124,11 +133,7 @@
       />
     {/each}
     {#if shopMarked && doorResult.status === "ready"}
-      <Card
-        as="article"
-        class="door-result"
-        style="--god: var(--gold)"
-      >
+      <Card as="article" class="door-result" style="--god: var(--gold)">
         <div class="door-name">
           <Icon name="Store" class="god-icon" />
           <h3>Loja de Charon</h3>

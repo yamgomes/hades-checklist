@@ -5,11 +5,11 @@
   import { Input } from "$lib/components/ui/input/index.js";
   import { NativeSelect } from "$lib/components/ui/native-select/index.js";
   import { tick } from "svelte";
+  import { godNames, matches, reward } from "../catalog/display";
   import { boons, hammerUpgrades, weapons } from "../catalog/index.ts";
+  import { weaponIds } from "../catalog/options";
   import { focus, type Checklist } from "../checklist.svelte";
   import type { Collectible, Weapon } from "../domain";
-  import { godNames, matches, reward } from "../catalog/display";
-  import { weaponIds } from "../catalog/options";
   import Badge from "./Badge.svelte";
 
   let { model }: { model: Checklist } = $props();

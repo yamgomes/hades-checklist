@@ -1,5 +1,13 @@
 import { runPlanningTask } from "../planner-tasks.ts";
-import type { PlanningContext, RankedRoom, Reward, Task, TaskOptions, TaskResult, WorkerReply } from "./domain";
+import type {
+  PlanningContext,
+  RankedRoom,
+  Reward,
+  Task,
+  TaskOptions,
+  TaskResult,
+  WorkerReply,
+} from "./domain";
 
 interface Pending {
   receive: (reply: WorkerReply) => void;
@@ -8,7 +16,7 @@ interface Pending {
 
 export class Planner {
   private worker: Worker | null | undefined;
-  private requests = new Map<number, Pending>();
+  private readonly requests = new Map<number, Pending>();
   private requestId = 0;
 
   private stop(retry: boolean) {
@@ -21,13 +29,18 @@ export class Planner {
   private getWorker() {
     if (this.worker !== undefined) return this.worker;
     try {
-      this.worker = new Worker(new URL("./worker.ts", import.meta.url), { type: "module" });
-      this.worker.addEventListener("message", ({ data }: MessageEvent<WorkerReply>) => {
-        const request = this.requests.get(data.id);
-        this.requests.delete(data.id);
-        request?.receive(data);
+      this.worker = new Worker(new URL("./worker.ts", import.meta.url), {
+        type: "module",
       });
-      this.worker.addEventListener("error", event => {
+      this.worker.addEventListener(
+        "message",
+        ({ data }: MessageEvent<WorkerReply>) => {
+          const request = this.requests.get(data.id);
+          this.requests.delete(data.id);
+          request?.receive(data);
+        },
+      );
+      this.worker.addEventListener("error", (event) => {
         event.preventDefault();
         this.stop(true);
       });
@@ -37,12 +50,21 @@ export class Planner {
     return this.worker;
   }
 
-  calculate<K extends Task>(task: K, options: TaskOptions<K>): Promise<TaskResult<K>> {
+  calculate<K extends Task>(
+    task: K,
+    options: TaskOptions<K>,
+  ): Promise<TaskResult<K>> {
     return new Promise((resolve, reject) => {
-      const retry = () => requestAnimationFrame(() => setTimeout(() => {
-        try { resolve(runPlanningTask(task, options)); }
-        catch (error) { reject(error); }
-      }, 0));
+      const retry = () =>
+        requestAnimationFrame(() =>
+          setTimeout(() => {
+            try {
+              resolve(runPlanningTask(task, options));
+            } catch (error) {
+              reject(error);
+            }
+          }, 0),
+        );
 
       const worker = this.getWorker();
       if (!worker) {
@@ -53,13 +75,16 @@ export class Planner {
       const id = ++this.requestId;
       this.requests.set(id, {
         retry,
-        receive: reply => {
+        receive: (reply) => {
           if ("error" in reply) reject(new Error(reply.error));
           else resolve(reply.result as TaskResult<K>); // The request ID links the reply to its task.
-        }
+        },
       });
-      try { worker.postMessage({ id, task, options }); }
-      catch { this.stop(true); }
+      try {
+        worker.postMessage({ id, task, options });
+      } catch {
+        this.stop(true);
+      }
     });
   }
 
@@ -68,26 +93,38 @@ export class Planner {
   }
 }
 
-export type PanelResult<T> = { status: "loading" } | { status: "error" } | { status: "ready"; value: T };
+export type PanelResult<T> =
+  | { status: "loading" }
+  | { status: "error" }
+  | { status: "ready"; value: T };
 
 export function startPlanning<K extends Task>(
-  planner: Planner, task: K, options: TaskOptions<K>, publish: (result: PanelResult<TaskResult<K>>) => void
+  planner: Planner,
+  task: K,
+  options: TaskOptions<K>,
+  publish: (result: PanelResult<TaskResult<K>>) => void,
 ) {
   let current = true;
   publish({ status: "loading" });
   void planner.calculate(task, options).then(
-    value => { if (current) publish({ status: "ready", value }); },
-    error => {
+    (value) => {
+      if (current) publish({ status: "ready", value });
+    },
+    (error) => {
       if (!current) return;
       console.error(error);
       publish({ status: "error" });
-    }
+    },
   );
-  return () => { current = false; };
+  return () => {
+    current = false;
+  };
 }
 
 export function planRewardChoices(
-  planner: Planner, context: PlanningContext, choices: Reward[] | null,
+  planner: Planner,
+  context: PlanningContext,
+  choices: Reward[] | null,
   publish: (result: PanelResult<RankedRoom[]>) => void,
 ) {
   if (choices === null) {

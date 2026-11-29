@@ -1,18 +1,23 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { captureAttempt, restoreAttempt } from "./attempt-snapshot";
-import { normalizeProgress, parseBackup } from "./progress";
 import type { Door } from "./domain";
 import { runPanes } from "./navigation";
+import { normalizeProgress, parseBackup } from "./progress";
 
 test("undo restores the attempt and its controls without reverting the catalog", () => {
   const progress = normalizeProgress({
-    run: ["Lightning_Strike"], spentKeepsakes: ["Thunder_Signet"],
+    run: ["Lightning_Strike"],
+    spentKeepsakes: ["Thunder_Signet"],
     shop: { stock: ["Zeus"], pending: "Zeus" },
   });
   const view = {
-    pane: runPanes.rewards.id, comparing: true, offered: ["Thunder_Flourish"],
-    doors: ["Charon"] as Door[], runSearch: "bolt", purgeOffers: ["Lightning_Strike"],
+    pane: runPanes.rewards.id,
+    comparing: true,
+    offered: ["Thunder_Flourish"],
+    doors: ["Charon"] as Door[],
+    runSearch: "bolt",
+    purgeOffers: ["Lightning_Strike"],
   };
   const snapshot = captureAttempt(progress, view);
   progress.run.length = 0;
@@ -31,8 +36,17 @@ test("undo restores the attempt and its controls without reverting the catalog",
 });
 
 test("version 1 backups validate settings and infer a missing weapon from its aspect", () => {
-  const state = { run: [], collected: [], spentKeepsakes: [], aspect: "Lucifer", godsLegacy: "7", approvalProcess: "9" };
-  const saved = parseBackup(JSON.stringify({ format: "hades-checklist", version: 1, state }));
+  const state = {
+    run: [],
+    collected: [],
+    spentKeepsakes: [],
+    aspect: "Lucifer",
+    godsLegacy: "7",
+    approvalProcess: "9",
+  };
+  const saved = parseBackup(
+    JSON.stringify({ format: "hades-checklist", version: 1, state }),
+  );
   assert.equal(saved.weapon, "Rail");
   assert.equal(saved.aspect, "Lucifer");
   assert.equal(saved.godsLegacy, "7");

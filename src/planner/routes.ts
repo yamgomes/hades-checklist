@@ -17,11 +17,16 @@ function prerequisitesFor(target: Boon) {
   return [...prerequisites];
 }
 
-export function shortestRoutes(target: Boon, setup: ReadonlySet<string>, { preserveSlots = false, firstMatch = false } = {}) {
+export function shortestRoutes(
+  target: Boon,
+  setup: ReadonlySet<string>,
+  { preserveSlots = false, firstMatch = false } = {},
+) {
   const prerequisites = prerequisitesFor(target);
   const visited = new Set<string>();
   type RouteNode = { held: ReadonlySet<string>; steps: Collectible[] };
-  const isComplete = (node: RouteNode) => canAppear(target, node.held) &&
+  const isComplete = (node: RouteNode) =>
+    canAppear(target, node.held) &&
     (!preserveSlots || !occupiedSlot(target, node.held));
   let frontier: RouteNode[] = [{ held: setup, steps: [] }];
 
@@ -31,14 +36,19 @@ export function shortestRoutes(target: Boon, setup: ReadonlySet<string>, { prese
       if (found) return [[...found.steps, target]];
     } else {
       const complete = frontier.filter(isComplete);
-      if (complete.length) return complete.map(node => [...node.steps, target]);
+      if (complete.length)
+        return complete.map((node) => [...node.steps, target]);
     }
 
     const nextFrontier = [];
     for (const node of frontier) {
       for (const boon of prerequisites) {
-        if (node.held.has(boon.id) || !canAppear(boon, node.held) ||
-          (preserveSlots && occupiedSlot(boon, node.held))) continue;
+        if (
+          node.held.has(boon.id) ||
+          !canAppear(boon, node.held) ||
+          (preserveSlots && occupiedSlot(boon, node.held))
+        )
+          continue;
         const held = withBoon(node.held, boon);
         const steps = [...node.steps, boon];
         // Opening recommendations need a route per starting pick.
@@ -53,4 +63,3 @@ export function shortestRoutes(target: Boon, setup: ReadonlySet<string>, { prese
   }
   return [];
 }
-

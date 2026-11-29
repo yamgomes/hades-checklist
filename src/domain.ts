@@ -1,5 +1,14 @@
-export type God = "Aphrodite" | "Ares" | "Artemis" | "Athena" | "Demeter" |
-  "Dionysus" | "Hermes" | "Poseidon" | "Zeus" | "Chaos";
+export type God =
+  | "Aphrodite"
+  | "Ares"
+  | "Artemis"
+  | "Athena"
+  | "Demeter"
+  | "Dionysus"
+  | "Hermes"
+  | "Poseidon"
+  | "Zeus"
+  | "Chaos";
 export type Weapon = "Sword" | "Spear" | "Shield" | "Bow" | "Fists" | "Rail";
 export type Reward = God | "Hammer";
 export type ShopOffer = Reward | "Random";
@@ -64,7 +73,12 @@ export interface Progress extends Setup {
   approvalProcess: string;
 }
 
-export type Setting = keyof Setup | "weapon" | "godsLegacy" | "darkForesight" | "approvalProcess";
+export type Setting =
+  | keyof Setup
+  | "weapon"
+  | "godsLegacy"
+  | "darkForesight"
+  | "approvalProcess";
 
 export interface Modifiers {
   godsLegacy?: number;
@@ -138,18 +152,29 @@ export interface PlanningContext {
 
 interface Tasks {
   encounter: {
-    options: { god: Reward; forecastGod?: God; offered: string[]; target: string };
+    options: {
+      god: Reward;
+      forecastGod?: God;
+      offered: string[];
+      target: string;
+    };
     result: { ranked: Pick[]; forecast?: Forecast };
   };
   rewards: { options: { choices: Reward[] }; result: RankedRoom[] };
-  keepsakes: { options: { current: string; spent: ReadonlySet<string> }; result: RankedKeepsake[] };
+  keepsakes: {
+    options: { current: string; spent: ReadonlySet<string> };
+    result: RankedKeepsake[];
+  };
 }
 
 export type Task = keyof Tasks;
 export type TaskOptions<K extends Task> = PlanningContext & Tasks[K]["options"];
 export type TaskResult<K extends Task> = Tasks[K]["result"];
-export type PlanningJob = { [K in Task]: { task: K; options: TaskOptions<K> } }[Task];
+export type PlanningJob = {
+  [K in Task]: { task: K; options: TaskOptions<K> };
+}[Task];
 export type WorkerRequest = PlanningJob & { id: number };
 export type WorkerReply = { id: number } & (
-  { result: TaskResult<Task> } | { error: string }
+  | { result: TaskResult<Task> }
+  | { error: string }
 );

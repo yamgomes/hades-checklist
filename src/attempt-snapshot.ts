@@ -13,21 +13,48 @@ interface AttemptView {
 }
 
 export function captureAttempt(progress: Progress, view: AttemptView) {
-  const { run, spentKeepsakes, shop, hammerEncounter, weapon, aspect, presence, cast, keepsake } = progress;
+  const {
+    run,
+    spentKeepsakes,
+    shop,
+    hammerEncounter,
+    weapon,
+    aspect,
+    presence,
+    cast,
+    keepsake,
+  } = progress;
   const { pane, comparing, offered, doors, runSearch, purgeOffers } = view;
   return {
     saved: {
-      run: [...run], spentKeepsakes: [...spentKeepsakes],
+      run: [...run],
+      spentKeepsakes: [...spentKeepsakes],
       shop: shop && { ...shop, stock: [...shop.stock] },
-      hammerEncounter, weapon, aspect, presence, cast, keepsake,
+      hammerEncounter,
+      weapon,
+      aspect,
+      presence,
+      cast,
+      keepsake,
     },
-    view: { pane, comparing, offered: [...offered], doors: [...doors], runSearch, purgeOffers: [...purgeOffers] }
+    view: {
+      pane,
+      comparing,
+      offered: [...offered],
+      doors: [...doors],
+      runSearch,
+      purgeOffers: [...purgeOffers],
+    },
   };
 }
 
 export type AttemptSnapshot = ReturnType<typeof captureAttempt>;
 
-export function restoreAttempt(progress: Progress, view: AttemptView, snapshot: AttemptSnapshot) {
+export function restoreAttempt(
+  progress: Progress,
+  view: AttemptView,
+  snapshot: AttemptSnapshot,
+) {
   Object.assign(progress, snapshot.saved);
   Object.assign(view, snapshot.view);
 }

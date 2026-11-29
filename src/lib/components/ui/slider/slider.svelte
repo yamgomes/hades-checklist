@@ -1,7 +1,14 @@
 <script lang="ts">
   import { Slider as SliderPrimitive } from "bits-ui";
 
-  let { value, max, valueText, labelledBy, describedBy, onValueChange }: {
+  let {
+    value,
+    max,
+    valueText,
+    labelledBy,
+    describedBy,
+    onValueChange,
+  }: {
     value: number;
     max: number;
     valueText: string;
@@ -19,8 +26,14 @@
   class="relative flex h-8 w-full touch-none items-center select-none"
   data-slot="slider"
 >
-  <span class="relative h-1.5 w-full overflow-hidden rounded-full bg-background" data-slot="slider-track">
-    <SliderPrimitive.Range class="absolute h-full bg-primary" data-slot="slider-range" />
+  <span
+    class="relative h-1.5 w-full overflow-hidden rounded-full bg-background"
+    data-slot="slider-track"
+  >
+    <SliderPrimitive.Range
+      class="absolute h-full bg-primary"
+      data-slot="slider-range"
+    />
   </span>
   <SliderPrimitive.Thumb
     index={0}

@@ -2,16 +2,16 @@
   import { Button } from "$lib/components/ui/button/index.js";
   import { Card } from "$lib/components/ui/card/index.js";
   import { NativeSelect } from "$lib/components/ui/native-select/index.js";
+  import { reward } from "../catalog/display";
   import { gods } from "../catalog/index.ts";
+  import { isGod, shopGods, shopOffers } from "../catalog/options";
   import type { Checklist } from "../checklist.svelte";
   import type { RankedRoom } from "../domain";
   import { knownStock } from "../planner/rewards";
   import { planRewardChoices, type PanelResult } from "../planning";
-  import { isGod, shopGods, shopOffers } from "../catalog/options";
-  import { reward } from "../catalog/display";
-  import RewardChoices from "./RewardChoices.svelte";
   import Icon from "./Icon.svelte";
   import PlanningStatus from "./PlanningStatus.svelte";
+  import RewardChoices from "./RewardChoices.svelte";
   import RoomResult from "./RoomResult.svelte";
 
   let { model, comparing }: { model: Checklist; comparing: boolean } = $props();
@@ -21,9 +21,14 @@
 
   $effect(() => {
     if (!model.inRoomPane || !shop || shop.pending) return;
-    return planRewardChoices(model.planner, model.context, knownStock(shop.stock), result => {
-      shopResult = result;
-    });
+    return planRewardChoices(
+      model.planner,
+      model.context,
+      knownStock(shop.stock),
+      (result) => {
+        shopResult = result;
+      },
+    );
   });
 
   function reveal(value: string) {
@@ -48,10 +53,14 @@
     gastam a garantia de um Keepsake olímpico.
   </p>
   {#if shop}
-    <RewardChoices legend="Ofertas à venda" hidden={Boolean(shop.pending)}
-      choices={shopOffers} selected={shop.stock}
-      info={offer => offer === "Random" ? random : reward(offer)}
-      change={(offer, checked) => model.setStock(offer, checked)} />
+    <RewardChoices
+      legend="Ofertas à venda"
+      hidden={Boolean(shop.pending)}
+      choices={shopOffers}
+      selected={shop.stock}
+      info={(offer) => (offer === "Random" ? random : reward(offer))}
+      change={(offer, checked) => model.setStock(offer, checked)}
+    />
     <div
       class="mt-2.5 grid grid-cols-[repeat(auto-fit,minmax(min(100%,16rem),1fr))] gap-2"
       aria-busy={!shop.pending && shopResult.status === "loading"}
@@ -73,11 +82,7 @@
             />
           {/each}
           {#if shop.stock.includes("Random")}
-            <Card
-              as="article"
-              class="door-result"
-              style="--god: var(--gold)"
-            >
+            <Card as="article" class="door-result" style="--god: var(--gold)">
               <div class="door-name">
                 <Icon name="Shuffle" class="god-icon" />
                 <h3>Oferta aleatória</h3>

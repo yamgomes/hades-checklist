@@ -1,105 +1,101 @@
 <script lang="ts">
-  import { NativeSelect } from "$lib/components/ui/native-select/index.js";
   import { Button } from "$lib/components/ui/button/index.js";
+  import { NativeSelect } from "$lib/components/ui/native-select/index.js";
   import { nameOf, targetChance } from "../../planner.ts";
-  import { godIds } from "../catalog/options";
   import { percent, reward } from "../catalog/display";
+  import { godIds } from "../catalog/options";
   import type { Boon, Forecast } from "../domain";
   import ForecastStats from "./ForecastStats.svelte";
 
   import type { ForecastSelection } from "../forecast-selection.svelte";
 
-  let { filter, chosenTarget, targetOptions, forecast,
-    isHammer, resetScroll, showHelp }: {
+  let {
+    filter,
+    chosenTarget,
+    targetOptions,
+    forecast,
+    isHammer,
+    resetScroll,
+    showHelp,
+  }: {
     filter: ForecastSelection;
-    chosenTarget: string; targetOptions: Boon[]; forecast?: Forecast; isHammer: boolean;
-    resetScroll: () => void; showHelp: () => void;
+    chosenTarget: string;
+    targetOptions: Boon[];
+    forecast?: Forecast;
+    isHammer: boolean;
+    resetScroll: () => void;
+    showHelp: () => void;
   } = $props();
 </script>
 
 <details class="offer-forecast" bind:open={filter.open} hidden={isHammer}>
-    <summary
-      >Testar uma divindade específica <span class="text-muted-foreground"
-        >(opcional)</span
-      ></summary
+  <summary
+    >Testar uma divindade específica <span class="text-muted-foreground"
+      >(opcional)</span
+    ></summary
+  >
+  <div class="forecast-controls">
+    <label for="forecast-god">Divindade para simular</label>
+    <NativeSelect
+      id="forecast-god"
+      bind:value={filter.god}
+      onchange={resetScroll}
     >
-    <div class="forecast-controls">
-      <label for="forecast-god">Divindade para simular</label>
-      <NativeSelect
-        id="forecast-god"
-        bind:value={filter.god}
-        onchange={resetScroll}
-      >
-        <option value="">Selecione uma divindade</option>
-        {#each godIds as god (god)}<option value={god}>{reward(god)[0]}</option
-          >{/each}
-      </NativeSelect>
-      <Button
-        variant="link"
-        size="sm"
-        type="button"
-        onclick={showHelp}>Como é calculado</Button
-      >
-    </div>
-    <div class="mt-1.5 text-sm" aria-live="polite">
-      {#if forecast}
-        <span class="text-muted-foreground">Estimativa atual</span>
-        <ForecastStats {forecast} />
-        {#if chosenTarget}<br />{nameOf(chosenTarget)} ·
-          <strong>{percent.format(targetChance(forecast, chosenTarget))}</strong
-          >{/if}
-      {/if}
-    </div>
-    <div
-      class="mt-[.45rem] text-[.83rem] [&_p]:mt-[.45rem]"
-      hidden={!filter.god}
+      <option value="">Selecione uma divindade</option>
+      {#each godIds as god (god)}<option value={god}>{reward(god)[0]}</option
+        >{/each}
+    </NativeSelect>
+    <Button variant="link" size="sm" type="button" onclick={showHelp}
+      >Como é calculado</Button
     >
-      <div class="settings">
-        <label
-          >Bênção-alvo
-          <NativeSelect
-            bind:value={filter.target}
-            onchange={resetScroll}
+  </div>
+  <div class="mt-1.5 text-sm" aria-live="polite">
+    {#if forecast}
+      <span class="text-muted-foreground">Estimativa atual</span>
+      <ForecastStats {forecast} />
+      {#if chosenTarget}<br />{nameOf(chosenTarget)} ·
+        <strong>{percent.format(targetChance(forecast, chosenTarget))}</strong
+        >{/if}
+    {/if}
+  </div>
+  <div class="mt-[.45rem] text-[.83rem] [&_p]:mt-[.45rem]" hidden={!filter.god}>
+    <div class="settings">
+      <label
+        >Bênção-alvo
+        <NativeSelect bind:value={filter.target} onchange={resetScroll}>
+          <option value="">Qualquer inédita</option>
+          {#each targetOptions as boon (boon.id)}<option value={boon.id}
+              >{boon.name}</option
+            >{/each}
+        </NativeSelect>
+      </label>
+      <label
+        >Tipo de encontro
+        <NativeSelect bind:value={filter.kind} onchange={resetScroll}>
+          <option value="">Encontro normal</option><option value="trial"
+            >Trial of the Gods</option
           >
-            <option value="">Qualquer inédita</option>
-            {#each targetOptions as boon (boon.id)}<option value={boon.id}
-                >{boon.name}</option
-              >{/each}
-          </NativeSelect>
-        </label>
-        <label
-          >Tipo de encontro
-          <NativeSelect
-            bind:value={filter.kind}
-            onchange={resetScroll}
+        </NativeSelect>
+      </label>
+      <label
+        >Bônus temporários de raridade
+        <NativeSelect bind:value={filter.bonus} onchange={resetScroll}>
+          <option value="0">Nenhum</option><option value="10"
+            >+10 p.p. · 1 bônus ativo</option
           >
-            <option value="">Encontro normal</option><option value="trial"
-              >Trial of the Gods</option
-            >
-          </NativeSelect>
-        </label>
-        <label
-          >Bônus temporários de raridade
-          <NativeSelect
-            bind:value={filter.bonus}
-            onchange={resetScroll}
+          <option value="20">+20 p.p. · 2 bônus ativos</option><option
+            value="30">+30 p.p. · 3 bônus ativos</option
           >
-            <option value="0">Nenhum</option><option value="10"
-              >+10 p.p. · 1 bônus ativo</option
-            >
-            <option value="20">+20 p.p. · 2 bônus ativos</option><option
-              value="30">+30 p.p. · 3 bônus ativos</option
-            >
-          </NativeSelect>
-        </label>
-      </div>
-      <p class="text-muted-foreground">
-        Conte Yarn of Ariadne, Refreshing Nectar e Favor de Caos já ativo que
-        valham para a próxima oferta. Ajuste o Espelho e o Pacto em Configuração
-        da tentativa.
-      </p>
+        </NativeSelect>
+      </label>
     </div>
-  </details>
+    <p class="text-muted-foreground">
+      Conte Yarn of Ariadne, Refreshing Nectar e Favor de Caos já ativo que
+      valham para a próxima oferta. Ajuste o Espelho e o Pacto em Configuração
+      da tentativa.
+    </p>
+  </div>
+</details>
 
 <style lang="postcss">
   @reference "../../style.css";

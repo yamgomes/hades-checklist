@@ -1,15 +1,26 @@
-import { boons, conditions, hammerUpgrades, sigilOfTheDead } from "../catalog/index.ts";
+import {
+  boons,
+  conditions,
+  hammerUpgrades,
+  sigilOfTheDead,
+} from "../catalog/index.ts";
 import type { Collectible } from "../domain";
 
-export const byId: Readonly<Record<string, Collectible | undefined>> = Object.fromEntries([...boons, ...hammerUpgrades].map(entry => [entry.id, entry]));
+export const byId: Readonly<Record<string, Collectible | undefined>> =
+  Object.fromEntries(
+    [...boons, ...hammerUpgrades].map((entry) => [entry.id, entry]),
+  );
 export const nameOf = (id: string) => byId[id]?.name ?? conditions[id];
-const olympianCalls = boons.filter(boon => boon.slot === "Call");
+const olympianCalls = boons.filter((boon) => boon.slot === "Call");
 export function olympianCall(active: ReadonlySet<string>) {
-  return olympianCalls.find(boon => active.has(boon.id));
+  return olympianCalls.find((boon) => active.has(boon.id));
 }
 
 export function blockedBySigil(boon: Collectible, held: ReadonlySet<string>) {
-  return held.has(sigilOfTheDead) && (boon.slot === "Call" || Boolean(boon.blocks?.includes(sigilOfTheDead)));
+  return (
+    held.has(sigilOfTheDead) &&
+    (boon.slot === "Call" || Boolean(boon.blocks?.includes(sigilOfTheDead)))
+  );
 }
 
 export function occupiedSlot(boon: Collectible, held: ReadonlySet<string>) {
@@ -32,20 +43,27 @@ export function withBoon(held: Iterable<string>, boon: Collectible) {
 }
 
 export function unmet(boon: Collectible, held: ReadonlySet<string>) {
-  return boon.requires.map(group => ({
+  return boon.requires.map((group) => ({
     ...group,
-    missing: Math.max(0, group.count - group.choices.filter(id => held.has(id)).length)
+    missing: Math.max(
+      0,
+      group.count - group.choices.filter((id) => held.has(id)).length,
+    ),
   }));
 }
 
 export function blocked(boon: Collectible, held: ReadonlySet<string>) {
-  const conflicts = (boon.blocks ?? []).filter(id => held.has(id));
-  if (blockedBySigil(boon, held) && !conflicts.includes(sigilOfTheDead)) conflicts.push(sigilOfTheDead);
+  const conflicts = (boon.blocks ?? []).filter((id) => held.has(id));
+  if (blockedBySigil(boon, held) && !conflicts.includes(sigilOfTheDead))
+    conflicts.push(sigilOfTheDead);
   return conflicts;
 }
 
 export function canAppear(boon: Collectible, held: ReadonlySet<string>) {
-  return !blocked(boon, held).length && unmet(boon, held).every(group => !group.missing);
+  return (
+    !blocked(boon, held).length &&
+    unmet(boon, held).every((group) => !group.missing)
+  );
 }
 
 // Distance is an estimate in additional picks. Mutually exclusive conditions
@@ -63,11 +81,13 @@ export function distances(held: ReadonlySet<string>) {
     for (const group of unmet(boon, held)) {
       if (!group.missing) continue;
       const costs = group.choices
-        .filter(id => !held.has(id))
-        .map(id => byId[id] ? 1 + distance(byId[id]) : Infinity)
+        .filter((id) => !held.has(id))
+        .map((id) => (byId[id] ? 1 + distance(byId[id]) : Infinity))
         .sort((a, b) => a - b);
       if (costs.length < group.missing) return Infinity;
-      total += costs.slice(0, group.missing).reduce((sum, cost) => sum + cost, 0);
+      total += costs
+        .slice(0, group.missing)
+        .reduce((sum, cost) => sum + cost, 0);
     }
 
     cache.set(boon.id, total);
@@ -76,4 +96,3 @@ export function distances(held: ReadonlySet<string>) {
 
   return distance;
 }
-

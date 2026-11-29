@@ -7,7 +7,14 @@ import {
   olympianCall,
   withBoon,
 } from "../planner.ts";
+import {
+  captureAttempt,
+  restoreAttempt,
+  type AttemptSetup,
+  type AttemptSnapshot,
+} from "./attempt-snapshot";
 import { sigilOfTheDead } from "./catalog/index.ts";
+import { isWeapon, trackedKeepsakes } from "./catalog/options";
 import type {
   Collectible,
   Door,
@@ -18,10 +25,8 @@ import type {
   ShopOffer,
   Weapon,
 } from "./domain";
-import { captureAttempt, restoreAttempt, type AttemptSetup, type AttemptSnapshot } from "./attempt-snapshot";
 import { Planner } from "./planning";
-import { isWeapon, trackedKeepsakes } from "./catalog/options";
-  import { loadProgress, storeProgress } from "./progress";
+import { loadProgress, storeProgress } from "./progress";
 
 import { routes, runPanes, type Pane } from "./navigation";
 

@@ -3,9 +3,9 @@
   import { Card } from "$lib/components/ui/card/index.js";
   import { Checkbox } from "$lib/components/ui/checkbox/index.js";
   import { byId, comparePurgePriority, rankPurges } from "../../planner.ts";
+  import { byName, summarize } from "../catalog/display";
   import type { Checklist } from "../checklist.svelte";
   import type { Collectible, Purge } from "../domain";
-  import { byName, summarize } from "../catalog/display";
   import Icon from "./Icon.svelte";
   import RewardSearch from "./RewardSearch.svelte";
 

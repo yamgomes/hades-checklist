@@ -1,10 +1,10 @@
 <script lang="ts">
   import { Button } from "$lib/components/ui/button/index.js";
   import { blocked, blockedBySigil, nameOf, unmet } from "../../planner.ts";
+  import { settings } from "../attempt-settings";
+  import { godNames } from "../catalog/display";
   import type { Checklist } from "../checklist.svelte";
   import type { Collectible } from "../domain";
-  import { godNames } from "../catalog/display";
-  import { settings } from "../attempt-settings";
   import Badge from "./Badge.svelte";
   import Icon from "./Icon.svelte";
 

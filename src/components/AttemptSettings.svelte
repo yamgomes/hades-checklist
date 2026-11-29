@@ -1,12 +1,12 @@
 <script lang="ts">
   import { NativeSelect } from "$lib/components/ui/native-select/index.js";
-  import RadioChoices from "./RadioChoices.svelte";
   import Slider from "$lib/components/ui/slider/slider.svelte";
-  import { sigilOfTheDead } from "../catalog/index.ts";
-  import type { Checklist } from "../checklist.svelte";
-  import { aspectOptions } from "../catalog/options";
-  import { equipmentName } from "../catalog/display";
   import { settings } from "../attempt-settings";
+  import { equipmentName } from "../catalog/display";
+  import { sigilOfTheDead } from "../catalog/index.ts";
+  import { aspectOptions } from "../catalog/options";
+  import type { Checklist } from "../checklist.svelte";
+  import RadioChoices from "./RadioChoices.svelte";
 
   let { model }: { model: Checklist } = $props();
 </script>
@@ -15,28 +15,45 @@
   <div class="mb-4 rounded-lg border border-border bg-secondary p-3 last:mb-0">
     <h3>{group.heading}</h3>
     <p class="mt-[.15rem] text-[.9rem] text-gold">{group.place}</p>
-    {#if group.instructions}<p class="mt-1.5 text-sm text-muted-foreground">{group.instructions}</p>{/if}
+    {#if group.instructions}<p class="mt-1.5 text-sm text-muted-foreground">
+        {group.instructions}
+      </p>{/if}
     <div class="settings">
       {#each group.fields as { key, label, options, help, control } (key)}
         {@const id = "setting-" + key}
         {@const helpId = id + "-help"}
         {@const value = model.progress[key]}
-        <div class="min-w-0" class:col-span-full={key === "weapon" || key === "aspect" || control === "slider"}>
+        <div
+          class="min-w-0"
+          class:col-span-full={key === "weapon" ||
+            key === "aspect" ||
+            control === "slider"}
+        >
           {#if control === "radio"}
             <fieldset aria-describedby={helpId}>
               <legend class="mb-1">{label}</legend>
-              <RadioChoices name={id} selected={value}
-                choices={key === "aspect" ? aspectOptions(model.progress.weapon) : options}
-                label={option => option ? equipmentName(option) : "Não definida"}
-                choose={option => model.setSetting(key, option)}
-                columns={key === "presence" || key === "cast"} />
+              <RadioChoices
+                name={id}
+                selected={value}
+                choices={key === "aspect"
+                  ? aspectOptions(model.progress.weapon)
+                  : options}
+                label={(option) =>
+                  option ? equipmentName(option) : "Não definida"}
+                choose={(option) => model.setSetting(key, option)}
+                columns={key === "presence" || key === "cast"}
+              />
             </fieldset>
           {:else if control === "slider"}
             {@const max = options.length - 1}
-            {@const valueText = value === "0" ? "0 · Inativo" : "Nível " + value + " de " + max}
+            {@const valueText =
+              value === "0" ? "0 · Inativo" : "Nível " + value + " de " + max}
             <div class="flex items-baseline justify-between gap-2">
-              <span id={id}>{label}</span>
-              <span class="tabular-nums text-muted-foreground" aria-hidden="true">
+              <span {id}>{label}</span>
+              <span
+                class="tabular-nums text-muted-foreground"
+                aria-hidden="true"
+              >
                 {value === "0" ? valueText : value + " / " + max}
               </span>
             </div>
@@ -46,14 +63,24 @@
               {valueText}
               labelledBy={id}
               describedBy={helpId}
-              onValueChange={rank => model.setSetting(key, String(rank))}
+              onValueChange={(rank) => model.setSetting(key, String(rank))}
             />
           {:else}
             <label for={id}>{label}</label>
-            <NativeSelect {id} {value} aria-describedby={helpId}
-              onchange={event => model.setSetting(key, event.currentTarget.value)}>
+            <NativeSelect
+              {id}
+              {value}
+              aria-describedby={helpId}
+              onchange={(event) =>
+                model.setSetting(key, event.currentTarget.value)}
+            >
               {#each options as option (option)}
-                <option value={option} disabled={key === "keepsake" && option === sigilOfTheDead && !!model.sigilUnavailable}>
+                <option
+                  value={option}
+                  disabled={key === "keepsake" &&
+                    option === sigilOfTheDead &&
+                    !!model.sigilUnavailable}
+                >
                   {equipmentName(option)}
                 </option>
               {/each}
@@ -61,11 +88,12 @@
           {/if}
           <p class="mt-1.5 text-sm text-muted-foreground" id={helpId}>{help}</p>
           {#if key === "keepsake" && model.sigilUnavailable}
-            <p class="mt-1.5 text-sm text-muted-foreground">{model.sigilUnavailable}</p>
+            <p class="mt-1.5 text-sm text-muted-foreground">
+              {model.sigilUnavailable}
+            </p>
           {/if}
         </div>
       {/each}
     </div>
   </div>
 {/each}
-

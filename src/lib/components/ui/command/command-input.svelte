@@ -1,13 +1,13 @@
 <script lang="ts">
-	import { Command as CommandPrimitive } from "bits-ui";
-	import { Input } from "$lib/components/ui/input/index.js";
+  import { Input } from "$lib/components/ui/input/index.js";
+  import { Command as CommandPrimitive } from "bits-ui";
 
-	let {
-		ref = $bindable(null),
-		class: className,
-		value = $bindable(""),
-		...restProps
-	}: CommandPrimitive.InputProps = $props();
+  let {
+    ref = $bindable(null),
+    class: className,
+    value = $bindable(""),
+    ...restProps
+  }: CommandPrimitive.InputProps = $props();
 </script>
 
 <CommandPrimitive.Input bind:value bind:ref {...restProps}>

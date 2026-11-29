@@ -3,7 +3,12 @@
   import type { Collectible } from "../domain";
 
   let { type }: { type: Collectible["type"] } = $props();
-  const labels = { normal: "Comum", legendary: "Lendária", duo: "Dupla", hammer: "Martelo" };
+  const labels = {
+    normal: "Comum",
+    legendary: "Lendária",
+    duo: "Dupla",
+    hammer: "Martelo",
+  };
   const colors = {
     normal: "",
     legendary: "border-[#735946] bg-[#3c312b] text-(color:--gold)",

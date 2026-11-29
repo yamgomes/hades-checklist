@@ -1,16 +1,13 @@
 <script lang="ts">
   import { Button } from "$lib/components/ui/button/index.js";
   import { Card } from "$lib/components/ui/card/index.js";
-  import {
-    blockedBySigil,
-    groupPicksByPriority,
-  } from "../../planner.ts";
+  import { blockedBySigil, groupPicksByPriority } from "../../planner.ts";
+  import { byName } from "../catalog/display";
   import { boons } from "../catalog/index.ts";
   import { focus, type Checklist } from "../checklist.svelte";
-  import { ForecastSelection } from "../forecast-selection.svelte";
   import type { TaskResult } from "../domain";
+  import { ForecastSelection } from "../forecast-selection.svelte";
   import { startPlanning, type PanelResult } from "../planning";
-  import { byName } from "../catalog/display";
   import EncounterHeader from "./EncounterHeader.svelte";
   import ForecastControls from "./ForecastControls.svelte";
   import PickCard from "./PickCard.svelte";
@@ -25,9 +22,7 @@
   let encounter = $derived(model.encounter);
   let isHammer = $derived(encounter === "Hammer");
   let nextGod = $derived(
-    filter.open && encounter && !isHammer
-      ? filter.god || undefined
-      : undefined,
+    filter.open && encounter && !isHammer ? filter.god || undefined : undefined,
   );
   let targetOptions = $derived.by(() => {
     const god = filter.god;
@@ -43,7 +38,9 @@
       : [];
   });
   let chosenTarget = $derived(
-    nextGod && targetOptions.some((boon) => boon.id === filter.target) ? filter.target : "",
+    nextGod && targetOptions.some((boon) => boon.id === filter.target)
+      ? filter.target
+      : "",
   );
   let result = $state.raw<PanelResult<TaskResult<"encounter">>>({
     status: "loading",
@@ -70,7 +67,10 @@
   });
 
   $effect(() => {
-    if (filter.target && !targetOptions.some((boon) => boon.id === filter.target))
+    if (
+      filter.target &&
+      !targetOptions.some((boon) => boon.id === filter.target)
+    )
       filter.target = "";
   });
 
@@ -110,10 +110,19 @@
   hidden={!visible}
 >
   <EncounterHeader {model} />
-  <ForecastControls {filter}
-    {chosenTarget} {targetOptions} {forecast} {isHammer}
-    resetScroll={() => { list.scrollTop = 0; }}
-    showHelp={() => { model.dialog = { kind: "forecast" }; }} />
+  <ForecastControls
+    {filter}
+    {chosenTarget}
+    {targetOptions}
+    {forecast}
+    {isHammer}
+    resetScroll={() => {
+      list.scrollTop = 0;
+    }}
+    showHelp={() => {
+      model.dialog = { kind: "forecast" };
+    }}
+  />
 
   <div class="flex items-center justify-between gap-4">
     <h3 id="rank-heading">Lista de prioridade</h3>
