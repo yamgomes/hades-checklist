@@ -1,9 +1,10 @@
 <script lang="ts">
+  import { t } from "../i18n";
   import { Button } from "$lib/components/ui/button/index.js";
   import { Card } from "$lib/components/ui/card/index.js";
   import { Checkbox } from "$lib/components/ui/checkbox/index.js";
   import { byId, comparePurgePriority, rankPurges } from "../../planner.ts";
-  import { byName, summarize } from "../catalog/display";
+  import { byName, reward, summarize } from "../catalog/display";
   import type { Checklist } from "../checklist.svelte";
   import type { Collectible, Purge } from "../domain";
   import Icon from "./Icon.svelte";
@@ -37,12 +38,10 @@
   function impact({ affected, activeDependencies }: Purge) {
     return (
       (affected.length
-        ? "Dificulta conseguir " + summarize(affected) + "."
-        : "Preserva os pré-requisitos das bênçãos que faltam na checklist.") +
+        ? t("build.purgeImpact", { names: summarize(affected) })
+        : t("build.purgeSafe")) +
       (activeDependencies.length
-        ? " É pré-requisito de " +
-          summarize(activeDependencies) +
-          " na tentativa."
+        ? " " + t("build.purgeDependency", { names: summarize(activeDependencies) })
         : "")
     );
   }
@@ -72,21 +71,25 @@
   }
 </script>
 
+{#snippet sourceIcon(name: string, icon: string, accent: string)}
+  <span class="reward-source" style:--god={accent} title={name}>
+    <Icon name={icon} class="god-icon" />
+  </span>
+{/snippet}
+
 <Card
   as="section"
   class="run-panel active-rewards"
   aria-labelledby="build-heading"
 >
-  <h2 id="build-heading" tabindex="-1">Recompensas ativas</h2>
+  <h2 id="build-heading" tabindex="-1">{t("app.activeRewards")}</h2>
   {#if ranked.length}
     <p id="purge-help" class="text-sm text-muted-foreground">
-      Marque as bênçãos oferecidas na Pool of Purging para receber sugestões de
-      venda entre elas. O ícone de moedas indica a sugestão.
+      {t("build.purgeInstructions")}
     </p>
     <p class="sr-only" role="status">
       {leaders.length
-        ? "Sugestão de venda: " +
-          leaders.map(({ boon }) => boon.name).join(", ")
+        ? t("build.suggestedSales", { names: leaders.map(({ boon }) => boon.name).join(", ") })
         : ""}
     </p>
   {/if}
@@ -97,18 +100,21 @@
     {#if model.hasSigil}
       <div class="active-reward">
         <span
-          class="active-call rounded-lg border border-border bg-secondary px-2.5 py-1.5 text-sm"
-          >Hades’ Aid · Chamado</span
+          class="active-call flex items-center gap-2 rounded-lg border border-border bg-secondary px-2.5 py-1.5 text-sm"
         >
+          {@render sourceIcon("Hades", "Skull", "var(--coral)")}
+          <span>{t("build.hadesAidCall")}</span>
+        </span>
       </div>
     {/if}
     {#each active as entry (entry.id)}
       {@const suggestion = suggestions.get(entry.id)}
+      {@const sources = entry.type === "hammer" ? [reward("Hammer")] : entry.gods.map(reward)}
       <div class="active-reward" class:purge-suggestion={Boolean(suggestion)}>
         {#if sellable.has(entry.id)}
           <Checkbox
             class="purge-checkbox"
-            aria-label={entry.name + " oferecida na Pool of Purging"}
+            aria-label={t("build.purgeOffer", { name: entry.name })}
             aria-describedby="purge-help"
             checked={model.purgeOffers.includes(entry.id)}
             onCheckedChange={(checked) => markPurge(entry.id, checked)}
@@ -119,10 +125,19 @@
           class="token"
           type="button"
           data-remove={entry.id}
-          aria-label={"Retirar " + entry.name + " da tentativa"}
+          aria-label={t("build.removeReward", { name: entry.name })}
           onclick={() => model.toggleActive(entry)}
-          ><span>{entry.name}</span><Icon name="X" /></Button
         >
+          <span class="flex min-w-0 items-center gap-2">
+            <span class="flex shrink-0 gap-1">
+              {#each sources as [name, icon, accent] (icon)}
+                {@render sourceIcon(name, icon, accent)}
+              {/each}
+            </span>
+            <span class="min-w-0">{entry.name}</span>
+          </span>
+          <Icon name="X" class="remove-icon" />
+        </Button>
         {#if suggestion}
           {@const message = impact(suggestion)}
           {@const id = "purge-impact-" + entry.id}
@@ -130,7 +145,7 @@
             variant="outline"
             class="purge-info h-auto"
             type="button"
-            aria-label={"Justificativa de venda para " + entry.name}
+            aria-label={t("build.saleReason", { name: entry.name })}
             title={message}
             aria-describedby={id}
             popovertarget={id}
@@ -145,7 +160,7 @@
     {:else}
       {#if !model.hasSigil}
         <p class="col-span-full text-muted-foreground">
-          Nenhuma recompensa registrada nesta tentativa.
+          {t("build.noRewardsRecordedInThisRun")}
         </p>
       {/if}
     {/each}
@@ -179,7 +194,10 @@
   .active-reward :global(.token) {
     @apply justify-between text-left;
   }
-  .active-reward :global(.token .icon) {
+  .reward-source {
+    @apply inline-flex shrink-0;
+  }
+  .active-reward :global(.remove-icon) {
     color: var(--coral);
   }
   .active-reward :global(.purge-checkbox) {

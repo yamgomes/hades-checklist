@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from "../i18n";
   import { Button } from "$lib/components/ui/button/index.js";
   import { Card } from "$lib/components/ui/card/index.js";
   import { reward } from "../catalog/display";
@@ -24,12 +25,10 @@
   let best = $derived(room.best);
   let availability = $derived(
     !weapon
-      ? "Selecione a arma para avaliar as melhorias."
+      ? t("roomResult.selectAWeaponToEvaluateUpgrades")
       : !room.freshCount
-        ? "Sem melhorias faltantes compatíveis nesta tentativa."
-        : room.freshCount === 1
-          ? "1 melhoria faltante pode aparecer"
-          : room.freshCount + " melhorias faltantes podem aparecer",
+        ? t("roomResult.noMissingUpgrades")
+        : t("roomResult.upgradesAvailable", { count: room.freshCount }),
   );
 </script>
 
@@ -46,13 +45,13 @@
       >{/if}
   </div>
   <p class="text-muted-foreground">
-    {#if room.forecast}Estimativa · <ForecastStats forecast={room.forecast} />
+    {#if room.forecast}{t("roomResult.estimate")} <ForecastStats forecast={room.forecast} />
     {:else}{availability}{/if}
   </p>
   {#if best && (best.score ?? 0) > 0}
     <ul class="reasons empty:hidden!">
-      <Reason label="Libera" entries={best.unlocks} /><Reason
-        label="Aproxima"
+      <Reason label={t("keepsakes.unlocks")} entries={best.unlocks} /><Reason
+        label={t("keepsakes.bringsCloser")}
         entries={best.advances}
       />
     </ul>
@@ -65,10 +64,10 @@
     data-room-god={shop ? undefined : room.god}
   >
     {shop
-      ? "Comprei a oferta de " + name
+      ? t("roomResult.boughtOffer", { name })
       : room.god === "Hammer"
-        ? "Entrei na sala do martelo"
-        : "Entrei na sala de " + name}
+        ? t("roomResult.iEnteredTheHammerRoom")
+        : t("roomResult.enteredRoom", { name })}
   </Button>
 </Card>
 

@@ -9,6 +9,7 @@ interface AttemptView {
   offered: string[];
   doors: Door[];
   runSearch: string;
+  rarityBonus: number;
   purgeOffers: string[];
 }
 
@@ -24,7 +25,7 @@ export function captureAttempt(progress: Progress, view: AttemptView) {
     cast,
     keepsake,
   } = progress;
-  const { pane, comparing, offered, doors, runSearch, purgeOffers } = view;
+  const { pane, comparing, offered, doors, runSearch, rarityBonus, purgeOffers } = view;
   return {
     saved: {
       run: [...run],
@@ -43,6 +44,7 @@ export function captureAttempt(progress: Progress, view: AttemptView) {
       offered: [...offered],
       doors: [...doors],
       runSearch,
+      rarityBonus,
       purgeOffers: [...purgeOffers],
     },
   };

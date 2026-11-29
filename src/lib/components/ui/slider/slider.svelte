@@ -4,6 +4,7 @@
   let {
     value,
     max,
+    step = 1,
     valueText,
     labelledBy,
     describedBy,
@@ -11,6 +12,7 @@
   }: {
     value: number;
     max: number;
+    step?: number;
     valueText: string;
     labelledBy: string;
     describedBy: string;
@@ -22,6 +24,7 @@
   type="single"
   {value}
   {max}
+  {step}
   {onValueChange}
   class="relative flex h-8 w-full touch-none items-center select-none"
   data-slot="slider"

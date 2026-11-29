@@ -17,6 +17,7 @@ test("undo restores the attempt and its controls without reverting the catalog",
     offered: ["Thunder_Flourish"],
     doors: ["Charon"] as Door[],
     runSearch: "bolt",
+    rarityBonus: 20,
     purgeOffers: ["Lightning_Strike"],
   };
   const snapshot = captureAttempt(progress, view);
@@ -26,6 +27,7 @@ test("undo restores the attempt and its controls without reverting the catalog",
   progress.collected.push("Electric_Shot");
   view.doors.length = 0;
   view.runSearch = "";
+  view.rarityBonus = 0;
   restoreAttempt(progress, view, snapshot);
   assert.deepEqual(progress.run, ["Lightning_Strike"]);
   assert.deepEqual(progress.shop?.stock, ["Zeus"]);
@@ -33,6 +35,7 @@ test("undo restores the attempt and its controls without reverting the catalog",
   assert.deepEqual(progress.collected, ["Electric_Shot"]);
   assert.deepEqual(view.doors, ["Charon"]);
   assert.equal(view.runSearch, "bolt");
+  assert.equal(view.rarityBonus, 20);
 });
 
 test("version 1 backups validate settings and infer a missing weapon from its aspect", () => {

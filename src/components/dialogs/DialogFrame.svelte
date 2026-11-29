@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from "../../i18n";
   import type { Snippet } from "svelte";
   import { Button } from "$lib/components/ui/button/index.js";
   import * as Dialog from "$lib/components/ui/dialog/index.js";
@@ -41,7 +42,7 @@
     </Dialog.Title>
     <Dialog.Close>
       {#snippet child({ props })}
-        <Button {...props} variant="outline" size="icon" aria-label="Fechar"><Icon name="X" /></Button>
+        <Button {...props} variant="outline" size="icon" aria-label={t("common.close")}><Icon name="X" /></Button>
       {/snippet}
     </Dialog.Close>
   </Dialog.Header>

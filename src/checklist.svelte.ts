@@ -1,3 +1,4 @@
+import { t } from "./i18n";
 import { tick } from "svelte";
 import { SvelteSet } from "svelte/reactivity";
 import {
@@ -32,7 +33,7 @@ import { routes, runPanes, type Pane } from "./navigation";
 
 export type DialogContent =
   | { kind: "detail"; entry: Collectible }
-  | { kind: "offers" | "plan" | "forecast" | "settings" };
+  | { kind: "offers" | "plan" | "forecast" | "settings" | "backup" };
 
 export async function focus(id: string, preventScroll = false) {
   await tick();
@@ -52,8 +53,10 @@ export class Checklist {
   resetNotice = $state(false);
   previous = $state<AttemptSnapshot>();
   runSearch = $state("");
+  rarityBonus = $state(0);
   purgeOffers = $state<string[]>([]);
-  notice = $state("");
+  private noticeMessage = $state<() => string>(() => "");
+  notice = $derived(this.noticeMessage());
   private noticeTimer: ReturnType<typeof setTimeout> | undefined;
   readonly planner = new Planner();
 
@@ -86,14 +89,15 @@ export class Checklist {
   hasSigil = $derived(this.progress.keepsake === sigilOfTheDead);
   sigilUnavailable = $derived(
     this.activeCall
-      ? "Chamado ocupado por " + this.activeCall.name + "."
+      ? t("checklist.callOccupied", { name: this.activeCall.name })
       : !this.hasSigil && this.progress.spentKeepsakes.includes(sigilOfTheDead)
-        ? "Sigil of the Dead já foi retirado nesta tentativa."
+        ? t("checklist.sigilAlreadyRemoved")
         : "",
   );
   modifiers = $derived({
     godsLegacy: Number(this.progress.godsLegacy),
     approvalProcess: Number(this.progress.approvalProcess),
+    rarityBonus: this.rarityBonus,
   });
   context = $derived({
     weapon: this.progress.weapon,
@@ -119,7 +123,7 @@ export class Checklist {
     this.resetNotice = false;
     this.clearRoom();
     this.clearBuildInputs();
-    this.notify("Progresso importado.");
+    this.notify(() => t("checklist.progressImported"));
     return true;
   }
 
@@ -132,13 +136,14 @@ export class Checklist {
   private clearBuildInputs() {
     this.runSearch = "";
     this.purgeOffers = [];
+    this.rarityBonus = 0;
   }
 
-  notify(message: string) {
-    this.notice = message;
+  notify(message: () => string) {
+    this.noticeMessage = message;
     clearTimeout(this.noticeTimer);
     this.noticeTimer = setTimeout(() => {
-      this.notice = "";
+      this.noticeMessage = () => "";
     }, 4100);
   }
 
@@ -264,7 +269,7 @@ export class Checklist {
 
   private register(entry: Collectible, collect: boolean) {
     if (blockedBySigil(entry, this.held)) {
-      this.notify(entry.name + " está indisponível com Hades’ Aid equipado.");
+      this.notify(() => t("checklist.blockedBySigil", { name: entry.name }));
       return false;
     }
     if (entry.type === "hammer" && entry.weapon !== this.progress.weapon)
@@ -275,12 +280,9 @@ export class Checklist {
       this.progress.collected.push(entry.id);
     const removed = previous.find((id) => !this.progress.run.includes(id));
     this.notify(
-      removed
-        ? entry.name +
-            " substituiu " +
-            (nameOf(removed) ?? removed) +
-            " nesta tentativa."
-        : entry.name + " registrada na tentativa.",
+      () => removed
+        ? t("checklist.rewardReplaced", { name: entry.name, previous: nameOf(removed) ?? removed })
+        : t("checklist.rewardAdded", { name: entry.name }),
     );
     return true;
   }
@@ -301,7 +303,7 @@ export class Checklist {
   toggleActive(entry: Collectible, focusSearch = true) {
     if (this.progress.run.includes(entry.id)) {
       this.progress.run = this.progress.run.filter((id) => id !== entry.id);
-      this.notify(entry.name + " retirada da tentativa.");
+      this.notify(() => t("checklist.rewardRemoved", { name: entry.name }));
     } else {
       if (!this.register(entry, false)) return;
       if (focusSearch) this.runSearch = "";
@@ -319,7 +321,7 @@ export class Checklist {
 
   private setKeepsake(id: string) {
     if (id === sigilOfTheDead && this.sigilUnavailable) {
-      this.notify(this.sigilUnavailable);
+      this.notify(() => this.sigilUnavailable ?? "");
       return false;
     }
     this.progress.keepsake = id;
@@ -362,7 +364,7 @@ export class Checklist {
     if (!this.previous) return;
     restoreAttempt(this.progress, this, this.previous);
     this.save();
-    this.notify("Tentativa anterior restaurada.");
+    this.notify(() => t("checklist.previousRunRestored"));
     void focus("new-run");
   }
 

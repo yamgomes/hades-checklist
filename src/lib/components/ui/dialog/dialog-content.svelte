@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from "../../../../i18n";
   import { Button } from "$lib/components/ui/button/index.js";
   import { cn, type WithoutChildrenOrChild } from "$lib/utils.js";
   import XIcon from "@lucide/svelte/icons/x";
@@ -45,7 +46,7 @@
             {...props}
           >
             <XIcon />
-            <span class="sr-only">Close</span>
+            <span class="sr-only">{t("common.close")}</span>
           </Button>
         {/snippet}
       </DialogPrimitive.Close>

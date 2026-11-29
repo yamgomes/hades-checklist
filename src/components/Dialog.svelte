@@ -1,6 +1,7 @@
 <script lang="ts">
   import * as Dialog from "$lib/components/ui/dialog/index.js";
   import type { Checklist, DialogContent } from "../checklist.svelte";
+  import BackupDialog from "./dialogs/BackupDialog.svelte";
   import DetailDialog from "./dialogs/DetailDialog.svelte";
   import ForecastDialog from "./dialogs/ForecastDialog.svelte";
   import OffersDialog from "./dialogs/OffersDialog.svelte";
@@ -32,6 +33,8 @@
     <PlanDialog {model} />
   {:else if content?.kind === "settings"}
     <SettingsDialog {model} />
+  {:else if content?.kind === "backup"}
+    <BackupDialog {model} />
   {:else if content?.kind === "forecast"}
     <ForecastDialog />
   {/if}

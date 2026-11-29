@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from "../i18n";
   import { Button } from "$lib/components/ui/button/index.js";
   import { NativeSelect } from "$lib/components/ui/native-select/index.js";
   import { equipmentName, reward } from "../catalog/display";
@@ -18,11 +19,11 @@
     size="sm"
     type="button"
     onclick={() => model.backToRoom()}
-    >{model.inShop ? "Voltar às ofertas" : "Voltar às portas"}</Button
+    >{model.inShop ? t("encounterHeader.backToOffers") : t("encounterHeader.backToDoors")}</Button
   >
   {#if !model.inShop}
     <fieldset class="w-full min-w-0">
-      <legend class="mb-1 text-[.85rem]">Recompensa do encontro</legend>
+      <legend class="mb-1 text-[.85rem]">{t("encounterHeader.encounterReward")}</legend>
       <RadioChoices
         name="encounter-source"
         choices={rewardIds}
@@ -44,7 +45,7 @@
       >
       <div>
         <p class="eyebrow">
-          {model.inShop ? "Recompensa comprada" : "Encontro atual"}
+          {model.inShop ? t("encounterHeader.purchasedReward") : t("encounterHeader.currentEncounter")}
         </p>
         <h2 class="mt-[.17rem]" id="encounter-heading" tabindex="-1">{name}</h2>
       </div>
@@ -56,7 +57,7 @@
       hidden={isHammer && !model.progress.weapon}
       onclick={() => {
         model.dialog = { kind: "offers" };
-      }}>Informar opções da tela</Button
+      }}>{t("encounterHeader.enterOptionsFromTheGame")}</Button
     >
   </div>
 {/if}
@@ -65,20 +66,20 @@
   hidden={!isHammer}
 >
   <label
-    >Arma equipada
+    >{t("equipment.equippedWeapon")}
     <NativeSelect
       id="hammer-weapon"
       value={model.progress.weapon}
       onchange={(event) =>
         model.setSetting("weapon", event.currentTarget.value)}
     >
-      <option value="">Selecione a arma</option>
+      <option value="">{t("encounterHeader.selectAWeapon")}</option>
       {#each weaponIds as id (id)}<option value={id}>{equipmentName(id)}</option
         >{/each}
     </NativeSelect>
   </label>
   <label
-    >Weapon Aspect
+    >{t("equipment.weaponAspect")}
     <NativeSelect
       value={model.progress.aspect}
       onchange={(event) =>

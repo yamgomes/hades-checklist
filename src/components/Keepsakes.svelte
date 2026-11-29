@@ -1,12 +1,11 @@
 <script lang="ts">
+  import { t } from "../i18n";
   import { Button } from "$lib/components/ui/button/index.js";
   import { Card } from "$lib/components/ui/card/index.js";
   import { Checkbox } from "$lib/components/ui/checkbox/index.js";
   import { compareSigil } from "../../planner.ts";
-  import { summarize } from "../catalog/display";
+  import { equipmentName, reward, summarize } from "../catalog/display";
   import {
-    conditions,
-    gods,
     keepsakeGods,
     sigilOfTheDead,
   } from "../catalog/index.ts";
@@ -57,12 +56,12 @@
   class="run-panel keepsake-panel"
   aria-labelledby="keepsake-heading"
 >
-  <h2 id="keepsake-heading">Troca de Keepsake</h2>
+  <h2 id="keepsake-heading">{t("keepsakes.swapKeepsake")}</h2>
   <p class="text-gold" id="keepsake-current" tabindex="-1">
-    Equipado no app: {conditions[current] ?? "Outra ou nenhuma"}{keepsakeGods[
+    {t("keepsakes.equippedInTheApp")} {equipmentName(current)}{keepsakeGods[
       current
     ] && spent.has(current)
-      ? " · garantia já usada"
+      ? " " + t("keepsakes.guaranteeAlreadyUsed")
       : ""}
   </p>
   <Button
@@ -70,9 +69,9 @@
     size="sm"
     type="button"
     hidden={!keepsakeGods[current] || spent.has(current)}
-    onclick={useGuarantee}>Marcar garantia como usada</Button
+    onclick={useGuarantee}>{t("keepsakes.markGuaranteeAsUsed")}</Button
   >
-  <h3 class="mt-[.85rem] text-[.95rem]">Sugestões de troca</h3>
+  <h3 class="mt-[.85rem] text-[.95rem]">{t("keepsakes.suggestedSwaps")}</h3>
   <div class="keepsake-swaps" aria-busy={result.status === "loading"}>
     <PlanningStatus status={result.status} />
     {#if result.status === "ready"}
@@ -80,16 +79,16 @@
         {#if best}
           <Card as="article" class={["keepsake-swap", { best: index === 0 }]}>
             <h4>
-              {conditions[keepsake]}
-              <span class="text-muted-foreground">· {gods[god][0]}</span>
+              {equipmentName(keepsake)}
+              <span class="text-muted-foreground">· {reward(god)[0]}</span>
             </h4>
             <p class="text-muted-foreground">
-              Equipe para atrair {gods[god][0]} e procure
+              {t("keepsakes.equipToAttract")} {reward(god)[0]} {t("keepsakes.andLookFor")}
               <strong>{best.boon.name}</strong>.
             </p>
             <ul class="reasons empty:hidden!">
-              <Reason label="Libera" entries={best.unlocks} /><Reason
-                label="Aproxima"
+              <Reason label={t("keepsakes.unlocks")} entries={best.unlocks} /><Reason
+                label={t("keepsakes.bringsCloser")}
                 entries={best.advances}
               />
             </ul>
@@ -98,13 +97,13 @@
               size="sm"
               class="mt-1.5"
               onclick={() => model.swapKeepsake(keepsake)}
-              >Equipei {conditions[keepsake]}</Button
+              >{t("keepsakes.equipped")} {equipmentName(keepsake)}</Button
             >
           </Card>
         {/if}
       {:else}
         <p class="text-muted-foreground">
-          Nenhuma troca disponível ajuda a avançar a checklist agora.
+          {t("keepsakes.noHelpfulSwap")}
         </p>
       {/each}
     {/if}
@@ -112,18 +111,17 @@
   <section class="mt-3 space-y-1 text-sm" aria-labelledby="sigil-heading">
     <h3 id="sigil-heading">Hades’ Aid</h3>
     <p class="text-muted-foreground">
-      O Sigil of the Dead ocupa o espaço de Chamado, cumpre requisitos
-      compatíveis e impede outros Chamados e Smoldering Air.
+      {t("keepsakes.sigilRules")}
     </p>
     {#if !model.hasSigil}
       {#if model.sigilUnavailable}
         <p class="text-muted-foreground">{model.sigilUnavailable}</p>
       {:else if sigil}
         {#if sigil.unlocks.length}<p>
-            Ficam elegíveis agora: {summarize(sigil.unlocks)}.
+            {t("keepsakes.nowEligible")} {summarize(sigil.unlocks)}.
           </p>{/if}
         {#if sigil.blocked.length}<p>
-            Perdem a rota nesta configuração: {summarize(sigil.blocked)}.
+            {t("keepsakes.unavailableWithThisSetup")} {summarize(sigil.blocked)}.
           </p>{/if}
       {/if}
       <Button
@@ -132,23 +130,20 @@
         disabled={Boolean(model.sigilUnavailable)}
         onclick={() => model.swapKeepsake(sigilOfTheDead)}
       >
-        Equipei Sigil of the Dead
+        {t("keepsakes.equippedSigilOfTheDead")}
       </Button>
     {/if}
   </section>
   <details class="keepsake-help">
-    <summary>Regras da troca</summary>
+    <summary>{t("keepsakes.swapRules")}</summary>
     <p class="text-muted-foreground">
-      Libere <b>Keepsake Collection, Regional</b> no House Contractor para usar o
-      mostruário entre regiões. Cada Keepsake olímpico garante uma oferta elegível
-      por tentativa. Um Keepsake retirado só pode ser reequipado na próxima tentativa.
+      {t("keepsakes.unlock")} <b>Keepsake Collection, Regional</b> {t("keepsakes.displayInstructions")}
     </p>
   </details>
   <details class="keepsake-help" bind:open={historyOpen}>
-    <summary>Garantias já usadas ou Keepsakes retirados</summary>
+    <summary>{t("keepsakes.usedGuaranteesOrRemovedKeepsakes")}</summary>
     <p class="my-1 text-sm text-muted-foreground">
-      Marque a garantia quando ela já tiver aparecido no jogo. As trocas
-      registradas aqui marcam automaticamente o Keepsake anterior.
+      {t("keepsakes.markGuaranteeInstructions")}
     </p>
     <div class="mt-[.55rem] grid gap-[.4rem] text-[.86rem]">
       {#each keepsakes as id (id)}
@@ -158,7 +153,7 @@
             checked={spent.has(id)}
             onCheckedChange={(checked) => model.markKeepsake(id, checked)}
           />
-          {conditions[id]}</label
+          {equipmentName(id)}</label
         >
       {/each}
     </div>

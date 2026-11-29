@@ -174,8 +174,8 @@ export const boons: Boon[] = [
   {"id":"Black_Out","name":"Black Out","gods":["Dionysus"],"type":"legendary","requires":[{"count":1,"choices":["Trippy_Shot","Trippy_Flare"]},{"count":1,"choices":["Drunken_Strike","Drunken_Flourish","Drunken_Dash","Dionysus_Aid"]}]},
   {"id":"Greater_Recall","name":"Greater Recall","gods":["Hermes"],"type":"legendary","requires":[{"count":1,"choices":["Infernal_Soul"]},{"count":1,"choices":["Flurry_Cast","Quick_Reload","Lambent_Plume"]}]},
   {"id":"Bad_News","name":"Bad News","gods":["Hermes"],"type":"legendary","requires":[{"count":1,"choices":["Stygian_Soul"]},{"count":1,"choices":["Auto_Reload","Lambent_Plume"]}]},
-  {"id":"Huge_Catch","name":"Huge Catch","gods":["Poseidon"],"type":"legendary","requires":[{"count":2,"choices":["Conch_Shell","Sunken_Treasure","Oceans_Bounty"]}],"note":"Na primeira oferta especial de pesca, Poseidon pode oferecer esta bênção sem os pré-requisitos."},
+  {"id":"Huge_Catch","name":"Huge Catch","gods":["Poseidon"],"type":"legendary","requires":[{"count":2,"choices":["Conch_Shell","Sunken_Treasure","Oceans_Bounty"]}],"note":"boonNotes.hugeCatch"},
   {"id":"Second_Wave","name":"Second Wave","gods":["Poseidon"],"type":"legendary","requires":[{"count":1,"choices":["Typhoons_Fury","Breaking_Wave"]},{"count":1,"choices":["Tempest_Strike","Tempest_Flourish","Flood_Shot","Flood_Flare","Tidal_Dash","Poseidons_Aid"]}]},
   {"id":"Splitting_Bolt","name":"Splitting Bolt","gods":["Zeus"],"type":"legendary","requires":[{"count":1,"choices":["Storm_Lightning","High_Voltage","Double_Strike"]}]},
-  {"id":"Defiance","name":"Defiance","gods":["Chaos"],"type":"legendary","requires":[{"count":1,"choices":["Strike","Shot","Grasp","Soul","Favor","Affluence","Eclipse","Flourish","Lunge","Ambush","Assault"]}],"note":"Conta uma bênção anterior de Caos. A checklist registra a parte benéfica de cada combinação."}
+  {"id":"Defiance","name":"Defiance","gods":["Chaos"],"type":"legendary","requires":[{"count":1,"choices":["Strike","Shot","Grasp","Soul","Favor","Affluence","Eclipse","Flourish","Lunge","Ambush","Assault"]}],"note":"boonNotes.defiance"}
 ];

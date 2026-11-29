@@ -1,9 +1,9 @@
 <script lang="ts">
+  import { t } from "../i18n";
   import { Button } from "$lib/components/ui/button/index.js";
   import { Card } from "$lib/components/ui/card/index.js";
   import { NativeSelect } from "$lib/components/ui/native-select/index.js";
   import { reward } from "../catalog/display";
-  import { gods } from "../catalog/index.ts";
   import { isGod, shopGods, shopOffers } from "../catalog/options";
   import type { Checklist } from "../checklist.svelte";
   import type { RankedRoom } from "../domain";
@@ -15,7 +15,7 @@
   import RoomResult from "./RoomResult.svelte";
 
   let { model, comparing }: { model: Checklist; comparing: boolean } = $props();
-  const random = ["Oferta aleatória", "Shuffle", "#edd09a"] as const;
+  let random = $derived([t("shop.randomOffer"), "Shuffle", "#edd09a"] as const);
   let shop = $derived(model.progress.shop);
   let shopResult = $state.raw<PanelResult<RankedRoom[]>>({ status: "loading" });
 
@@ -47,10 +47,9 @@
   aria-labelledby="shop-heading"
   hidden={!model.inShop || comparing}
 >
-  <h2 id="shop-heading" tabindex="-1">Loja de Charon</h2>
+  <h2 id="shop-heading" tabindex="-1">{t("room.charonsShop")}</h2>
   <p class="mt-2 text-sm text-muted-foreground">
-    Marque as bênçãos e os martelos que você pode comprar. Compras na loja não
-    gastam a garantia de um Keepsake olímpico.
+    {t("shop.instructions")}
   </p>
   {#if shop}
     <RewardChoices
@@ -76,7 +75,7 @@
               weapon={model.progress.weapon}
               shop
               priority={recommended > 0 && room.score === recommended
-                ? "Compra sugerida"
+                ? t("shop.suggestedPurchase")
                 : undefined}
               choose={() => model.buy(room.god)}
             />
@@ -85,21 +84,21 @@
             <Card as="article" class="door-result" style="--god: var(--gold)">
               <div class="door-name">
                 <Icon name="Shuffle" class="god-icon" />
-                <h3>Oferta aleatória</h3>
+                <h3>{t("shop.randomOffer")}</h3>
               </div>
               <p class="text-muted-foreground">
-                A divindade aparece após a compra.
+                {t("shop.theGodIsRevealedAfterPurchase")}
               </p>
               <Button
                 variant="outline"
                 type="button"
                 data-buy="Random"
                 onclick={() => model.buy("Random")}
-                >Comprei a oferta aleatória</Button
+                >{t("shop.iBoughtTheRandomOffer")}</Button
               >
             </Card>
           {:else if !rooms.length}<p class="text-muted-foreground">
-              Marque uma ou mais ofertas para ver as sugestões.
+              {t("shop.noSelectedOffers")}
             </p>{/if}
         {/if}
       {/if}
@@ -108,15 +107,13 @@
       <div class="mt-[.8rem] grid justify-items-start gap-[.6rem]">
         <p>
           {model.encounter
-            ? "Compra de " +
-              reward(model.encounter)[0] +
-              ". Registre a opção que você pegou no painel abaixo."
-            : "Oferta aleatória comprada. Informe quem apareceu para comparar as bênçãos."}
+            ? t("shop.purchaseRecorded", { name: reward(model.encounter)[0] })
+            : t("shop.randomPurchaseRecorded")}
         </p>
         {#if shop.pending === "Random"}
           <div class="w-full">
             <label for="shop-reveal"
-              >Qual divindade apareceu após a compra?</label
+              >{t("shop.whichGodAppearedAfterThePurchase")}</label
             >
             <NativeSelect
               id="shop-reveal"
@@ -124,9 +121,9 @@
               value={shop.revealed}
               onchange={(event) => reveal(event.currentTarget.value)}
             >
-              <option value="">Escolha a divindade</option>
+              <option value="">{t("shop.chooseTheGod")}</option>
               {#each shopGods as god (god)}<option value={god}
-                  >{gods[god][0]}</option
+                  >{reward(god)[0]}</option
                 >{/each}
             </NativeSelect>
           </div>
@@ -135,7 +132,7 @@
           variant="link"
           size="sm"
           type="button"
-          onclick={() => model.backToRoom()}>Voltar às ofertas</Button
+          onclick={() => model.backToRoom()}>{t("encounterHeader.backToOffers")}</Button
         >
       </div>
     {/if}
@@ -145,7 +142,7 @@
       variant="outline"
       type="button"
       onclick={() => model.updateShop(null, "doors-heading")}
-      >Saí da loja</Button
+      >{t("shop.iLeftTheShop")}</Button
     >
   </div>
 </Card>

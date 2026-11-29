@@ -1,8 +1,9 @@
 <script lang="ts">
+  import { getLanguage, t, formatPercent } from "../i18n";
   import { Button } from "$lib/components/ui/button/index.js";
   import { Card } from "$lib/components/ui/card/index.js";
   import { goldLaurelTarget } from "../../planner.ts";
-  import { percent, reward, totalEntries } from "../catalog/display";
+  import { reward, totalEntries } from "../catalog/display";
   import { rewardIds } from "../catalog/options";
   import { focus, type Checklist } from "../checklist.svelte";
   import type { Door, RankedRoom } from "../domain";
@@ -17,8 +18,7 @@
 
   let { model }: { model: Checklist } = $props();
   const doors: Door[] = [...rewardIds, "Charon"];
-  const charon = ["Loja de Charon", "Store", "#edd09a"] as const;
-  const listFormat = new Intl.ListFormat("pt-BR");
+  let charon = $derived([t("room.charonsShop"), "Store", "#edd09a"] as const);
   let comparing = $derived(
     model.inShop ? Boolean(model.encounter) : model.comparing,
   );
@@ -36,20 +36,20 @@
   );
   let doorMessage = $derived.by(() => {
     if (doorResult.status !== "ready") return "";
-    const names = listFormat.format(leaders.map((room) => reward(room.god)[0]));
+    const names = new Intl.ListFormat(getLanguage()).format(leaders.map((room) => reward(room.god)[0]));
     if (leaders.length === 1) {
       if (shopMarked)
-        return `Priorize ${names} entre as recompensas conhecidas.`;
-      if (doorCount) return `Priorize ${names} entre as portas marcadas.`;
-      return `Priorize ${names} se essa opção aparecer.`;
+        return t("room.prioritizeKnownReward", { names });
+      if (doorCount) return t("room.prioritizeMarkedDoor", { names });
+      return t("room.prioritizeIfAvailable", { names });
     }
-    if (leaders.length === 2) return `${names} são as duas melhores opções.`;
-    if (leaders.length > 2) return `${names} empatam entre as melhores opções.`;
+    if (leaders.length === 2) return t("room.namesAreTheTwoBestOptions", { names });
+    if (leaders.length > 2) return t("room.namesTieForTheBestOptions", { names });
     if (shopMarked && doorCount === 1)
-      return "Entre na loja para conferir as ofertas.";
+      return t("room.checkShopOffers");
     if (model.collected.size === totalEntries)
-      return "Sua coleção está completa.";
-    return "Nenhuma dessas portas avança a checklist com as bênçãos registradas.";
+      return t("room.yourCollectionIsComplete");
+    return t("room.noHelpfulDoor");
   });
 
   $effect(() => {
@@ -72,14 +72,14 @@
   hidden={model.inShop || comparing}
 >
   <header class="room-heading">
-    <h2 id="doors-heading" tabindex="-1">Próxima sala</h2>
+    <h2 id="doors-heading" tabindex="-1">{t("room.nextRoom")}</h2>
     <Button
       variant="outline"
       type="button"
       onclick={() => {
         model.comparing = true;
         void focus("encounter-source-" + model.selectedReward);
-      }}>Já estou no encontro</Button
+      }}>{t("room.alreadyInEncounter")}</Button
     >
   </header>
   <RewardChoices
@@ -101,13 +101,13 @@
           document
             .querySelector<HTMLButtonElement>('#door-choices [role="checkbox"]')
             ?.focus();
-        }}>Limpar portas</Button
+        }}>{t("room.clearDoors")}</Button
       >
     {/snippet}
   </RewardChoices>
   <p class="text-sm text-muted-foreground" role="status">{doorMessage}</p>
   <p class="mt-1 text-sm text-muted-foreground" hidden={doorCount !== 0}>
-    Alvo de louros dourados em salas padrão · {percent.format(
+    {t("room.goldLaurelTargetInStandardRooms")} {formatPercent(
       goldLaurelTarget(Number(model.progress.darkForesight)),
     )}
   </p>
@@ -115,7 +115,7 @@
   <div
     class="mt-2.5 grid content-start gap-2 overflow-auto overscroll-contain p-1 [scrollbar-gutter:stable] [@media(max-height:560px)]:max-h-[45dvh]"
     role="region"
-    aria-label="Recomendações de próxima sala"
+    aria-label={t("room.nextRoomRecommendations")}
     tabindex="0"
     aria-busy={doorResult.status === "loading"}
   >
@@ -126,8 +126,8 @@
         weapon={model.progress.weapon}
         priority={leaders.includes(room)
           ? leaders.length === 1
-            ? "Melhor porta"
-            : "Entre as melhores"
+            ? t("room.bestDoor")
+            : t("room.amongTheBest")
           : undefined}
         choose={() => model.enterRoom(room.god)}
       />
@@ -136,15 +136,15 @@
       <Card as="article" class="door-result" style="--god: var(--gold)">
         <div class="door-name">
           <Icon name="Store" class="god-icon" />
-          <h3>Loja de Charon</h3>
+          <h3>{t("room.charonsShop")}</h3>
         </div>
         <p class="text-muted-foreground">
-          As ofertas ficam visíveis depois que você entra.
+          {t("room.offersAppearAfterYouEnter")}
         </p>
         <Button
           variant="outline"
           type="button"
-          onclick={() => model.enterShop()}>Entrei na loja</Button
+          onclick={() => model.enterShop()}>{t("room.iEnteredTheShop")}</Button
         >
       </Card>
     {/if}

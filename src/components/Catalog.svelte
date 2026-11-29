@@ -1,11 +1,12 @@
 <script lang="ts">
+  import { t } from "../i18n";
   import { Button } from "$lib/components/ui/button/index.js";
   import { Card } from "$lib/components/ui/card/index.js";
   import { Checkbox } from "$lib/components/ui/checkbox/index.js";
   import { Input } from "$lib/components/ui/input/index.js";
   import { NativeSelect } from "$lib/components/ui/native-select/index.js";
   import { tick } from "svelte";
-  import { godNames, matches, reward } from "../catalog/display";
+  import { godNames, matches, reward, slotName } from "../catalog/display";
   import { boons, hammerUpgrades, weapons } from "../catalog/index.ts";
   import { weaponIds } from "../catalog/options";
   import { focus, type Checklist } from "../checklist.svelte";
@@ -46,18 +47,11 @@
     hammer
       ? weapon
         ? weapons[weapon].name
-        : "Todas as armas"
+        : t("catalog.allWeapons")
       : all
-        ? "Todas as divindades"
+        ? t("catalog.allGods")
         : reward(god)[0],
   );
-  const slots = {
-    Attack: "Ataque",
-    Special: "Especial",
-    Cast: "Arremesso",
-    Dash: "Esquiva",
-    Call: "Chamado",
-  };
   const groups = weaponIds.map((id) => ({
     id,
     entries: hammerUpgrades.filter((entry) => entry.weapon === id),
@@ -97,7 +91,7 @@
       <span>
         <strong>{entry.name}</strong>
         <small
-          >{godNames(entry)}{entry.slot ? " · " + slots[entry.slot] : ""}</small
+          >{godNames(entry)}{entry.slot ? " · " + slotName(entry.slot) : ""}</small
         >
       </span>
     </label>
@@ -107,10 +101,10 @@
       variant="link"
       size="sm"
       class="detail-button"
-      aria-label={"Detalhes de " + entry.name}
+      aria-label={t("catalog.entryDetails", { name: entry.name })}
       onclick={() => {
         model.dialog = { kind: "detail", entry };
-      }}>Detalhes</Button
+      }}>{t("catalog.details")}</Button
     >
   </div>
 {/snippet}
@@ -124,51 +118,51 @@
         <h2 id="catalog-heading" class="mt-0.5" tabindex="-1">{god}</h2>
       </div>
       <label class="check-control" for="all-gods" hidden={hammer}
-        ><Checkbox id="all-gods" bind:checked={all} /> Todas as divindades</label
+        ><Checkbox id="all-gods" bind:checked={all} /> {t("catalog.allGods")}</label
       >
     </div>
     <div class="mt-[.65rem] mb-1 grid grid-cols-2 gap-[.4rem]">
       <Input
         type="search"
         class="col-span-full"
-        aria-label={hammer ? "Buscar melhoria do martelo" : "Buscar bênção"}
+        aria-label={hammer ? t("catalog.searchHammerUpgrades") : t("catalog.searchBoons")}
         placeholder={hammer
-          ? "Buscar melhoria pelo nome"
-          : "Buscar bênção pelo nome"}
+          ? t("catalog.searchUpgradesByName")
+          : t("catalog.searchBoonsByName")}
         bind:value={query}
       />
       <NativeSelect
-        aria-label="Tipo de bênção"
+        aria-label={t("catalog.boonType")}
         hidden={hammer}
         bind:value={category}
       >
-        <option value="">Todas as bênçãos</option>
-        <option value="normal">Comuns</option>
-        <option value="legendary">Lendárias</option>
-        <option value="duo">Duplas</option>
+        <option value="">{t("catalog.allBoons")}</option>
+        <option value="normal">{t("catalog.common")}</option>
+        <option value="legendary">{t("catalog.legendary")}</option>
+        <option value="duo">{t("catalog.duo")}</option>
       </NativeSelect>
       <NativeSelect
         id="status"
-        aria-label="Filtrar por progresso"
+        aria-label={t("catalog.filterByProgress")}
         bind:value={status}
       >
-        <option value="">Qualquer progresso</option>
-        <option value="missing">Faltantes</option>
-        <option value="done">Coletadas</option>
+        <option value="">{t("catalog.anyProgress")}</option>
+        <option value="missing">{t("catalog.missing")}</option>
+        <option value="done">{t("catalog.collected")}</option>
       </NativeSelect>
       <NativeSelect
-        aria-label="Filtrar melhorias por arma"
+        aria-label={t("catalog.filterUpgradesByWeapon")}
         hidden={!hammer}
         bind:value={weapon}
       >
-        <option value="">Todas as armas</option>
+        <option value="">{t("catalog.allWeapons")}</option>
         {#each weaponIds as id (id)}
           <option value={id}>{weapons[id].name}</option>
         {/each}
       </NativeSelect>
     </div>
     <p class="mt-1 mb-2 text-sm text-muted-foreground">
-      {scope} · {count} de {counted.length} coletadas
+      {scope} · {t("catalog.collectionCount", { count, total: counted.length })}
     </p>
     <!-- svelte-ignore a11y_no_noninteractive_tabindex (A lista é rolável pelo teclado.) -->
     <div
@@ -180,7 +174,7 @@
     >
       {#if !visible.length}
         <p class="empty">
-          Nenhuma {hammer ? "melhoria" : "bênção"} corresponde a esses filtros.
+          {t("catalog.noMatches", { kind: hammer ? "hammer" : "boon" })}
         </p>
       {:else if hammer}
         {#each groups as { id, entries } (id)}
@@ -195,7 +189,7 @@
                 <h3 id={"weapon-" + id}>{weapons[id].name}</h3>
                 <span class="text-muted-foreground"
                   >{entries.filter((entry) => model.collected.has(entry.id))
-                    .length}/{entries.length} coletadas</span
+                    .length}/{entries.length} {t("catalog.collectedCountLabel")}</span
                 >
               </div>
               <div>

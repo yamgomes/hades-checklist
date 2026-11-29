@@ -5,13 +5,11 @@ export class ForecastSelection {
   god = $state<God | "">("");
   target = $state("");
   kind = $state("");
-  bonus = $state("0");
 
   reset() {
     this.open = false;
     this.god = "";
     this.target = "";
     this.kind = "";
-    this.bonus = "0";
   }
 }

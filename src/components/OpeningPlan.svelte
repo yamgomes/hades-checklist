@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t, type MessageKey } from "../i18n";
   import { Button } from "$lib/components/ui/button/index.js";
   import { NativeSelect } from "$lib/components/ui/native-select/index.js";
   import { untrack } from "svelte";
@@ -13,17 +14,17 @@
   import RadioChoices from "./RadioChoices.svelte";
 
   let { model, close }: { model: Checklist; close: () => void } = $props();
-  const weaponLabels: Record<Weapon, string> = {
-    Sword: "Espada",
-    Spear: "Lança",
-    Shield: "Escudo",
-    Bow: "Arco",
-    Fists: "Punhos",
-    Rail: "Canhão",
+  const weaponLabels: Record<Weapon, MessageKey> = {
+    Sword: "weapon.sword",
+    Spear: "weapon.spear",
+    Shield: "weapon.shield",
+    Bow: "weapon.bow",
+    Fists: "weapon.fists",
+    Rail: "weapon.rail",
   };
   const mirrorTalents = [
-    ["presence", "Espelho · 1ª linha"],
-    ["cast", "Espelho · 6ª linha"],
+    ["presence", "openingPlan.mirror1stRow"],
+    ["cast", "openingPlan.mirror6thRow"],
   ] as const;
   const current: AttemptSetup = untrack(() => {
     const { weapon, aspect, presence, cast, keepsake } = model.progress;
@@ -36,7 +37,7 @@
     };
   });
   let setup = $state({ ...current });
-  let status = $state("");
+  let status = $state<MessageKey>();
   let suggestion = $derived(
     recommendEquipment({
       collected: model.collected,
@@ -44,7 +45,15 @@
     }),
   );
   let suggestedAspect = $derived(
-    suggestion?.weapon === setup.weapon ? suggestion?.aspect : undefined,
+    setup.weapon
+      ? suggestion?.weapon === setup.weapon && suggestion.aspect !== "Other_Aspect"
+        ? suggestion.aspect
+        : recommendEquipment({
+            collected: model.collected,
+            current: setup,
+            onlyWeapon: setup.weapon,
+          })?.aspect
+      : undefined,
   );
 
   function chooseWeapon(value: string) {
@@ -56,18 +65,18 @@
 
   function aspectName(id: string) {
     return id === "Other_Aspect"
-      ? "Não informado"
-      : equipmentName(id).replace(/^Aspect of /, "");
+      ? t("openingPlan.notRecorded")
+      : equipmentName(id).replace(/^(Aspect of |Aspecto de )/, "");
   }
 
   function shortWeaponName(id: string) {
-    return isWeapon(id) ? weaponLabels[id] : "Não definida";
+    return isWeapon(id) ? t(weaponLabels[id]) : t("common.notSet");
   }
 
   function applySuggestion() {
     if (!suggestion) return;
     Object.assign(setup, suggestion);
-    status = "Equipamento recomendado aplicado.";
+    status = "openingPlan.applied";
   }
 </script>
 
@@ -76,7 +85,7 @@
     <Icon name="Sparkles" />
     <span
       ><span class="max-[460px]:max-h-[480px]:sr-only"
-        >Recomendado:
+        >{t("openingPlan.recommendationPrefix")}
       </span>{text}</span
     >
   </span>
@@ -84,7 +93,7 @@
 
 {#snippet options(
   key: string,
-  label: string,
+  label: MessageKey,
   choices: readonly string[],
   selected: string,
   choose: (id: string) => void,
@@ -98,7 +107,7 @@
     role="group"
     aria-labelledby={"plan-" + key}
   >
-    <span class="text-[.83rem] font-[650]" id={"plan-" + key}>{label}</span>
+    <span class="text-[.83rem] font-[650]" id={"plan-" + key}>{t(label)}</span>
     <RadioChoices
       name={"plan-" + key}
       {choices}
@@ -113,13 +122,17 @@
           >
         {:else}{name(id)}{/if}
         {#if id === recommended}
-          <span class="plan-mark" title="Recomendado">
-            <Icon name="Sparkles" /><span class="sr-only">(recomendado)</span>
+          <span class="plan-mark" title={t("openingPlan.recommendationTooltip")}>
+            <Icon name="Sparkles" /><span class="sr-only">{t("openingPlan.recommendationScreenReader")}</span>
           </span>
         {/if}
       {/snippet}
       {#snippet after()}
-        {#if key === "aspect" && suggestion?.weapon && suggestion.weapon !== setup.weapon}
+        {#if key === "aspect" && setup.weapon && !suggestedAspect && suggestion}
+          <span class="text-[.8rem] text-muted-foreground">
+            {t("openingPlan.everythingIsUnlockedForThisWeapon")}
+          </span>
+        {:else if key === "aspect" && !setup.weapon && suggestion?.weapon}
           {@render recommendation(
             aspectName(suggestion.aspect) +
               " (" +
@@ -134,7 +147,7 @@
 
 <form
   onchange={() => {
-    status = "";
+    status = undefined;
   }}
   onsubmit={(event) => {
     event.preventDefault();
@@ -145,17 +158,17 @@
   <div class="plan-setup">
     {@render options(
       "weapon",
-      "Arma",
+      "equipment.weapon",
       ["", ...weaponIds],
       setup.weapon,
       chooseWeapon,
-      (id) => (id ? equipmentName(id) : "Não definida"),
+      (id) => (id ? equipmentName(id) : t("common.notSet")),
       suggestion?.weapon,
       shortWeaponName,
     )}
     {@render options(
       "aspect",
-      "Aspecto",
+      "equipment.aspect",
       aspectOptions(setup.weapon),
       setup.aspect,
       (id) => {
@@ -166,7 +179,7 @@
     )}
     <div class="plan-row">
       <label class="text-[.83rem] font-[650]" for="plan-keepsake"
-        >Keepsake</label
+        >{t("equipment.keepsake")}</label
       >
       <div class="plan-options">
         <NativeSelect id="plan-keepsake" bind:value={setup.keepsake}>
@@ -196,7 +209,7 @@
     class="mt-[.4rem] text-[.82rem] empty:mt-0 text-muted-foreground"
     role="status"
   >
-    {suggestion ? status : "Nenhuma recomendação para esta configuração."}
+    {suggestion ? (status ? t(status) : "") : t("openingPlan.everythingIsUnlockedWithThisSetup")}
   </p>
   <div class="plan-actions">
     <Button
@@ -206,9 +219,9 @@
       disabled={!suggestion}
       onclick={applySuggestion}
     >
-      <Icon name="Sparkles" /> Aplicar recomendado
+      <Icon name="Sparkles" /> {t("openingPlan.applyRecommendation")}
     </Button>
-    <Button type="submit" size="sm" class="ms-auto">Iniciar tentativa</Button>
+    <Button type="submit" size="sm" class="ms-auto">{t("openingPlan.startRun")}</Button>
   </div>
 </form>
 

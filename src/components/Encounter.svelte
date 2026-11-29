@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from "../i18n";
   import { Button } from "$lib/components/ui/button/index.js";
   import { Card } from "$lib/components/ui/card/index.js";
   import { blockedBySigil, groupPicksByPriority } from "../../planner.ts";
@@ -46,6 +47,9 @@
     status: "loading",
   });
   let ranked = $derived(result.status === "ready" ? result.value.ranked : []);
+  let showFutureOffer = $derived(
+    ranked.some(({ futureOffer }) => futureOffer && futureOffer.chance > 0),
+  );
   let forecast = $derived(
     result.status === "ready" ? result.value.forecast : undefined,
   );
@@ -88,7 +92,6 @@
         modifiers: {
           ...model.modifiers,
           trial: filter.kind === "trial",
-          rarityBonus: Number(filter.bonus),
         },
       },
       (value) => {
@@ -125,30 +128,27 @@
   />
 
   <div class="flex items-center justify-between gap-4">
-    <h3 id="rank-heading">Lista de prioridade</h3>
+    <h3 id="rank-heading">{t("encounter.priorityList")}</h3>
     <Button
       variant="link"
       size="sm"
       type="button"
       hidden={!model.offered.length}
-      onclick={clearOffers}>Limpar opções</Button
+      onclick={clearOffers}>{t("encounter.clearOptions")}</Button
     >
   </div>
   <p class="mt-1 mb-2 text-sm text-muted-foreground">
     {#if isHammer && !model.progress.weapon}
-      Selecione sua arma para consultar as melhorias do martelo.
+      {t("encounter.weaponRequired")}
     {:else if isHammer}
-      Priorize melhorias faltantes que preservam outras opções para esta
-      tentativa.
+      {t("encounter.hammerAdvice")}
     {:else if model.offered.length}
-      Compare o avanço na coleção, os pré-requisitos e o efeito de cada escolha
-      nos espaços ocupados.
+      {t("encounter.boonAdvice")}
     {:else}
-      Informe as opções do jogo para restringir a comparação.
+      {t("encounter.enterOptionsAdvice")}
     {/if}
     {#if !isHammer && !nextGod}
-      A prioridade já considera como cada escolha afeta futuras ofertas
-      olímpicas.
+      {t("encounter.futureOffersAdvice")}
     {/if}
   </p>
   <!-- svelte-ignore a11y_no_noninteractive_tabindex (A lista é rolável pelo teclado.) -->
@@ -172,10 +172,10 @@
           >
             <header class="priority-group-heading">
               <h4 id={"priority-heading-" + (index + 1)}>
-                Prioridade {index + 1}
+                {t("encounter.priority")} {index + 1}
               </h4>
               {#if group.length > 1}<span class="text-muted-foreground"
-                  >{group.length} opções empatadas</span
+                  >{group.length} {t("encounter.tiedOptions")}</span
                 >{/if}
             </header>
             <div class="priority-entries">
@@ -184,6 +184,7 @@
                   {model}
                   {pick}
                   {forecast}
+                  {showFutureOffer}
                   target={chosenTarget}
                   highlighted={index === 0 && leading}
                 />
@@ -192,8 +193,7 @@
           </Card>
         {:else}
           <p class="empty">
-            Nenhuma sugestão com a configuração registrada. Você pode informar
-            as opções que aparecem no jogo.
+            {t("encounter.noSuggestions")}
           </p>
         {/each}
       {/if}

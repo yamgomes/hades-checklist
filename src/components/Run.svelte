@@ -1,7 +1,9 @@
 <script lang="ts">
+  import { t } from "../i18n";
   import { Button, buttonVariants } from "$lib/components/ui/button/index.js";
+  import Slider from "$lib/components/ui/slider/slider.svelte";
   import { Card } from "$lib/components/ui/card/index.js";
-  import { Tabs } from "bits-ui";
+  import { Popover, Tabs } from "bits-ui";
   import type { Checklist } from "../checklist.svelte";
   import { runPanes } from "../navigation";
   import Build from "./Build.svelte";
@@ -10,6 +12,9 @@
   import Room from "./Room.svelte";
 
   let { model }: { model: Checklist } = $props();
+  let rarityBonusText = $derived(
+    t("run.rarityBonusValue", { bonus: model.rarityBonus }),
+  );
 </script>
 
 <Tabs.Root
@@ -24,7 +29,7 @@
   <div class="run-toolbar">
     <Tabs.List
       class="flex flex-wrap gap-[.35rem]"
-      aria-label="Painéis da tentativa"
+      aria-label={t("run.runPanels")}
     >
       {#each Object.values(runPanes) as { id, label, icon } (id)}
         <Tabs.Trigger
@@ -35,10 +40,46 @@
             "data-[state=active]:border-[var(--gold)] data-[state=active]:text-[var(--gold)]",
           ]}
         >
-          <Icon name={icon} />{label}
+          <Icon name={icon} />{t(label)}
         </Tabs.Trigger>
       {/each}
     </Tabs.List>
+    <Popover.Root>
+      <Popover.Trigger>
+        {#snippet child({ props })}
+          <Button {...props} variant="outline">
+            {t("run.rarityBonus")}
+            <span class="tabular-nums text-primary">{rarityBonusText}</span>
+          </Button>
+        {/snippet}
+      </Popover.Trigger>
+      <Popover.Portal>
+        <Popover.Content
+          align="start"
+          sideOffset={6}
+          collisionPadding={8}
+          aria-labelledby="rarity-bonus-label"
+          class="z-10 w-72 max-w-[calc(100vw-1rem)] rounded-xl border border-border bg-popover p-3 text-popover-foreground shadow-lg"
+        >
+          <div class="flex flex-wrap items-baseline justify-between gap-x-2 text-sm">
+            <span id="rarity-bonus-label">{t("run.rarityBonus")}</span>
+            <span class="tabular-nums text-primary">{rarityBonusText}</span>
+          </div>
+          <Slider
+            value={model.rarityBonus}
+            max={30}
+            step={10}
+            valueText={rarityBonusText}
+            labelledBy="rarity-bonus-label"
+            describedBy="rarity-bonus-sources"
+            onValueChange={(value) => (model.rarityBonus = value)}
+          />
+          <p id="rarity-bonus-sources" class="text-xs text-muted-foreground">
+            {t("run.rarityBonusSources")}
+          </p>
+        </Popover.Content>
+      </Popover.Portal>
+    </Popover.Root>
     <div class="page-actions">
       <Button
         variant="outline"
@@ -46,7 +87,7 @@
         id="new-run"
         onclick={() => {
           model.dialog = { kind: "plan" };
-        }}><Icon name="RotateCcw" /><span>Iniciar nova tentativa</span></Button
+        }}><Icon name="RotateCcw" /><span>{t("run.startANewRun")}</span></Button
       >
       <Button
         variant="outline"
@@ -56,25 +97,24 @@
         onclick={() => {
           model.dialog = { kind: "settings" };
         }}
-        ><Icon name="Settings" /><span>Configuração da tentativa</span></Button
+        ><Icon name="Settings" /><span>{t("run.settings")}</span></Button
       >
     </div>
   </div>
   <Card
     as="section"
     class="reset-run"
-    aria-label="Nova tentativa iniciada"
+    aria-label={t("run.newRunStarted")}
     hidden={!model.resetNotice}
   >
     <p id="reset-status" role="status" tabindex="-1">
-      Nova tentativa iniciada. As recompensas ativas foram limpas e a checklist
-      continua salva.
+      {t("run.resetDetails")}
     </p>
     <Button
       variant="outline"
       type="button"
       hidden={!model.previous}
-      onclick={() => model.undoRun()}>Desfazer</Button
+      onclick={() => model.undoRun()}>{t("run.undo")}</Button
     >
   </Card>
   <div class="grid min-h-0 min-w-0 flex-1 grid-cols-1 grid-rows-1">
@@ -83,10 +123,22 @@
       id={runPanes.rewards.id}
       value={runPanes.rewards.id}
     >
-      <div class="grid min-w-0 content-start gap-[.8rem]">
+      <!-- svelte-ignore a11y_no_noninteractive_tabindex (O painel é rolável pelo teclado.) -->
+      <div
+        class="run-column room-column"
+        role="region"
+        aria-label={t("run.roomAndRewards")}
+        tabindex="0"
+      >
         <Room {model} />
       </div>
-      <div class="grid min-w-0 content-start gap-[.8rem]">
+      <!-- svelte-ignore a11y_no_noninteractive_tabindex (O painel é rolável pelo teclado.) -->
+      <div
+        class="run-column"
+        role="region"
+        aria-label={t("app.activeRewards")}
+        tabindex="0"
+      >
         <Build {model} />
       </div>
     </Tabs.Content>
@@ -124,7 +176,14 @@
     scrollbar-gutter: stable;
   }
   :global(.run-overview) {
+    align-content: stretch;
     grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    grid-template-rows: minmax(0, 1fr);
+    overflow: clip;
+    padding: 0;
+    scrollbar-gutter: auto;
+  }
+  .room-column {
     container-type: size;
   }
   :global(.workspace .reset-run) {
@@ -134,6 +193,7 @@
   @media (max-width: 780px) {
     :global(.run-overview) {
       grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: repeat(2, minmax(0, 1fr));
     }
   }
 

@@ -1,8 +1,9 @@
 <script lang="ts">
+  import { t, formatPercent } from "../i18n";
   import { Button } from "$lib/components/ui/button/index.js";
   import { NativeSelect } from "$lib/components/ui/native-select/index.js";
   import { nameOf, targetChance } from "../../planner.ts";
-  import { percent, reward } from "../catalog/display";
+  import { reward } from "../catalog/display";
   import { godIds } from "../catalog/options";
   import type { Boon, Forecast } from "../domain";
   import ForecastStats from "./ForecastStats.svelte";
@@ -30,70 +31,54 @@
 
 <details class="offer-forecast" bind:open={filter.open} hidden={isHammer}>
   <summary
-    >Testar uma divindade específica <span class="text-muted-foreground"
-      >(opcional)</span
+    >{t("forecastControls.testASpecificGod")} <span class="text-muted-foreground"
+      >{t("forecastControls.optional")}</span
     ></summary
   >
   <div class="forecast-controls">
-    <label for="forecast-god">Divindade para simular</label>
+    <label for="forecast-god">{t("forecastControls.godToSimulate")}</label>
     <NativeSelect
       id="forecast-god"
       bind:value={filter.god}
       onchange={resetScroll}
     >
-      <option value="">Selecione uma divindade</option>
+      <option value="">{t("forecastControls.selectAGod")}</option>
       {#each godIds as god (god)}<option value={god}>{reward(god)[0]}</option
         >{/each}
     </NativeSelect>
     <Button variant="link" size="sm" type="button" onclick={showHelp}
-      >Como é calculado</Button
+      >{t("forecastControls.openExplanation")}</Button
     >
   </div>
   <div class="mt-1.5 text-sm" aria-live="polite">
     {#if forecast}
-      <span class="text-muted-foreground">Estimativa atual</span>
+      <span class="text-muted-foreground">{t("forecastControls.currentEstimate")}</span>
       <ForecastStats {forecast} />
       {#if chosenTarget}<br />{nameOf(chosenTarget)} ·
-        <strong>{percent.format(targetChance(forecast, chosenTarget))}</strong
+        <strong>{formatPercent(targetChance(forecast, chosenTarget))}</strong
         >{/if}
     {/if}
   </div>
-  <div class="mt-[.45rem] text-[.83rem] [&_p]:mt-[.45rem]" hidden={!filter.god}>
+  <div class="mt-[.45rem] text-[.83rem]" hidden={!filter.god}>
     <div class="settings">
       <label
-        >Bênção-alvo
+        >{t("forecastControls.targetBoon")}
         <NativeSelect bind:value={filter.target} onchange={resetScroll}>
-          <option value="">Qualquer inédita</option>
+          <option value="">{t("forecastControls.anyMissingBoon")}</option>
           {#each targetOptions as boon (boon.id)}<option value={boon.id}
               >{boon.name}</option
             >{/each}
         </NativeSelect>
       </label>
       <label
-        >Tipo de encontro
+        >{t("forecastControls.encounterType")}
         <NativeSelect bind:value={filter.kind} onchange={resetScroll}>
-          <option value="">Encontro normal</option><option value="trial"
-            >Trial of the Gods</option
-          >
-        </NativeSelect>
-      </label>
-      <label
-        >Bônus temporários de raridade
-        <NativeSelect bind:value={filter.bonus} onchange={resetScroll}>
-          <option value="0">Nenhum</option><option value="10"
-            >+10 p.p. · 1 bônus ativo</option
-          >
-          <option value="20">+20 p.p. · 2 bônus ativos</option><option
-            value="30">+30 p.p. · 3 bônus ativos</option
+          <option value="">{t("forecastControls.standardEncounter")}</option><option value="trial"
+            >{t("forecastControls.trialOfTheGods")}</option
           >
         </NativeSelect>
       </label>
     </div>
-    <p class="text-muted-foreground">
-      Conte Yarn of Ariadne, Refreshing Nectar e Favor de Caos já ativo que
-      valham para a próxima oferta. Ajuste o Espelho e o Pacto em Configuração
-      da tentativa.
-    </p>
   </div>
 </details>
 

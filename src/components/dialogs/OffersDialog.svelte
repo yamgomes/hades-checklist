@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from "../../i18n";
   import type { Checklist } from "../../checklist.svelte";
   import type { Reward } from "../../domain";
   import { reward } from "../../catalog/display";
@@ -6,7 +7,7 @@
   import DialogFrame from "./DialogFrame.svelte";
 
   let { model, encounter }: { model: Checklist; encounter: Reward } = $props();
-  let title = $derived((encounter === "Hammer" ? "Opções do " : "Opções de ") + reward(encounter)[0]);
+  let title = $derived(t("offersDialog.title", { kind: encounter, name: reward(encounter)[0] }));
 </script>
 
 <DialogFrame {title} initialFocus="offer-search" class="data-open:flex data-open:h-dvh data-open:max-h-dvh data-open:flex-col"

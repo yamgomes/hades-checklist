@@ -26,7 +26,7 @@ interface Entry {
   name: string;
   requires: Requirement[];
   blocks?: string[];
-  note?: string;
+  note?: "boonNotes.hugeCatch" | "boonNotes.defiance";
   slot?: Slot;
 }
 

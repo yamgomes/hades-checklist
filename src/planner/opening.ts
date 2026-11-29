@@ -17,15 +17,19 @@ export function recommendHammerSetup({
   currentWeapon,
   currentAspect,
   allowedAspects,
+  onlyWeapon,
 }: {
   collected: ReadonlySet<string>;
   currentWeapon: Weapon | "";
   currentAspect: string;
   allowedAspects?: readonly string[];
+  onlyWeapon?: Weapon;
 }) {
   const choices = (
     Object.entries(weapons) as [Weapon, (typeof weapons)[Weapon]][]
-  ).flatMap(([weapon, { aspects }]) =>
+  )
+    .filter(([weapon]) => !onlyWeapon || weapon === onlyWeapon)
+    .flatMap(([weapon, { aspects }]) =>
     aspects
       .filter((aspect) => !allowedAspects || allowedAspects.includes(aspect))
       .map((aspect) => {
@@ -130,11 +134,18 @@ export function recommendSetup({
   collected,
   current,
   equipmentOnly = false,
+  onlyWeapon,
 }: {
   collected: ReadonlySet<string>;
   current: Setup;
   equipmentOnly?: boolean;
+  onlyWeapon?: Weapon;
 }) {
+  const aspects = onlyWeapon
+    ? setupOptions.aspect.filter(
+        (aspect) => aspect === "Other_Aspect" || weapons[onlyWeapon].aspects.includes(aspect),
+      )
+    : setupOptions.aspect;
   let best:
     | {
         config: Setup;
@@ -148,7 +159,7 @@ export function recommendSetup({
     ? [current.presence]
     : setupOptions.presence) {
     for (const cast of equipmentOnly ? [current.cast] : setupOptions.cast) {
-      for (const aspect of setupOptions.aspect) {
+      for (const aspect of aspects) {
         const openingsByRequirement = new Map<string, RankedOpening[]>();
         for (const keepsake of setupOptions.keepsake) {
           // Keepsakes that only steer encounters share the same eligible routes.
@@ -199,14 +210,17 @@ export function recommendSetup({
 export function recommendEquipment({
   collected,
   current,
+  onlyWeapon,
 }: {
   collected: ReadonlySet<string>;
   current: Setup & { weapon: Weapon | "" };
+  onlyWeapon?: Weapon;
 }) {
   const boonSetup = recommendSetup({
     collected,
     current,
     equipmentOnly: true,
+    onlyWeapon,
   })?.config;
   const weaponEntries = Object.entries(weapons) as [
     Weapon,
@@ -231,6 +245,7 @@ export function recommendEquipment({
     currentWeapon: current.weapon,
     currentAspect: current.aspect,
     allowedAspects,
+    onlyWeapon,
   });
   if (!boonSetup && !hammerSetup) return undefined;
 
@@ -239,14 +254,16 @@ export function recommendEquipment({
     weaponEntries.find(([, { aspects }]) =>
       aspects.includes(requiredAspect),
     )?.[0];
+  const currentAspect = specialAspects.includes(current.aspect)
+    ? "Other_Aspect"
+    : current.aspect;
+  const fallbackAspect =
+    onlyWeapon && !weapons[onlyWeapon].aspects.includes(currentAspect)
+      ? "Zagreus"
+      : currentAspect;
   return {
-    weapon: hammerSetup?.weapon ?? (requiredWeapon || current.weapon),
-    aspect:
-      hammerSetup?.aspect ??
-      (requiredAspect ||
-        (specialAspects.includes(current.aspect)
-          ? "Other_Aspect"
-          : current.aspect)),
+    weapon: hammerSetup?.weapon ?? (requiredWeapon || onlyWeapon || current.weapon),
+    aspect: hammerSetup?.aspect ?? requiredAspect ?? fallbackAspect,
     keepsake: boonSetup?.keepsake ?? current.keepsake,
   };
 }

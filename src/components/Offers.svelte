@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from "../i18n";
   import { Button } from "$lib/components/ui/button/index.js";
   import { Checkbox } from "$lib/components/ui/checkbox/index.js";
   import { Input } from "$lib/components/ui/input/index.js";
@@ -53,16 +54,15 @@
 </script>
 
 <p class="text-muted-foreground">
-  Marque {hammer ? "as melhorias" : "as bênçãos"} oferecidas no jogo para comparar
-  só essas opções.
+  {t("offers.instructions", { kind: hammer ? "hammer" : "boon" })}
 </p>
 <div class="mt-[.65rem] flex flex-wrap gap-2">
   <Input
     type="search"
     id="offer-search"
     class="flex-[1_1_10rem]"
-    aria-label="Buscar nas opções"
-    placeholder="Buscar pelo nome"
+    aria-label={t("offers.searchOptions")}
+    placeholder={t("offers.searchByName")}
     bind:value={query}
   />
   <Button
@@ -70,7 +70,7 @@
     variant="outline"
     class="aria-pressed:border-primary aria-pressed:bg-accent aria-pressed:text-primary"
     aria-pressed={model.progress.sortOffers}
-    onclick={sort}>Ordem alfabética</Button
+    onclick={sort}>{t("offers.alphabeticalOrder")}</Button
   >
 </div>
 <div
@@ -87,7 +87,7 @@
       />
       <span>{entry.name}</span><Badge type={entry.type} />
     </label>
-  {:else}<p class="empty">Nenhum resultado.</p>{/each}
+  {:else}<p class="empty">{t("offers.noResults")}</p>{/each}
 </div>
 <div class="dialog-actions flex-none">
   <Button
@@ -97,11 +97,11 @@
     onclick={() => {
       draft = [];
       void focus("offer-search");
-    }}>Desmarcar todas</Button
+    }}>{t("offers.deselectAll")}</Button
   >
   <Button type="button" onclick={apply}
     >{draft.length
-      ? "Comparar " + draft.length + (draft.length === 1 ? " opção" : " opções")
-      : "Usar sugestões"}</Button
+      ? t("offers.compareSelected", { count: draft.length })
+      : t("offers.useSuggestions")}</Button
   >
 </div>

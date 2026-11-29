@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from "../i18n";
   import { NativeSelect } from "$lib/components/ui/native-select/index.js";
   import Slider from "$lib/components/ui/slider/slider.svelte";
   import { settings } from "../attempt-settings";
@@ -13,10 +14,10 @@
 
 {#each settings as group (group.heading)}
   <div class="mb-4 rounded-lg border border-border bg-secondary p-3 last:mb-0">
-    <h3>{group.heading}</h3>
-    <p class="mt-[.15rem] text-[.9rem] text-gold">{group.place}</p>
+    <h3>{t(group.heading)}</h3>
+    <p class="mt-[.15rem] text-[.9rem] text-gold">{t(group.place)}</p>
     {#if group.instructions}<p class="mt-1.5 text-sm text-muted-foreground">
-        {group.instructions}
+        {t(group.instructions)}
       </p>{/if}
     <div class="settings">
       {#each group.fields as { key, label, options, help, control } (key)}
@@ -31,7 +32,7 @@
         >
           {#if control === "radio"}
             <fieldset aria-describedby={helpId}>
-              <legend class="mb-1">{label}</legend>
+              <legend class="mb-1">{t(label)}</legend>
               <RadioChoices
                 name={id}
                 selected={value}
@@ -39,7 +40,7 @@
                   ? aspectOptions(model.progress.weapon)
                   : options}
                 label={(option) =>
-                  option ? equipmentName(option) : "Não definida"}
+                  option ? equipmentName(option) : t("common.notSet")}
                 choose={(option) => model.setSetting(key, option)}
                 columns={key === "presence" || key === "cast"}
               />
@@ -47,9 +48,9 @@
           {:else if control === "slider"}
             {@const max = options.length - 1}
             {@const valueText =
-              value === "0" ? "0 · Inativo" : "Nível " + value + " de " + max}
+              value === "0" ? t("settings.inactive") : t("settings.levelOf", { level: value, max })}
             <div class="flex items-baseline justify-between gap-2">
-              <span {id}>{label}</span>
+              <span {id}>{t(label)}</span>
               <span
                 class="tabular-nums text-muted-foreground"
                 aria-hidden="true"
@@ -66,7 +67,7 @@
               onValueChange={(rank) => model.setSetting(key, String(rank))}
             />
           {:else}
-            <label for={id}>{label}</label>
+            <label for={id}>{t(label)}</label>
             <NativeSelect
               {id}
               {value}
@@ -86,7 +87,7 @@
               {/each}
             </NativeSelect>
           {/if}
-          <p class="mt-1.5 text-sm text-muted-foreground" id={helpId}>{help}</p>
+          <p class="mt-1.5 text-sm text-muted-foreground" id={helpId}>{t(help)}</p>
           {#if key === "keepsake" && model.sigilUnavailable}
             <p class="mt-1.5 text-sm text-muted-foreground">
               {model.sigilUnavailable}

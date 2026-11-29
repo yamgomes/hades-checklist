@@ -45,4 +45,6 @@ O frontend usa Svelte com TypeScript estrito em `src/` e shadcn-svelte com Tailw
 
 O motor de cálculo fica em `src/planner/`, com módulos de elegibilidade, previsão de ofertas, classificação de recompensas e planejamento da abertura. `planner.ts` reúne as exportações. O catálogo tipado fica em `src/catalog/`, dividido em bênçãos, melhorias do martelo e equipamento. O progresso continua na chave `hades-checklist-v1`, e os backups exportados continuam na versão 1.
 
+As traduções da interface ficam em `src/locales/` e usam chaves estáveis, como `run.settings`. Para adicionar um idioma, copie o catálogo `pt-BR.json`, traduza os valores e registre o arquivo e seu rótulo em `src/i18n.ts`. O seletor usa os idiomas registrados. Use mensagens ICU para interpolação e plurais.
+
 Uma cópia do frontend anterior à migração está em [`legacy/`](./legacy/README.md).

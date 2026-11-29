@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from "../i18n";
   import { Button } from "$lib/components/ui/button/index.js";
   import { blocked, blockedBySigil, nameOf, unmet } from "../../planner.ts";
   import { settings } from "../attempt-settings";
@@ -31,14 +32,14 @@
   {godNames(entry)}
   <Badge type={entry.type} />
 </p>
-<h3>Pré-requisitos</h3>
+<h3>{t("boonDetails.requirements")}</h3>
 {#if groups.length}
   <ul class="my-[.55rem] grid list-none gap-[.7rem] p-0">
     {#each groups as group (group.choices)}
       <li>
         <strong class="text-[.9rem] font-[650]"
-          >{group.missing ? "Falta escolher " + group.missing : "Cumprido"} · {group.count}
-          {group.choices.length === 1 ? "requisito" : "entre as opções"}</strong
+          >{group.missing ? t("boonDetails.remainingRequirements", { count: group.missing }) : t("boonDetails.met")} · {group.count}
+          {group.choices.length === 1 ? t("boonDetails.required") : t("boonDetails.fromTheOptions")}</strong
         >
         <div class="mt-[.3rem] flex flex-wrap gap-[.3rem]">
           {#each group.choices as id (id)}
@@ -62,21 +63,21 @@
     {/each}
   </ul>
 {:else}<p class="text-muted-foreground">
-    Sem pré-requisitos de bênçãos ou talentos.
+    {t("boonDetails.noBoonOrTalentRequirements")}
   </p>{/if}
 {#if conflicts.length}<p class="my-[.7rem] text-primary">
-    Incompatível com {conflicts.map(nameOf).join(", ")}.
+    {t("boonDetails.incompatibleWith")} {conflicts.map(nameOf).join(", ")}.
   </p>{/if}
 {#if entry.type === "hammer" && entry.blocks.length}<p
     class="text-muted-foreground"
   >
-    Não combina com {entry.blocks.map(nameOf).join(", ")}.
+    {t("boonDetails.cannotBeCombinedWith")} {entry.blocks.map(nameOf).join(", ")}.
   </p>{/if}
-{#if entry.note}<p class="text-muted-foreground">{entry.note}</p>{/if}
+{#if entry.note}<p class="text-muted-foreground">{t(entry.note)}</p>{/if}
 {#each locations as group (group.heading)}
   <p class="mt-[.65rem] text-[.9rem] text-gold">
-    <strong>{group.heading}</strong> · {group.place} · {group.fields
-      .map((field) => field.label)
+    <strong>{t(group.heading)}</strong> · {t(group.place)} · {group.fields
+      .map((field) => t(field.label))
       .join(" e ")}
   </p>
 {/each}
@@ -90,8 +91,8 @@
         blockedBySigil(entry, model.held)}
       onclick={() => model.toggleActive(entry, false)}
       >{model.progress.run.includes(entry.id)
-        ? "Retirar da tentativa"
-        : "Marcar na tentativa"}</Button
+        ? t("boonDetails.removeFromRun")
+        : t("boonDetails.addToRun")}</Button
     >
   </div>
 {/if}

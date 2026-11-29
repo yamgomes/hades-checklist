@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from "../i18n";
   import * as Command from "$lib/components/ui/command/index.js";
   import { blockedBySigil } from "../../planner.ts";
   import { godNames, matches } from "../catalog/display";
@@ -7,7 +8,7 @@
   import Badge from "./Badge.svelte";
 
   let { model }: { model: Checklist } = $props();
-  const label = "Adicionar bênção ou melhoria do martelo";
+  let label = $derived(t("rewardSearch.addABoonOrHammerUpgrade"));
   let entries = $derived([
     ...boons,
     ...hammerUpgrades.filter((entry) => entry.weapon === model.progress.weapon),
@@ -34,10 +35,10 @@
 >
   <Command.Input
     id="run-search"
-    placeholder="Buscar pelo nome"
+    placeholder={t("offers.searchByName")}
     bind:value={model.runSearch}
   />
-  <Command.List aria-label="Recompensas disponíveis" class="max-h-60">
+  <Command.List aria-label={t("rewardSearch.availableRewards")} class="max-h-60">
     <Command.Viewport>
       {#each results as entry (entry.id)}
         <Command.Item
@@ -56,7 +57,7 @@
       {:else}
         {#if model.runSearch.trim()}
           <Command.Empty forceMount
-            >Nenhuma recompensa disponível com esse nome.</Command.Empty
+            >{t("rewardSearch.noAvailableRewardsMatchThatName")}</Command.Empty
           >
         {/if}
       {/each}

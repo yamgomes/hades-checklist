@@ -1,5 +1,7 @@
 <script lang="ts">
+  import { getLanguage, languageOptions, setLanguage, t } from "./i18n";
   import { Button } from "$lib/components/ui/button/index.js";
+  import { NativeSelect } from "$lib/components/ui/native-select/index.js";
   import { onDestroy } from "svelte";
   import { Checklist } from "./checklist.svelte";
   import Catalog from "./components/Catalog.svelte";
@@ -12,20 +14,30 @@
   const model = new Checklist();
   model.onHashChange(false);
   onDestroy(() => model.dispose());
+
+  $effect(() => {
+    document.querySelector('meta[name="description"]')?.setAttribute(
+      "content", t("app.description"),
+    );
+  });
 </script>
+
+<svelte:head>
+  <title>{t("app.title")}</title>
+</svelte:head>
 
 <svelte:window onhashchange={() => model.onHashChange(true)} />
 
 <div class="layout" data-view={model.inRun ? "run" : "catalog"}>
   <Sidebar {model} />
   <main>
-    <nav class="workspace-nav" aria-label="Áreas do Códice">
+    <nav class="workspace-nav" aria-label={t("app.areasOfTheCodex")}>
       <Button
         variant="outline"
         id="back-home"
         href={routes.catalog}
         aria-current={model.inRun ? undefined : "page"}
-        ><Icon name="BookOpen" />Códice</Button
+        ><Icon name="BookOpen" />{t("app.codex")}</Button
       >
       <Button
         variant="outline"
@@ -33,30 +45,57 @@
         href={routes.run}
         aria-current={model.inRun ? "page" : undefined}
       >
-        <Icon name="Route" />Tentativa atual
+        <Icon name="Route" />{t("app.currentRun")}
         <span
           class="rounded-full bg-[#553848] px-2 text-foreground"
-          aria-label="Recompensas ativas">{model.progress.run.length}</span
+          aria-label={t("app.activeRewards")}>{model.progress.run.length}</span
         >
       </Button>
+      <div class="ml-auto flex flex-wrap items-center gap-[.35rem]">
+        <Button
+          variant="outline"
+          type="button"
+          id="open-backup"
+          aria-haspopup="dialog"
+          onclick={() => {
+            model.dialog = { kind: "backup" };
+          }}>{t("backup.open")}</Button
+        >
+        <div class="relative">
+          <NativeSelect
+            class="[&_select]:pl-8"
+            aria-label={t("app.language")}
+            value={getLanguage()}
+            onchange={(event) => setLanguage(event.currentTarget.value)}
+          >
+            {#each languageOptions as { code, label } (code)}
+              <option value={code} lang={code}>{label}</option>
+            {/each}
+          </NativeSelect>
+          <Icon
+            name="Globe"
+            class="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+          />
+        </div>
+      </div>
     </nav>
     <Catalog {model} />
     <Run {model} />
     <footer
       class="text-[.73rem] text-muted-foreground [@media(max-width:640px)]:text-[.66rem]"
     >
-      Catálogo de Hades I com os nomes em inglês do Códice. <a
+      {t("app.catalogNote")} <a
         class="text-primary underline underline-offset-[.2em]"
         href="https://hades.wiki.gg/wiki/Hades:Boon_list"
         target="_blank"
-        rel="noreferrer">Referência das bênçãos</a
+        rel="noreferrer">{t("app.boonReference")}</a
       >
       ·
       <a
         class="text-primary underline underline-offset-[.2em]"
         href="https://hades.fandom.com/wiki/Daedalus_Hammer"
         target="_blank"
-        rel="noreferrer">Daedalus Hammer</a
+        rel="noreferrer">{t("equipment.hammer")}</a
       >
     </footer>
   </main>

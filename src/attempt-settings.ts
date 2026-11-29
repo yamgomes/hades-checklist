@@ -1,94 +1,95 @@
 import { settingOptions } from "./catalog/setting-options";
+import type { MessageKey } from "./i18n";
 import type { Setting } from "./domain";
 
 interface Field {
   key: Setting;
-  label: string;
+  label: MessageKey;
   options: readonly string[];
-  help: string;
+  help: MessageKey;
   control?: "radio" | "slider";
 }
 
 interface SettingsGroup {
-  heading: string;
-  place: string;
-  instructions?: string;
+  heading: MessageKey;
+  place: MessageKey;
+  instructions?: MessageKey;
   fields: Field[];
 }
 
 export const settings: SettingsGroup[] = [
   {
-    heading: "Mirror of Night",
-    place: "No quarto de Zagreus",
+    heading: "settings.mirrorOfNight",
+    place: "settings.mirrorLocation",
     instructions:
-      "Selecione aqui o talento que aparece em cada linha do Espelho. Para trocar de lado no jogo, use o botão à esquerda da linha após desbloquear os talentos alternativos com Nyx.",
+      "settings.mirrorInstructions",
     fields: [
       {
         key: "presence",
-        label: "1ª linha do Espelho",
+        label: "settings.presenceLabel",
         options: settingOptions.presence,
         control: "radio",
-        help: "Shadow Presence aumenta o dano pelas costas. Fiery Presence aumenta o dano contra inimigos que ainda estão com a vida cheia.",
+        help: "settings.presenceHelp",
       },
       {
         key: "cast",
-        label: "6ª linha do Espelho · Cast",
+        label: "settings.castLabel",
         options: settingOptions.cast,
         control: "radio",
-        help: "Infernal Soul aumenta a quantidade de Bloodstones. Com Stygian Soul, a munição do Cast se regenera com o tempo.",
+        help: "settings.castHelp",
       },
     ],
   },
   {
-    heading: "Courtyard",
-    place: "No pátio de treino, onde fica Skelly",
+    heading: "settings.courtyard",
+    place: "settings.courtyardLocation",
     fields: [
       {
         key: "weapon",
-        label: "Arma equipada",
+        label: "equipment.equippedWeapon",
         options: settingOptions.weapon,
         control: "radio",
-        help: "Selecione a arma para ver as melhorias do Daedalus Hammer disponíveis para ela.",
+        help: "settings.weaponHelp",
       },
       {
         key: "aspect",
-        label: "Weapon Aspect",
+        label: "equipment.weaponAspect",
         options: settingOptions.aspect,
         control: "radio",
-        help: "Interaja de novo com a arma equipada para ver seus aspectos. Beowulf é do escudo e Hera é do arco.",
+        help: "settings.aspectHelp",
       },
       {
         key: "keepsake",
-        label: "Keepsake",
+        label: "equipment.keepsake",
         options: settingOptions.keepsake,
-        help: "Sigil of the Dead ocupa o espaço de Chamado com Hades’ Aid. Para uma lembrança fora da lista, selecione Outra ou nenhuma.",
+        help: "settings.keepsakeHelp",
       },
     ],
   },
   {
-    heading: "Probabilidades",
-    place: "Espelho da Noite e Pacto de Punição",
+    heading: "settings.odds",
+    place: "settings.oddsLocation",
     fields: [
       {
         key: "godsLegacy",
-        label: "Gods’ Legacy",
+        label: "settings.godsLegacy",
         options: settingOptions.godsLegacy,
         control: "slider",
-        help: "Cada nível soma 1 ponto percentual à rolagem de Lendárias e Duplas elegíveis.",
+        help: "settings.godsLegacyHelp",
       },
       {
         key: "darkForesight",
-        label: "Dark Foresight",
+        label: "settings.darkForesight",
         options: settingOptions.darkForesight,
         control: "slider",
-        help: "Cada nível soma 2 pontos percentuais ao alvo de recompensas de louro dourado.",
+        help: "settings.darkForesightHelp",
       },
       {
         key: "approvalProcess",
-        label: "Approval Process",
+        label: "settings.approvalProcess",
         options: settingOptions.approvalProcess,
         control: "slider",
-        help: "Cada nível bloqueia uma das três opções sorteadas.",
+        help: "settings.approvalProcessHelp",
       },
     ],
   },
