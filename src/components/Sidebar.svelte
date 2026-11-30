@@ -6,12 +6,24 @@
   import { boons, hammerUpgrades } from "../catalog/index.ts";
   import { rewardIds } from "../catalog/options";
   import type { Checklist } from "../checklist.svelte";
+  import type { CatalogSelection, Collectible, RewardInfo } from "../domain";
   import { t } from "../i18n";
   import Icon from "./Icon.svelte";
 
   let { model }: { model: Checklist } = $props();
-  let entries = $derived(
-    rewardIds.map((id) => ({
+  let entries = $derived<
+    { id: CatalogSelection; info: RewardInfo; list: Collectible[] }[]
+  >([
+    {
+      id: "All",
+      info: [
+        t("sidebar.all"),
+        "BookOpen",
+        "var(--primary)",
+      ],
+      list: boons,
+    },
+    ...rewardIds.map((id) => ({
       id,
       info: reward(id),
       list:
@@ -19,7 +31,7 @@
           ? hammerUpgrades
           : boons.filter((boon) => boon.gods.includes(id)),
     })),
-  );
+  ]);
   let collected = $derived(model.collected.size);
   let collectionPercent = $derived(
     collected === totalEntries

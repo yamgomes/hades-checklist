@@ -63,7 +63,9 @@ export function normalizeProgress(value: unknown): Progress {
     god,
     hammerEncounter,
     catalogGod:
-      isGod(saved.catalogGod) || saved.catalogGod === "Hammer"
+      isGod(saved.catalogGod) ||
+      saved.catalogGod === "Hammer" ||
+      saved.catalogGod === "All"
         ? saved.catalogGod
         : hammerEncounter
           ? "Hammer"

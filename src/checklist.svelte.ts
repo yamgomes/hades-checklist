@@ -12,6 +12,7 @@ import { entryName, localizedNameOf } from "./catalog/display";
 import { sigilOfTheDead } from "./catalog/index.ts";
 import { isWeapon, trackedKeepsakes } from "./catalog/options";
 import type {
+  CatalogSelection,
   Collectible,
   Door,
   Progress,
@@ -161,7 +162,7 @@ export class Checklist {
     else void focus("back-home", true);
   }
 
-  selectCatalog(id: Reward, adjustHash = true) {
+  selectCatalog(id: CatalogSelection, adjustHash = true) {
     if (this.progress.catalogGod === id) return;
     this.progress.catalogGod = id;
     if (

@@ -23,7 +23,6 @@
 
   let { model }: { model: Checklist } = $props();
   let query = $state("");
-  let all = $state(false);
   let category = $state("");
   let weapon = $state<Weapon | "">("");
   let missingOnly = $state(false);
@@ -36,7 +35,7 @@
       ? hammerUpgrades.filter((entry) => !weapon || entry.weapon === weapon)
       : boons.filter(
           (entry) =>
-            (all || (god !== "Hammer" && entry.gods.includes(god))) &&
+            (god === "All" || (god !== "Hammer" && entry.gods.includes(god))) &&
             (!category || category === entry.type),
         ),
   );
@@ -56,7 +55,7 @@
       ? weapon
         ? equipmentName(weapon)
         : t("catalog.allWeapons")
-      : all
+      : god === "All"
         ? t("catalog.allGods")
         : reward(god)[0],
   );
@@ -132,15 +131,9 @@
     class="flex min-h-0 min-w-0 flex-1 flex-col border border-border p-[clamp(.65rem,1.2vw,1rem)] [&>:not([role=region])]:shrink-0 [@media(max-height:560px)]:overflow-auto [@media(max-height:560px)]:overscroll-contain"
     aria-labelledby="catalog-heading"
   >
-    <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-      <div>
-        <h2 id="catalog-heading" class="mt-0.5" tabindex="-1">{god}</h2>
-      </div>
-      <label class="check-control" for="all-gods" hidden={hammer}
-        ><Checkbox id="all-gods" bind:checked={all} />
-        {t("catalog.allGods")}</label
-      >
-    </div>
+    <h2 id="catalog-heading" class="mt-0.5" tabindex="-1">
+      {god === "All" ? t("catalog.allGods") : god}
+    </h2>
     <div class="mt-3 mb-1 grid grid-cols-2 gap-2">
       <Input
         type="search"

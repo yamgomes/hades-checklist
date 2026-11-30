@@ -13,6 +13,7 @@ export type God =
   | "Chaos";
 export type Weapon = "Sword" | "Spear" | "Shield" | "Bow" | "Fists" | "Rail";
 export type Reward = God | "Hammer";
+export type CatalogSelection = Reward | "All";
 export type ShopOffer = Reward | "Random";
 export type Door = Reward | "Charon";
 export type Slot = "Attack" | "Special" | "Cast" | "Dash" | "Call";
@@ -73,7 +74,7 @@ export interface Progress extends Setup {
   sortOffers: boolean;
   weapon: Weapon | "";
   hammerEncounter: boolean;
-  catalogGod: Reward;
+  catalogGod: CatalogSelection;
   godsLegacy: string;
   darkForesight: string;
   approvalProcess: string;
