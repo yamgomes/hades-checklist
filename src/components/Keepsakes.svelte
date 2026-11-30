@@ -81,7 +81,7 @@
             as="article"
             class={[
               "rounded-lg border bg-secondary p-2.5 [&_h4]:text-base! [&_p]:my-1 [&_p]:text-sm",
-              index === 0 ? "border-[#aa6f70]" : "border-border",
+              index === 0 ? "border-(--highlight-line)" : "border-border",
             ]}
           >
             <h4>

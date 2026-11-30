@@ -17,14 +17,15 @@ const names = new Set([
   "Hammer",
   "MapPin",
   "ArrowRight",
+  "Play",
   "Repeat2",
-  "RotateCcw",
   "Route",
   "Settings",
   "Shuffle",
   "Skull",
   "Sparkles",
   "Store",
+  "SunMoon",
   "X",
 ]);
 const license = await readFile(

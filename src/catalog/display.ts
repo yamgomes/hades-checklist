@@ -25,7 +25,7 @@ export function reward(id: Reward): RewardInfo {
     return [
       t(rewardNameKey(id)),
       "Hammer",
-      "#f2ca8c",
+      themedRewardColor("#f2ca8c"),
     ];
   const [
     ,
@@ -35,8 +35,12 @@ export function reward(id: Reward): RewardInfo {
   return [
     t(rewardNameKey(id)),
     icon,
-    accent,
+    themedRewardColor(accent),
   ];
+}
+
+function themedRewardColor(accent: string) {
+  return `color-mix(in srgb, ${accent} var(--god-color-strength), var(--text))`;
 }
 
 export function localizedNameOf(id: string) {

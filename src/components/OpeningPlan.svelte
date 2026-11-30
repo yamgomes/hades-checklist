@@ -309,7 +309,7 @@
       :hover,
       :has(:global(input:checked))
     ) {
-    border-color: #806344;
+    border-color: var(--hammer-line);
   }
 
   @media (max-width: 460px) {

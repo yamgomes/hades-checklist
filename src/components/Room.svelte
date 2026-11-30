@@ -24,7 +24,7 @@
   let charon = $derived([
     t("room.charonsShop"),
     "Store",
-    "#edd09a",
+    "var(--gold)",
   ] as const);
   let comparing = $derived(
     model.inShop ? Boolean(model.encounter) : model.comparing,

@@ -6,6 +6,7 @@
   import { NativeSelect } from "$lib/components/ui/native-select/index.js";
   import { tick } from "svelte";
   import {
+    byName,
     entryName,
     equipmentName,
     godNames,
@@ -39,13 +40,14 @@
             (!category || category === entry.type),
         ),
   );
-  let visible = $derived(
-    scoped.filter(
+  let visible = $derived.by(() => {
+    const entries = scoped.filter(
       (entry) =>
         (!missingOnly || !model.collected.has(entry.id)) &&
         matches(entry, query),
-    ),
-  );
+    );
+    return hammer ? entries : entries.sort(byName);
+  });
   let counted = $derived(hammer ? scoped : visible);
   let count = $derived(
     counted.filter((entry) => model.collected.has(entry.id)).length,
@@ -90,7 +92,7 @@
   <div
     class={[
       "grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-[clamp(.45rem,1.9vw,1.3rem)] border border-b-0 border-border px-3 py-3 first:rounded-t-lg last:rounded-b-lg last:border-b",
-      model.collected.has(entry.id) ? "bg-[#242625]" : "bg-card",
+      model.collected.has(entry.id) ? "bg-(--collected)" : "bg-card",
     ]}
   >
     <label

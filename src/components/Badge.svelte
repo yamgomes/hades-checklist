@@ -12,9 +12,9 @@
   } as const;
   const colors = {
     normal: "",
-    legendary: "border-[#735946] bg-[#3c312b] text-(color:--gold)",
-    duo: "border-[#4f6658] bg-[#283932] text-(color:--green)",
-    hammer: "border-[#806344] bg-[#403029] text-(color:--gold)",
+    legendary: "border-(--legendary-line) bg-(--legendary) text-(color:--gold)",
+    duo: "border-(--duo-line) bg-(--success) text-(color:--green)",
+    hammer: "border-(--hammer-line) bg-(--hammer) text-(color:--gold)",
   };
 </script>
 

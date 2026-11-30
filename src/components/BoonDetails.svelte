@@ -52,7 +52,7 @@
               class={[
                 "rounded-sm border px-2 py-0.5 text-sm",
                 met
-                  ? "border-[#597761] bg-[#283932] text-(--green)"
+                  ? "border-(--success-line) bg-(--success) text-(--green)"
                   : "border-border text-muted-foreground",
               ]}
             >

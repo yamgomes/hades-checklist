@@ -88,7 +88,7 @@
         id="new-run"
         onclick={() => {
           model.dialog = { kind: "plan" };
-        }}><Icon name="RotateCcw" /><span>{t("run.startANewRun")}</span></Button
+        }}><Icon name="Play" /><span>{t("run.startANewRun")}</span></Button
       >
       <Button
         variant="outline"

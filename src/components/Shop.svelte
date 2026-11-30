@@ -18,7 +18,7 @@
   let random = $derived([
     t("shop.randomOffer"),
     "Shuffle",
-    "#edd09a",
+    "var(--gold)",
   ] as const);
   let shop = $derived(model.progress.shop);
   let shopResult = $state.raw<PanelResult<RankedRoom[]>>({ status: "loading" });

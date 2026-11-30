@@ -49,7 +49,7 @@
     aria-label={t("sidebar.boonCodexHome")}
   >
     <span
-      class="grid aspect-square w-10 place-items-center rounded-lg border border-[#74444e] bg-[#442a33] text-2xl text-primary [@media(max-width:640px)]:w-7 [@media(max-width:640px)]:text-base"
+      class="grid aspect-square w-10 place-items-center rounded-lg border border-(--brand-line) bg-(--brand) text-2xl text-primary [@media(max-width:640px)]:w-7 [@media(max-width:640px)]:text-base"
       aria-hidden="true"><Icon name="BookOpen" /></span
     >
     <span
@@ -63,7 +63,7 @@
     >
   </a>
   <Card
-    class="rounded-xl border border-border bg-[#261d27] px-3 py-3 [@media(max-width:640px)]:px-2 [@media(max-width:640px)]:py-1"
+    class="rounded-xl border border-border bg-(--collection) px-3 py-3 [@media(max-width:640px)]:px-2 [@media(max-width:640px)]:py-1"
   >
     <div class="eyebrow [@media(max-width:640px)]:sr-only">
       {t("sidebar.yourCollection")}
@@ -100,7 +100,7 @@
       <Button
         type="button"
         variant="ghost"
-        class="grid w-full grid-cols-[1.5rem_1fr_auto] items-center gap-2 rounded-lg border border-transparent bg-transparent px-2 py-1.5 text-left text-sm font-medium [&:hover]:border-[#624651] [&:hover]:bg-[#362631]! aria-pressed:border-[#624651] aria-pressed:bg-[#362631]! aria-pressed:shadow-[inset_2px_0_var(--god)] [@media(max-width:640px)]:grid-cols-[1rem_auto] [@media(max-width:640px)]:gap-1 [@media(max-width:640px)]:bg-[#2b222c] [@media(max-width:640px)]:px-1.5 [@media(max-width:640px)]:py-1"
+        class="grid w-full grid-cols-[1.5rem_1fr_auto] items-center gap-2 rounded-lg border border-transparent bg-transparent px-2 py-1.5 text-left text-sm font-medium [&:hover]:border-(--selected-line) [&:hover]:bg-(--selected)! aria-pressed:border-(--selected-line) aria-pressed:bg-(--selected)! aria-pressed:shadow-[inset_2px_0_var(--god)] [@media(max-width:640px)]:grid-cols-[1rem_auto] [@media(max-width:640px)]:gap-1 [@media(max-width:640px)]:bg-(--raised) [@media(max-width:640px)]:px-1.5 [@media(max-width:640px)]:py-1"
         data-god={id}
         style={"--god: " + accent}
         aria-pressed={model.progress.catalogGod === id}

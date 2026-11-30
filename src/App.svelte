@@ -10,10 +10,32 @@
   import Sidebar from "./components/Sidebar.svelte";
   import { getLanguage, languageOptions, setLanguage, t } from "./i18n";
   import { routes } from "./navigation";
+  import { applyTheme, readTheme, storeTheme, themeOptions } from "./theme";
 
   const model = new Checklist();
+  let theme = $state(readTheme());
   model.onHashChange(false);
   onDestroy(() => model.dispose());
+
+  $effect(() => {
+    if (theme !== "system") {
+      applyTheme(theme === "dark");
+      return;
+    }
+
+    const preference = window.matchMedia("(prefers-color-scheme: dark)");
+    const update = () => applyTheme(preference.matches);
+    update();
+    preference.addEventListener("change", update);
+    return () => preference.removeEventListener("change", update);
+  });
+
+  function selectTheme(value: string) {
+    const selected = themeOptions.find((option) => option === value);
+    if (!selected) return;
+    theme = selected;
+    storeTheme(selected);
+  }
 
   $effect(() => {
     document.documentElement.lang = getLanguage();
@@ -56,7 +78,7 @@
       >
         <Icon name="Route" />{t("app.currentRun")}
         <span
-          class="rounded-full bg-[#553848] px-2 text-foreground"
+          class="rounded-full bg-(--counter) px-2 text-foreground"
           aria-label={t("app.activeRewards")}>{model.progress.run.length}</span
         >
       </Button>
@@ -70,21 +92,39 @@
             model.dialog = { kind: "backup" };
           }}>{t("backup.open")}</Button
         >
-        <div class="relative">
-          <NativeSelect
-            class="[&_select]:pl-8"
-            aria-label={t("app.language")}
-            value={getLanguage()}
-            onchange={(event) => setLanguage(event.currentTarget.value)}
-          >
-            {#each languageOptions as { code, label } (code)}
-              <option value={code} lang={code}>{label}</option>
-            {/each}
-          </NativeSelect>
-          <Icon
-            name="Globe"
-            class="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
-          />
+        <div class="flex min-w-0 items-center gap-1">
+          <div class="relative">
+            <NativeSelect
+              class="[&_select]:pl-8"
+              aria-label={t("app.language")}
+              value={getLanguage()}
+              onchange={(event) => setLanguage(event.currentTarget.value)}
+            >
+              {#each languageOptions as { code, label } (code)}
+                <option value={code} lang={code}>{label}</option>
+              {/each}
+            </NativeSelect>
+            <Icon
+              name="Globe"
+              class="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+            />
+          </div>
+          <div class="relative">
+            <NativeSelect
+              class="[&_select]:pl-8"
+              aria-label={t("app.theme")}
+              value={theme}
+              onchange={(event) => selectTheme(event.currentTarget.value)}
+            >
+              {#each themeOptions as option (option)}
+                <option value={option}>{t(`theme.${option}`)}</option>
+              {/each}
+            </NativeSelect>
+            <Icon
+              name="SunMoon"
+              class="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+            />
+          </div>
         </div>
       </div>
     </nav>
@@ -110,7 +150,7 @@
 </div>
 <Dialog {model} />
 <p
-  class="fixed right-5 bottom-5 z-2 max-w-[min(29rem,calc(100%-2.4rem))] rounded-lg border border-[#90666c] bg-[#392932] px-4 py-3 text-foreground shadow-[0_6px_24px_#0007]"
+  class="fixed right-5 bottom-5 z-2 max-w-[min(29rem,calc(100%-2.4rem))] rounded-lg border border-(--notice-line) bg-(--notice) px-4 py-3 text-foreground shadow-[0_6px_24px_#0007]"
   role="status"
   hidden={!model.notice}
 >

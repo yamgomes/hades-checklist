@@ -32,7 +32,7 @@
     "block w-[min(37rem,calc(100%-2rem))] max-w-none sm:max-w-none max-h-[calc(100dvh-2rem)] overflow-auto data-closed:hidden",
     className,
   ]}
-  overlayClass="bg-[#100d12ba]"
+  overlayClass="bg-(--dialog-overlay)"
   showCloseButton={false}
   onInteractOutside={(event) => {
     if (!dismissOutside) event.preventDefault();
