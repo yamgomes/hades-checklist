@@ -8,6 +8,7 @@ const regularOlympians = (Object.keys(gods) as God[]).filter(
 
 const standardOfferSize = 3;
 const baseSwapChance = 0.1;
+const darkForesightPointsPerRank = 2;
 const priorityLinked = new Set([
   "Static_Discharge",
   "Hunters_Mark",
@@ -15,8 +16,16 @@ const priorityLinked = new Set([
   "Razor_Shoals",
 ]);
 
+export function godsLegacyBonus(rank: number) {
+  return rank / 100;
+}
+
+export function darkForesightBonus(rank: number) {
+  return (darkForesightPointsPerRank * rank) / 100;
+}
+
 export function goldLaurelTarget(rank = 0) {
-  return (55 + 2 * rank) / 100;
+  return (55 + darkForesightPointsPerRank * rank) / 100;
 }
 
 export function isPriorityCore(boon: Boon) {
@@ -211,7 +220,7 @@ export function estimateOffer(
   const specialRoll = Math.min(
     1,
     (god === "Hermes" ? 0.01 : 0.12) +
-      godsLegacy / 100 +
+      godsLegacyBonus(godsLegacy) +
       rarityBonus / 100 +
       keepsakeBonus,
   );

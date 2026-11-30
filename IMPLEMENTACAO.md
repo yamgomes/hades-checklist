@@ -57,6 +57,7 @@ Abra `bin/hades-checklist.exe` diretamente. O executável inclui o frontend e fu
 
 ## Desenvolvimento
 
+- Em um clone novo, execute `git config --local core.hooksPath .githooks` uma vez. Os hooks incrementam a versão patch nos commits locais com alterações e incluem no próprio commit a versão sincronizada no pacote npm e nos metadados do Windows.
 - `npm.cmd run dev` inicia o Vite em `http://127.0.0.1:4173` com atualização automática. `npm.cmd run desktop:dev` abre a janela do Wails e usa a porta `4174`. Os dois podem rodar ao mesmo tempo.
 - `npm.cmd run check` verifica os tipos TypeScript e os componentes Svelte. `npm.cmd test` executa os testes do planejador.
 - `npm.cmd run build:web` gera os arquivos estáticos em `dist/`. `npm.cmd start` compila e serve uma prévia local no mesmo endereço do modo web. Para rodar a prévia ao mesmo tempo que o servidor de desenvolvimento, use `npm.cmd start -- --port 4175`.

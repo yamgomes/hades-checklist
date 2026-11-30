@@ -1,9 +1,10 @@
 {
   "name": "hades-checklist",
-  "version": "1.3.17",
+  "version": "1.3.19",
   "private": true,
   "type": "module",
   "scripts": {
+    "version:patch": "node scripts/bump-version.mjs",
     "start": "npm run build:web && vite preview",
     "dev": "vite",
     "test": "tsx --test planner.test.ts src/attempt-snapshot.test.ts",

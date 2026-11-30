@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { t } from "../i18n";
   import { NativeSelect } from "$lib/components/ui/native-select/index.js";
   import Slider from "$lib/components/ui/slider/slider.svelte";
   import { settings } from "../attempt-settings";
@@ -7,6 +6,8 @@
   import { sigilOfTheDead } from "../catalog/index.ts";
   import { aspectOptions } from "../catalog/options";
   import type { Checklist } from "../checklist.svelte";
+  import { formatPercent, t } from "../i18n";
+  import { darkForesightBonus, godsLegacyBonus } from "../planner/forecast";
   import RadioChoices from "./RadioChoices.svelte";
 
   let { model }: { model: Checklist } = $props();
@@ -47,21 +48,37 @@
             </fieldset>
           {:else if control === "slider"}
             {@const max = options.length - 1}
-            {@const valueText =
-              value === "0"
+            {@const rank = Number(value)}
+            {@const bonus =
+              key === "godsLegacy"
+                ? godsLegacyBonus(rank)
+                : key === "darkForesight"
+                  ? darkForesightBonus(rank)
+                  : undefined}
+            {@const bonusText =
+              bonus === undefined ? "" : `+${formatPercent(bonus)}`}
+            {@const levelText = t("settings.levelOf", { level: rank, max })}
+            {@const valueText = bonusText
+              ? `${bonusText} (${levelText})`
+              : rank === 0
                 ? t("settings.inactive")
-                : t("settings.levelOf", { level: value, max })}
+                : levelText}
+            {@const displayValue = bonusText
+              ? `${bonusText} (${rank}/${max})`
+              : rank === 0
+                ? valueText
+                : `${rank} / ${max}`}
             <div class="flex items-baseline justify-between gap-2">
               <span {id}>{t(label)}</span>
               <span
                 class="tabular-nums text-muted-foreground"
                 aria-hidden="true"
               >
-                {value === "0" ? valueText : value + " / " + max}
+                {displayValue}
               </span>
             </div>
             <Slider
-              value={Number(value)}
+              value={rank}
               {max}
               {valueText}
               labelledBy={id}

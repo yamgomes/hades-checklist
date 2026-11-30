@@ -1,6 +1,6 @@
 import { settingOptions } from "./catalog/setting-options";
-import type { MessageKey } from "./i18n";
 import type { Setting } from "./domain";
+import type { MessageKey } from "./i18n";
 
 interface Field {
   key: Setting;
