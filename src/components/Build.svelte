@@ -111,7 +111,7 @@
     {#if model.hasSigil}
       <div class={["grid", rewardColumns]}>
         <span
-          class="col-start-2 flex min-w-0 [overflow-wrap:anywhere] items-center gap-2 rounded-lg border border-border bg-secondary px-2.5 py-1.5 text-sm"
+          class="col-start-2 flex min-w-0 wrap-anywhere items-center gap-2 rounded-lg border border-border bg-secondary px-2.5 py-1.5 text-sm"
         >
           {@render sourceIcon("Hades", "Skull", "var(--coral)")}
           <span>{t("build.hadesAidCall")}</span>
@@ -135,7 +135,7 @@
         <Button
           variant="outline"
           class={[
-            "col-start-2 h-auto min-w-0 justify-between px-2.5 py-1.5 text-left whitespace-normal [overflow-wrap:anywhere]",
+            "col-start-2 h-auto min-w-0 justify-between px-2.5 py-1.5 text-left whitespace-normal wrap-anywhere",
             suggestion && "rounded-l-lg rounded-r-none border-hammer-line!",
           ]}
           type="button"

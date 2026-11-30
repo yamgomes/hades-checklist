@@ -1,11 +1,11 @@
 {
-  "fixed": { "file_version": "1.3.19.0" },
+  "fixed": { "file_version": "1.3.20.0" },
   "info": {
     "0416": {
       "ProductName": "The Fated Checklist",
       "FileDescription": "Checklist de Hades I",
-      "ProductVersion": "1.3.19",
-      "FileVersion": "1.3.19"
+      "ProductVersion": "1.3.20",
+      "FileVersion": "1.3.20"
     }
   }
 }

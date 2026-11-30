@@ -84,7 +84,7 @@
   </p>{/if}
 {#each locations as group (group.heading)}
   <p class="mt-3 text-sm text-gold">
-    <strong>{t(group.heading)}</strong> - {t(group.place)} - {new Intl.ListFormat(
+    <strong>{t(group.heading)}</strong> - {new Intl.ListFormat(
       getLanguage(),
     ).format(group.fields.map((field) => t(field.label)))}
   </p>

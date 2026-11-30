@@ -16,10 +16,9 @@
 {#each settings as group (group.heading)}
   <div class="mb-4 rounded-lg border border-border bg-secondary p-3 last:mb-0">
     <h3>{t(group.heading)}</h3>
-    <p class="mt-0.5 text-sm text-gold">{t(group.place)}</p>
-    {#if group.instructions}<p class="mt-1.5 text-sm text-muted-foreground">
-        {t(group.instructions)}
-      </p>{/if}
+    {#if group.place}
+      <p class="mt-0.5 text-sm text-gold">{t(group.place)}</p>
+    {/if}
     <div class="settings">
       {#each group.fields as { key, label, options, help, control } (key)}
         {@const id = "setting-" + key}
@@ -29,6 +28,7 @@
           class="min-w-0"
           class:col-span-full={key === "weapon" ||
             key === "aspect" ||
+            key === "keepsake" ||
             control === "slider"}
         >
           {#if control === "radio"}
@@ -106,9 +106,11 @@
               {/each}
             </NativeSelect>
           {/if}
-          <p class="mt-1.5 text-sm text-muted-foreground" id={helpId}>
-            {t(help)}
-          </p>
+          {#if help}
+            <p class="mt-1.5 text-sm text-muted-foreground" id={helpId}>
+              {t(help)}
+            </p>
+          {/if}
           {#if key === "keepsake" && model.sigilUnavailable}
             <p class="mt-1.5 text-sm text-muted-foreground">
               {model.sigilUnavailable}

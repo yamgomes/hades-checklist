@@ -1,10 +1,10 @@
 <script lang="ts">
-  import { t } from "../i18n";
   import { Button, buttonVariants } from "$lib/components/ui/button/index.js";
-  import Slider from "$lib/components/ui/slider/slider.svelte";
   import { Card } from "$lib/components/ui/card/index.js";
+  import Slider from "$lib/components/ui/slider/slider.svelte";
   import { Popover, Tabs } from "bits-ui";
   import type { Checklist } from "../checklist.svelte";
+  import { t } from "../i18n";
   import { runPanes } from "../navigation";
   import Build from "./Build.svelte";
   import Icon from "./Icon.svelte";
@@ -120,13 +120,13 @@
   </Card>
   <div class="grid min-h-0 min-w-0 flex-1 grid-cols-1 grid-rows-1">
     <Tabs.Content
-      class="grid min-h-0 min-w-0 grid-cols-[minmax(0,3fr)_minmax(0,2fr)] grid-rows-[minmax(0,1fr)] content-stretch gap-3 overflow-clip overscroll-contain [@media(max-width:780px)]:grid-cols-[minmax(0,1fr)] [@media(max-width:780px)]:grid-rows-[repeat(2,minmax(0,1fr))]"
+      class="grid min-h-0 min-w-0 grid-cols-[minmax(0,3fr)_minmax(0,2fr)] grid-rows-[minmax(0,1fr)] content-stretch gap-3 overflow-clip overscroll-contain [@media(max-width:780px)]:grid-cols-[minmax(0,1fr)] [@media(max-width:780px)]:grid-rows-2"
       id={runPanes.rewards.id}
       value={runPanes.rewards.id}
     >
       <!-- svelte-ignore a11y_no_noninteractive_tabindex (O painel é rolável pelo teclado.) -->
       <div
-        class="run-column [container-type:size]"
+        class="run-column @container-size"
         role="region"
         aria-label={t("run.roomAndRewards")}
         tabindex="0"
