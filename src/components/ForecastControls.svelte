@@ -30,7 +30,7 @@
 </script>
 
 <details
-  class="mb-2.5 rounded-lg border border-border bg-(--raised) px-2.5 py-2 open:[&>summary]:mb-2 [&_strong]:[color:var(--green)]"
+  class="mb-2.5 rounded-lg border border-border bg-raised px-2.5 py-2 open:[&>summary]:mb-2 [&_strong]:text-success"
   bind:open={filter.open}
   hidden={isHammer}
 >

@@ -41,13 +41,13 @@
 {#if encounter}
   {@const [name, icon, accent] = reward(encounter)}
   <div
-    class="mb-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b border-border pb-3"
+    class="reward-heading mb-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b border-god px-2 py-3"
+    style:--god={accent}
   >
     <div class="flex items-center gap-3">
       <span
-        class="grid aspect-square w-10 flex-none place-items-center rounded-lg border [border-color:color-mix(in_srgb,var(--god)_38%,transparent)] [background:color-mix(in_srgb,var(--god)_12%,var(--panel))] text-xl [color:var(--god)]"
-        aria-hidden="true"
-        style:--god={accent}><Icon name={icon} /></span
+        class="codex-emblem grid size-10 flex-none place-items-center text-xl"
+        aria-hidden="true"><Icon name={icon} /></span
       >
       <div>
         <p class="eyebrow">
@@ -55,7 +55,9 @@
             ? t("encounterHeader.purchasedReward")
             : t("encounterHeader.currentEncounter")}
         </p>
-        <h2 class="mt-0.5" id="encounter-heading" tabindex="-1">{name}</h2>
+        <h2 class="mt-0.5 text-god" id="encounter-heading" tabindex="-1">
+          {name}
+        </h2>
       </div>
     </div>
     <Button

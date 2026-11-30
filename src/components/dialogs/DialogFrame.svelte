@@ -32,7 +32,7 @@
     "block w-[min(37rem,calc(100%-2rem))] max-w-none sm:max-w-none max-h-[calc(100dvh-2rem)] overflow-auto data-closed:hidden",
     className,
   ]}
-  overlayClass="bg-(--dialog-overlay)"
+  overlayClass="bg-dialog-overlay"
   showCloseButton={false}
   onInteractOutside={(event) => {
     if (!dismissOutside) event.preventDefault();
@@ -50,13 +50,13 @@
 >
   <Dialog.Header
     class={[
-      "flex-row items-center justify-between gap-3 text-left",
+      "flex-row items-center justify-between gap-3 border-b border-border pb-2 text-left",
       headerClass,
     ]}
   >
     <Dialog.Title id="dialog-title" tabindex={-1}>
       {#snippet child({ props })}
-        <h2 {...props}>{title}</h2>
+        <h2 {...props} class="font-bold text-gold">{title}</h2>
       {/snippet}
     </Dialog.Title>
     <Dialog.Close>

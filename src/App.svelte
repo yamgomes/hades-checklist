@@ -60,11 +60,12 @@
     class="mx-auto flex min-h-0 w-full max-w-432 flex-col gap-3 px-[clamp(.65rem,1.7vw,1.5rem)] pt-4 pb-2 [&>.workspace]:flex [&>.workspace]:min-h-0 [&>.workspace]:flex-1 [&>.workspace]:flex-col [&>.workspace]:gap-3 [@media(max-width:640px)]:gap-1 [@media(max-width:640px)]:px-2 [@media(max-width:640px)]:py-2 [@media(max-width:640px)]:[&>.workspace]:gap-2"
   >
     <nav
-      class="flex flex-wrap gap-1 border-b border-border pb-2 [&_a[aria-current=page]]:border-primary! [&_a[aria-current=page]]:bg-accent! [&_a[aria-current=page]]:text-primary!"
+      class="flex flex-wrap gap-1 border-b border-brand-line pb-2"
       aria-label={t("app.areasOfTheCodex")}
     >
       <Button
         variant="outline"
+        class="font-heading aria-[current=page]:border-brand-line aria-[current=page]:bg-accent aria-[current=page]:text-gold"
         id="back-home"
         href={routes.catalog}
         aria-current={model.inRun ? undefined : "page"}
@@ -72,13 +73,14 @@
       >
       <Button
         variant="outline"
+        class="font-heading aria-[current=page]:border-brand-line aria-[current=page]:bg-accent aria-[current=page]:text-gold"
         id="open-run"
         href={routes.run}
         aria-current={model.inRun ? "page" : undefined}
       >
         <Icon name="Route" />{t("app.currentRun")}
         <span
-          class="rounded-full bg-(--counter) px-2 text-foreground"
+          class="rounded-sm bg-counter px-2 font-sans tabular-nums text-foreground"
           aria-label={t("app.activeRewards")}>{model.progress.run.length}</span
         >
       </Button>
@@ -150,7 +152,7 @@
 </div>
 <Dialog {model} />
 <p
-  class="fixed right-5 bottom-5 z-2 max-w-[min(29rem,calc(100%-2.4rem))] rounded-lg border border-(--notice-line) bg-(--notice) px-4 py-3 text-foreground shadow-[0_6px_24px_#0007]"
+  class="fixed right-5 bottom-5 z-2 max-w-[min(29rem,calc(100%-2.4rem))] rounded-lg border border-notice-line bg-notice px-4 py-3 text-foreground shadow-[0_6px_24px_#0007]"
   role="status"
   hidden={!model.notice}
 >

@@ -181,7 +181,7 @@
         {/if}
         {#if key === "weapon" && isWeapon(id) && completedWeapons.has(id)}
           <span
-            class="inline-flex text-(--green)"
+            class="inline-flex text-success"
             title={t("openingPlan.everythingIsUnlockedForThisWeapon")}
           >
             <Icon name="Check" /><span class="sr-only"

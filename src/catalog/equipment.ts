@@ -6,52 +6,52 @@ export const gods: Record<God, RewardInfo> = {
   Aphrodite: [
     "Afrodite",
     "Heart",
-    "#ef9ab2",
+    "#f88cba",
   ],
   Ares: [
     "Ares",
     "Swords",
-    "#f08a77",
+    "#ff866f",
   ],
   Artemis: [
     "Ártemis",
     "BowArrow",
-    "#a4c790",
+    "#a8d86d",
   ],
   Athena: [
     "Atena",
     "Shield",
-    "#ecc589",
+    "#e4d7a4",
   ],
   Demeter: [
     "Deméter",
     "Snowflake",
-    "#9bc9dc",
+    "#91dbff",
   ],
   Dionysus: [
     "Dionísio",
     "Wine",
-    "#cc9cde",
+    "#da99fa",
   ],
   Hermes: [
     "Hermes",
     "Feather",
-    "#eab280",
+    "#ffad60",
   ],
   Poseidon: [
     "Poseidon",
     "Waves",
-    "#82cbba",
+    "#6ce0c3",
   ],
   Zeus: [
     "Zeus",
     "Zap",
-    "#f3ca78",
+    "#ffe170",
   ],
   Chaos: [
     "Caos",
     "Eclipse",
-    "#b6a4d9",
+    "#acaaff",
   ],
 };
 

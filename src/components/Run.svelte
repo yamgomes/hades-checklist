@@ -34,7 +34,7 @@
           data-pane={id}
           class={[
             buttonVariants({ variant: "outline" }),
-            "data-[state=active]:border-[var(--gold)] data-[state=active]:text-[var(--gold)]",
+            "font-heading data-[state=active]:border-brand-line data-[state=active]:bg-accent data-[state=active]:text-gold",
           ]}
         >
           <Icon name={icon} />{t(label)}
@@ -84,6 +84,7 @@
     >
       <Button
         variant="outline"
+        class="border-brand-line text-gold"
         type="button"
         id="new-run"
         onclick={() => {

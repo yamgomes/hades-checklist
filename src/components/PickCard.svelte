@@ -129,7 +129,7 @@
         {t("pickCard.theActiveRewardsDoNotAdvance")}
       </p>{/if}
     {#if showFutureOffer && futureOffer}
-      <p class="border-t border-border pt-1 text-sm [&_strong]:text-(--green)">
+      <p class="border-t border-border pt-1 text-sm [&_strong]:text-success">
         {t("pickCard.averagePerOlympianOfferAfterChoosing")}
         <strong>{formatPercent(futureOffer.chance)}</strong>
         {t("pickCard.chanceOfAMissingBoon")}
@@ -139,9 +139,7 @@
         {/if}
       </p>
     {:else if forecast && nextOffer}
-      <div
-        class="border-t border-border pt-1 text-sm [&_strong]:text-(--green)"
-      >
+      <div class="border-t border-border pt-1 text-sm [&_strong]:text-success">
         <p>
           <span class="text-muted-foreground"
             >{t("pickCard.ifYouPickThis")}</span

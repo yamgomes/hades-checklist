@@ -40,7 +40,7 @@ export function reward(id: Reward): RewardInfo {
 }
 
 function themedRewardColor(accent: string) {
-  return `color-mix(in srgb, ${accent} var(--god-color-strength), var(--text))`;
+  return `color-mix(in oklab, ${accent} var(--god-color-strength), var(--god-ink))`;
 }
 
 export function localizedNameOf(id: string) {

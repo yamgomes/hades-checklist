@@ -136,7 +136,7 @@
           variant="outline"
           class={[
             "col-start-2 h-auto min-w-0 justify-between px-2.5 py-1.5 text-left whitespace-normal [overflow-wrap:anywhere]",
-            suggestion && "rounded-l-lg rounded-r-none border-(--hammer-line)!",
+            suggestion && "rounded-l-lg rounded-r-none border-hammer-line!",
           ]}
           type="button"
           data-remove={entry.id}
@@ -158,7 +158,7 @@
           {@const id = "purge-impact-" + entry.id}
           <Button
             variant="outline"
-            class="col-start-3 grid h-auto place-items-center rounded-l-none rounded-r-lg border border-l-0 border-(--hammer-line)! bg-(--hammer)! px-2 py-1 text-gold [&:hover]:bg-(--hammer-hover)! focus-visible:bg-(--hammer-hover)!"
+            class="col-start-3 grid h-auto place-items-center rounded-l-none rounded-r-lg border border-l-0 border-hammer-line! bg-hammer! px-2 py-1 text-gold [&:hover]:bg-hammer-hover! focus-visible:bg-hammer-hover!"
             type="button"
             aria-label={t("build.saleReason", { name: entryName(entry) })}
             title={message}
@@ -168,7 +168,7 @@
             ><Icon name="Coins" /></Button
           >
           <div
-            class="fixed inset-auto m-0 w-[min(320px,calc(100vw-24px))] rounded-lg border border-(--hammer-line) bg-(--suggestion) px-3 py-2 text-sm text-foreground shadow-[0_.4rem_1rem_#130c14b3]"
+            class="fixed inset-auto m-0 w-[min(320px,calc(100vw-24px))] rounded-lg border border-hammer-line bg-suggestion px-3 py-2 text-sm text-foreground shadow-[0_.4rem_1rem_#130c14b3]"
             popover="auto"
             role="tooltip"
             {id}

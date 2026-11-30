@@ -11,11 +11,13 @@
     hammer: "boonType.hammer",
   } as const;
   const colors = {
-    normal: "",
-    legendary: "border-(--legendary-line) bg-(--legendary) text-(color:--gold)",
-    duo: "border-(--duo-line) bg-(--success) text-(color:--green)",
-    hammer: "border-(--hammer-line) bg-(--hammer) text-(color:--gold)",
+    normal: "border-common-line bg-common text-common-ink",
+    legendary: "border-legendary-line bg-legendary text-gold",
+    duo: "border-duo-line bg-duo text-success",
+    hammer: "border-hammer-line bg-hammer text-hammer-ink",
   };
 </script>
 
-<Badge variant="secondary" class={colors[type]}>{t(labels[type])}</Badge>
+<Badge variant="secondary" class={["rounded-sm", colors[type]]}
+  >{t(labels[type])}</Badge
+>

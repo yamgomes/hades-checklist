@@ -169,15 +169,15 @@
           <Card
             as="section"
             class={[
-              "rounded-lg border bg-(--raised) pt-0",
-              highlighted ? "border-(--highlight-line)" : "border-(--encounter-line)",
+              "rounded-lg border bg-raised pt-0",
+              highlighted ? "border-highlight-line" : "border-encounter-line",
             ]}
             aria-labelledby={"priority-heading-" + (index + 1)}
           >
             <header
               class={[
                 "flex flex-wrap items-baseline gap-x-3 gap-y-1 border-b border-border px-3 py-3",
-                highlighted && "rounded-t-lg bg-(--highlight)",
+                highlighted && "rounded-t-lg bg-highlight",
               ]}
             >
               <h4

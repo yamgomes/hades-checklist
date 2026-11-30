@@ -20,6 +20,7 @@
   import type { Collectible, Weapon } from "../domain";
   import { t } from "../i18n";
   import Badge from "./Badge.svelte";
+  import Icon from "./Icon.svelte";
   import RadioChoices from "./RadioChoices.svelte";
 
   let { model }: { model: Checklist } = $props();
@@ -29,6 +30,15 @@
   let missingOnly = $state(false);
   let listElement: HTMLDivElement;
   let god = $derived(model.progress.catalogGod);
+  let heading = $derived(
+    god === "All"
+      ? ([
+          t("catalog.allGods"),
+          "BookOpen",
+          "var(--gold)",
+        ] as const)
+      : reward(god),
+  );
   let hammer = $derived(god === "Hammer");
   let wasHammer: boolean | undefined;
   let scoped = $derived(
@@ -51,15 +61,6 @@
   let counted = $derived(hammer ? scoped : visible);
   let count = $derived(
     counted.filter((entry) => model.collected.has(entry.id)).length,
-  );
-  let scope = $derived(
-    hammer
-      ? weapon
-        ? equipmentName(weapon)
-        : t("catalog.allWeapons")
-      : god === "All"
-        ? t("catalog.allGods")
-        : reward(god)[0],
   );
   const groups = weaponIds.map((id) => ({
     id,
@@ -89,25 +90,36 @@
 </script>
 
 {#snippet row(entry: Collectible)}
+  {@const sources = (
+    entry.type === "hammer" ? (["Hammer"] as const) : entry.gods
+  ).map(reward)}
+  {@const accent = sources[0]?.[2] ?? "var(--gold)"}
   <div
-    class={[
-      "grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-[clamp(.45rem,1.9vw,1.3rem)] border border-b-0 border-border px-3 py-3 first:rounded-t-lg last:rounded-b-lg last:border-b",
-      model.collected.has(entry.id) ? "bg-(--collected)" : "bg-card",
-    ]}
+    class="boon-colors grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-3 border-b border-l-2 border-border border-l-god px-3 py-2.5 max-sm:gap-2 max-sm:px-2"
+    style:--god={accent}
+    style:--second-god={sources[1]?.[2] ?? accent}
   >
-    <label
-      class="check-control [&_strong]:block [&_small]:block [&_small]:text-sm [&_small]:text-muted-foreground"
-      for={"collected-" + entry.id}
-    >
+    <label class="check-control max-sm:gap-1.5" for={"collected-" + entry.id}>
       <Checkbox
         id={"collected-" + entry.id}
         data-collected={entry.id}
         checked={model.collected.has(entry.id)}
+        class="aria-checked:border-success aria-checked:bg-duo aria-checked:text-success dark:aria-checked:bg-duo"
         onCheckedChange={(checked) => collect(entry.id, checked)}
       />
-      <span>
-        <strong>{entryName(entry)}</strong>
-        <small
+      <span class="flex shrink-0 gap-0.5">
+        {#each sources as [, icon, color] (icon)}
+          <span
+            class="codex-emblem grid size-7 place-items-center text-sm max-sm:size-5 max-sm:text-xs"
+            style:--god={color}
+          >
+            <Icon name={icon} />
+          </span>
+        {/each}
+      </span>
+      <span class="min-w-0 wrap-break-word">
+        <strong class="block leading-tight">{entryName(entry)}</strong>
+        <small class="block text-sm text-muted-foreground"
           >{godNames(entry)}{entry.slot
             ? " - " + slotName(entry.slot)
             : ""}</small
@@ -119,6 +131,7 @@
       type="button"
       variant="link"
       size="sm"
+      class="text-gold"
       aria-label={t("catalog.entryDetails", { name: entryName(entry) })}
       onclick={() => {
         model.dialog = { kind: "detail", entry };
@@ -130,16 +143,31 @@
 <div class="workspace" hidden={model.inRun}>
   <Card
     as="section"
-    class="flex min-h-0 min-w-0 flex-1 flex-col border border-border p-[clamp(.65rem,1.2vw,1rem)] [&>:not([role=region])]:shrink-0 [@media(max-height:560px)]:overflow-auto [@media(max-height:560px)]:overscroll-contain"
+    class="underworld-panel flex min-h-0 min-w-0 flex-1 flex-col p-4 max-sm:p-2 [@media(max-height:560px)]:overflow-auto [@media(max-height:560px)]:overscroll-contain"
     aria-labelledby="catalog-heading"
   >
-    <h2 id="catalog-heading" class="mt-0.5" tabindex="-1">
-      {god === "All" ? t("catalog.allGods") : god}
-    </h2>
-    <div class="mt-3 mb-1 grid grid-cols-2 gap-2">
+    <div
+      class="reward-heading flex shrink-0 items-center gap-3 border-b border-god p-3 max-sm:gap-2 max-sm:p-2"
+      style:--god={heading[2]}
+    >
+      <span
+        class="codex-emblem grid size-12 shrink-0 place-items-center text-2xl max-sm:size-9 max-sm:text-lg"
+        ><Icon name={heading[1]} /></span
+      >
+      <div class="min-w-0">
+        <h2 id="catalog-heading" class="font-bold text-god" tabindex="-1">
+          {heading[0]}
+        </h2>
+        <p class="mt-0.5 text-sm text-muted-foreground">
+          {#if hammer && weapon}{equipmentName(weapon)} ·
+          {/if}{t("catalog.collectionCount", { count, total: counted.length })}
+        </p>
+      </div>
+    </div>
+    <div class="my-3 grid shrink-0 grid-cols-2 items-center gap-2 lg:flex">
       <Input
         type="search"
-        class="col-span-full"
+        class="col-span-full bg-background lg:flex-1"
         aria-label={hammer
           ? t("catalog.searchHammerUpgrades")
           : t("catalog.searchBoons")}
@@ -149,7 +177,7 @@
         bind:value={query}
       />
       {#if hammer}
-        <fieldset class="col-span-full min-w-0">
+        <fieldset class="col-span-full min-w-0 lg:flex-2">
           <legend class="mb-1 text-sm">{t("equipment.weapon")}</legend>
           <RadioChoices
             name="catalog-weapon"
@@ -162,21 +190,25 @@
           />
         </fieldset>
       {:else}
-        <NativeSelect aria-label={t("catalog.boonType")} bind:value={category}>
+        <NativeSelect
+          class="lg:w-auto"
+          aria-label={t("catalog.boonType")}
+          bind:value={category}
+        >
           <option value="">{t("catalog.allBoons")}</option>
           <option value="normal">{t("catalog.common")}</option>
           <option value="legendary">{t("catalog.legendary")}</option>
           <option value="duo">{t("catalog.duo")}</option>
         </NativeSelect>
       {/if}
-      <label class="check-control justify-self-start" for="catalog-missing">
+      <label
+        class="check-control justify-self-start lg:shrink-0"
+        for="catalog-missing"
+      >
         <Checkbox id="catalog-missing" bind:checked={missingOnly} />
         {t("catalog.missing")}
       </label>
     </div>
-    <p class="mt-1 mb-2 text-sm text-muted-foreground">
-      {scope} - {t("catalog.collectionCount", { count, total: counted.length })}
-    </p>
     <!-- svelte-ignore a11y_no_noninteractive_tabindex (A lista é rolável pelo teclado.) -->
     <div
       class="min-h-0 overflow-auto overscroll-contain p-1 scrollbar-gutter-stable [@media(max-height:560px)]:shrink-0 [@media(max-height:560px)]:overflow-visible"
@@ -197,10 +229,12 @@
           {#if upgrades.length}
             <section class="[&+section]:mt-5" aria-labelledby={"weapon-" + id}>
               <div
-                class="mb-2 flex flex-wrap items-baseline justify-between gap-2 [&_span]:text-sm [&_span]:tabular-nums"
+                class="mb-2 flex flex-wrap items-baseline justify-between gap-2 border-b border-border pb-1"
               >
-                <h3 id={"weapon-" + id}>{equipmentName(id)}</h3>
-                <span class="text-muted-foreground"
+                <h3 id={"weapon-" + id} class="font-heading text-gold">
+                  {equipmentName(id)}
+                </h3>
+                <span class="text-sm text-muted-foreground tabular-nums"
                   >{entries.filter((entry) => model.collected.has(entry.id))
                     .length}/{entries.length}
                   {t("catalog.collectedCountLabel")}</span
