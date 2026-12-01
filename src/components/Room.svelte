@@ -93,7 +93,7 @@
   </header>
   <RewardChoices
     id="door-choices"
-    legend="Marque as recompensas que apareceram nas portas"
+    legend={t("room.selectDoorRewards")}
     choices={doors}
     selected={model.doors}
     info={(door) => (door === "Charon" ? charon : reward(door))}

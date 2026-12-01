@@ -57,7 +57,7 @@
   </p>
   {#if shop}
     <RewardChoices
-      legend="Ofertas à venda"
+      legend={t("shop.offersForSale")}
       hidden={Boolean(shop.pending)}
       choices={shopOffers}
       selected={shop.stock}

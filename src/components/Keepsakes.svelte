@@ -120,7 +120,7 @@
     {/if}
   </div>
   <section class="mt-3 space-y-1 text-sm" aria-labelledby="sigil-heading">
-    <h3 id="sigil-heading">Hades’ Aid</h3>
+    <h3 id="sigil-heading">{t("keepsakes.hadesAid")}</h3>
     <p class="text-muted-foreground">
       {t("keepsakes.sigilRules")}
     </p>
@@ -152,7 +152,7 @@
   >
     <summary>{t("keepsakes.swapRules")}</summary>
     <p class="text-muted-foreground">
-      {t("keepsakes.unlock")} <b>Keepsake Collection, Regional</b>
+      {t("keepsakes.unlock")} <b>{t("keepsakes.regionalCollection")}</b>
       {t("keepsakes.displayInstructions")}
     </p>
   </details>
