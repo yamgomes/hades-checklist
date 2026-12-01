@@ -299,7 +299,11 @@ export function recommendEquipment({
       ]) => aspects.includes(requiredAspect),
     )?.[0];
   const weapon =
-    hammerSetup?.weapon ?? (requiredWeapon || onlyWeapon || current.weapon);
+    hammerSetup?.weapon ??
+    (requiredWeapon ||
+      (weaponEntries.every(([id]) => isWeaponComplete(id, collected))
+        ? ""
+        : onlyWeapon || current.weapon));
   const aspect =
     hammerSetup?.aspect ??
     (requiredAspect &&

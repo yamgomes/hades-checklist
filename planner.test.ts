@@ -252,7 +252,7 @@ test("switching away from Hades’ Aid reopens the Call pool without giving Hade
   assert.ok(targetChance(zeus.forecast, "Zeus_Aid") > 0);
 });
 
-test("opening equipment can recommend Hades’ Aid to satisfy a Call prerequisite", () => {
+test("opening equipment can recommend Hades’ Aid without recommending a completed weapon", () => {
   const current = {
     weapon: "Rail" as const,
     aspect: "Lucifer",
@@ -268,10 +268,12 @@ test("opening equipment can recommend Hades’ Aid to satisfy a Call prerequisit
       .filter(({ id }) => id !== "Billowing_Strength")
       .map(({ id }) => id),
   );
-  assert.equal(
-    recommendEquipment({ collected: completed, current })?.keepsake,
-    sigilOfTheDead,
-  );
+  assert.deepEqual(recommendEquipment({ collected: completed, current }), {
+    weapon: "",
+    aspect: undefined,
+    tiedSetups: [],
+    keepsake: sigilOfTheDead,
+  });
 });
 
 test("equipment suggestions only name an aspect for weapons with missing hammers", () => {

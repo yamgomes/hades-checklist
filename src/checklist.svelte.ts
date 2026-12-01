@@ -279,7 +279,7 @@ export class Checklist {
     }
   }
 
-  private register(entry: Collectible, collect: boolean) {
+  private register(entry: Collectible) {
     if (blockedBySigil(entry, this.held)) {
       this.notify(() =>
         t("checklist.blockedBySigil", { name: entryName(entry) }),
@@ -290,7 +290,7 @@ export class Checklist {
       this.setEquipment(entry.weapon, "Other_Aspect");
     const previous = this.progress.run;
     this.progress.run = [...withBoon(previous, entry)];
-    if (collect && !this.collected.has(entry.id))
+    if (!this.collected.has(entry.id))
       this.progress.collected.push(entry.id);
     const removed = previous.find((id) => !this.progress.run.includes(id));
     this.notify(() =>
@@ -305,7 +305,7 @@ export class Checklist {
   }
 
   pick(entry: Collectible) {
-    if (!this.register(entry, true)) return;
+    if (!this.register(entry)) return;
     const shop = this.progress.shop;
     if (this.inShop && shop) {
       const stock = shop.stock.filter((id) => id !== shop.pending);
@@ -324,7 +324,7 @@ export class Checklist {
         t("checklist.rewardRemoved", { name: entryName(entry) }),
       );
     } else {
-      if (!this.register(entry, false)) return;
+      if (!this.register(entry)) return;
       if (focusSearch) this.runSearch = "";
     }
     this.save();

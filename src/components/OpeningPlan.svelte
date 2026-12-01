@@ -60,7 +60,9 @@
       : [],
   );
   let recommendedWeapons = $derived([
-    ...new Set(recommendedSetups.map(({ weapon }) => weapon)),
+    ...new Set(
+      recommendedSetups.flatMap(({ weapon }) => (weapon ? [weapon] : [])),
+    ),
   ]);
   let weaponSuggestion = $derived(
     setup.weapon && !recommendedWeapons.includes(setup.weapon)
@@ -115,12 +117,14 @@
       ) ??
       recommendedSetups.find(({ weapon }) => weapon === setup.weapon) ??
       suggestion;
-    setup.weapon = recommended.weapon;
-    setup.aspect =
-      recommended.aspect ??
-      (aspectOptions(setup.weapon).includes(setup.aspect)
-        ? setup.aspect
-        : "Other_Aspect");
+    if (recommended.weapon) {
+      setup.weapon = recommended.weapon;
+      setup.aspect =
+        recommended.aspect ??
+        (aspectOptions(setup.weapon).includes(setup.aspect)
+          ? setup.aspect
+          : "Other_Aspect");
+    }
     setup.keepsake = suggestion.keepsake;
     status = "openingPlan.applied";
   }

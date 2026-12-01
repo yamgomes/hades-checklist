@@ -6,7 +6,7 @@ RequestExecutionLevel user
 !include "x64.nsh"
 
 !define PRODUCT "The Fated Checklist (Wails)"
-!define VERSION "1.3.21"
+!define VERSION "1.3.22"
 !define EXE "hades-checklist.exe"
 !define UNINSTALL_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\app.hadeschecklist.codice.wails"
 !define WEBVIEW_KEY "Software\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}"
