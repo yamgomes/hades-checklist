@@ -206,7 +206,7 @@
   "planningStatus.calculatingSuggestions": "Calculando sugestões…",
   "planningStatus.couldNotCalculateSuggestions": "Não foi possível calcular as sugestões.",
   "rewardSearch.addABoonOrHammerUpgrade": "Adicionar bênção ou melhoria do martelo",
-  "rewardSearch.availableRewards": "Recompensas disponíveis",
+  "rewardSearch.results": "Resultados da busca de recompensas",
   "rewardSearch.noAvailableRewardsMatchThatName": "Nenhuma recompensa disponível com esse nome.",
   "room.alreadyInEncounter": "Já estou no encontro",
   "room.amongTheBest": "Entre as melhores",

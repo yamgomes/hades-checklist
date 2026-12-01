@@ -18,8 +18,8 @@
       ? entries
           .filter(
             (entry) =>
-              !model.progress.run.includes(entry.id) &&
-              !blockedBySigil(entry, model.held) &&
+              (model.progress.run.includes(entry.id) ||
+                !blockedBySigil(entry, model.held)) &&
               matches(entry, model.runSearch),
           )
           .slice(0, 12)
@@ -31,7 +31,7 @@
 <Command.Root
   {label}
   shouldFilter={false}
-  class="mt-1 h-auto bg-transparent p-0.5"
+  class="mt-1 size-auto w-full bg-transparent p-0.5"
 >
   <Command.Input
     id="run-search"
@@ -39,13 +39,15 @@
     bind:value={model.runSearch}
   />
   <Command.List
-    aria-label={t("rewardSearch.availableRewards")}
+    aria-label={t("rewardSearch.results")}
     class="max-h-60"
   >
     <Command.Viewport>
       {#each results as entry (entry.id)}
+        {@const active = model.progress.run.includes(entry.id)}
         <Command.Item
           value={entry.id}
+          disabled={active}
           data-run-toggle={entry.id}
           class="justify-between data-selected:bg-accent"
           onSelect={() => model.toggleActive(entry)}
@@ -55,7 +57,13 @@
               >{godNames(entry)}</small
             ></span
           >
-          <Badge type={entry.type} />
+          {#if active}
+            <span class="text-xs text-muted-foreground"
+              >{t("pickCard.alreadyInThisRun")}</span
+            >
+          {:else}
+            <Badge type={entry.type} />
+          {/if}
         </Command.Item>
       {:else}
         {#if model.runSearch.trim()}

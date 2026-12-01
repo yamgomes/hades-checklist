@@ -206,7 +206,7 @@
   "planningStatus.calculatingSuggestions": "Calculating suggestions…",
   "planningStatus.couldNotCalculateSuggestions": "Could not calculate suggestions.",
   "rewardSearch.addABoonOrHammerUpgrade": "Add a boon or hammer upgrade",
-  "rewardSearch.availableRewards": "Available rewards",
+  "rewardSearch.results": "Reward search results",
   "rewardSearch.noAvailableRewardsMatchThatName": "No available rewards match that name.",
   "room.alreadyInEncounter": "I’m already in the encounter",
   "room.amongTheBest": "Among the best",
