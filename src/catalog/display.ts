@@ -1,12 +1,23 @@
-import type { Collectible, Reward, RewardInfo } from "../domain";
+import type { Collectible, God, Reward, RewardInfo } from "../domain";
 import { getLanguage, t, type MessageKey } from "../i18n";
 import { translatedCatalogName } from "../locales/catalogs";
 import { nameOf } from "../planner/eligibility";
-import { boons, gods, hammerUpgrades, weapons } from "./index";
+import {
+  boons,
+  gods,
+  hammerUpgrades,
+  keepsakeGods,
+  sigilOfTheDead,
+  weapons,
+} from "./index";
 import { compareEntryNames, rewardNameKey } from "./names";
 import { isWeapon } from "./options";
 
-export const totalEntries = boons.length + hammerUpgrades.length;
+export const allUnlocks: Collectible[] = [
+  ...boons,
+  ...hammerUpgrades,
+];
+export const totalEntries = allUnlocks.length;
 const slots: Readonly<Record<string, MessageKey>> = {
   Attack: "slot.attack",
   Special: "slot.special",
@@ -41,6 +52,18 @@ export function reward(id: Reward): RewardInfo {
 
 function themedRewardColor(accent: string) {
   return `color-mix(in oklab, ${accent} var(--god-color-strength), var(--god-ink))`;
+}
+
+const keepsakePatrons: Readonly<Record<string, God | undefined>> = {
+  ...keepsakeGods,
+  Cosmic_Egg: "Chaos",
+  Lambent_Plume: "Hermes",
+};
+
+export function keepsakeColor(id: string) {
+  if (id === sigilOfTheDead) return themedRewardColor("#f47779");
+  const patron = keepsakePatrons[id];
+  return patron ? themedRewardColor(gods[patron][2]) : undefined;
 }
 
 export function localizedNameOf(id: string) {

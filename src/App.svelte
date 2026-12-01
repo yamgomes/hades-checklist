@@ -88,6 +88,15 @@
         <Button
           variant="outline"
           type="button"
+          id="open-unlock-history"
+          aria-haspopup="dialog"
+          onclick={() => {
+            model.dialog = { kind: "history" };
+          }}><Icon name="History" />{t("unlockHistory.open")}</Button
+        >
+        <Button
+          variant="outline"
+          type="button"
           id="open-backup"
           aria-haspopup="dialog"
           onclick={() => {

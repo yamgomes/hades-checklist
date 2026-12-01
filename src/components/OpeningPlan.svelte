@@ -1,11 +1,14 @@
 <script lang="ts">
   import { Button } from "$lib/components/ui/button/index.js";
-  import { NativeSelect } from "$lib/components/ui/native-select/index.js";
   import { untrack } from "svelte";
   import { isWeaponComplete, recommendEquipment } from "../../planner.ts";
   import type { AttemptSetup } from "../attempt-snapshot";
-  import { equipmentName, shortAspectName } from "../catalog/display";
-  import { setupOptions } from "../catalog/index.ts";
+  import {
+    equipmentName,
+    keepsakeColor,
+    shortAspectName,
+  } from "../catalog/display";
+  import { keepsakeIcons, setupOptions, sigilOfTheDead } from "../catalog/index.ts";
   import { aspectOptions, isWeapon, weaponIds } from "../catalog/options";
   import type { Checklist } from "../checklist.svelte";
   import type { Weapon } from "../domain";
@@ -32,6 +35,21 @@
       "openingPlan.mirror6thRow",
     ],
   ] as const;
+  // Keepsake cabinet order, read left to right across each row.
+  const keepsakeChoices = [
+    "",
+    "Thunder_Signet",
+    "Conch_Shell",
+    "Owl_Pendant",
+    "Eternal_Rose",
+    "Blood_Filled_Vial",
+    "Adamant_Arrowhead",
+    "Overflowing_Cup",
+    "Lambent_Plume",
+    "Frostbitten_Horn",
+    "Cosmic_Egg",
+    sigilOfTheDead,
+  ];
   const current: AttemptSetup = untrack(() => {
     const { weapon, aspect, presence, cast, keepsake } = model.progress;
     return {
@@ -221,7 +239,7 @@
   }}
 >
   <div
-    class="rounded-lg border border-border bg-secondary px-2.5 py-0.5 **:data-[slot=native-select-wrapper]:w-[min(13rem,100%)] [@media(max-width:460px)]:px-2 [@media(max-width:460px)]:**:data-[slot=native-select-wrapper]:w-[min(9rem,100%)] [@media(max-width:460px)_and_(max-height:480px)]:**:data-[slot=native-select-wrapper]:w-[min(8rem,100%)]"
+    class="rounded-lg border border-border bg-secondary px-2.5 py-0.5 max-[460px]:px-2"
   >
     {@render options(
       "weapon",
@@ -244,20 +262,45 @@
       aspectName,
       recommendedAspects,
     )}
-    <div class="plan-row">
-      <label class="text-sm font-[650]" for="plan-keepsake"
-        >{t("equipment.keepsake")}</label
+    <div
+      class="plan-row keepsake-row"
+      role="radiogroup"
+      aria-labelledby="plan-keepsake"
+    >
+      <span id="plan-keepsake" class="text-sm font-[650]"
+        >{t("equipment.keepsake")}</span
       >
-      <div class="flex flex-wrap items-center gap-1">
-        <NativeSelect id="plan-keepsake" bind:value={setup.keepsake}>
-          {#each setupOptions.keepsake as id (id)}
-            <option value={id}>{equipmentName(id)}</option>
-          {/each}
-        </NativeSelect>
-        {#if suggestion}
-          {@render recommendation(equipmentName(suggestion.keepsake))}
-        {/if}
-      </div>
+      <RadioChoices
+        name="plan-keepsake"
+        choices={keepsakeChoices}
+        selected={setup.keepsake}
+        choose={(id) => (setup.keepsake = id)}
+        label={equipmentName}
+        class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,5.5rem),1fr))] items-stretch"
+      >
+        {#snippet option(id)}
+          {@const accent = keepsakeColor(id)}
+          <span
+            class="inline-flex"
+            class:text-god={!!accent}
+            style:--god={accent}
+          >
+            <Icon name={keepsakeIcons[id] ?? "X"} class="size-8!" />
+          </span>
+          <span>{equipmentName(id)}</span>
+          {#if suggestion?.keepsake === id}
+            <span
+              class="absolute inset-e-1 top-1 inline-flex text-xs text-gold"
+              data-recommended
+              title={t("openingPlan.recommendationTooltip")}
+            >
+              <Icon name="Sparkles" /><span class="sr-only"
+                >{t("openingPlan.recommendationScreenReader")}</span
+              >
+            </span>
+          {/if}
+        {/snippet}
+      </RadioChoices>
     </div>
     {#each mirrorTalents as [key, label] (key)}
       {@render options(
@@ -307,6 +350,12 @@
   }
   .plan-row + .plan-row {
     border-top: 1px solid var(--line);
+  }
+  .keepsake-row {
+    @apply items-start;
+  }
+  .keepsake-row :global([data-slot="radio-choice"]) {
+    @apply flex-col justify-start gap-1 px-1 py-1.5 text-center text-xs leading-tight;
   }
   .plan-row
     :global([data-slot="radio-choice"]):has([data-recommended]):not(

@@ -68,6 +68,7 @@ export interface Shop {
 export interface Progress extends Setup {
   god: God;
   collected: string[];
+  collectedAt: Partial<Record<string, number>>;
   run: string[];
   spentKeepsakes: string[];
   shop: Shop | null;

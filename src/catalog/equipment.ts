@@ -57,6 +57,20 @@ export const gods: Record<God, RewardInfo> = {
 
 export const sigilOfTheDead = "Sigil_of_the_Dead";
 
+export const keepsakeIcons: Readonly<Record<string, string | undefined>> = {
+  Eternal_Rose: "RoseBud",
+  Blood_Filled_Vial: "TestTube",
+  Adamant_Arrowhead: "Arrowhead",
+  Owl_Pendant: "OwlHead",
+  Frostbitten_Horn: "Cornucopia",
+  Overflowing_Cup: "Wine",
+  Conch_Shell: "Shell",
+  Thunder_Signet: "SignetRing",
+  Cosmic_Egg: "Egg",
+  Lambent_Plume: "Feather",
+  [sigilOfTheDead]: "Skull",
+};
+
 export const conditions: Readonly<Record<string, string | undefined>> = {
   Infernal_Soul: "Infernal Soul",
   Stygian_Soul: "Stygian Soul",

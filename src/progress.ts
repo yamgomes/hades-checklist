@@ -18,6 +18,7 @@ const backupVersion = 1;
 const defaults: Progress = {
   god: "Zeus",
   collected: [],
+  collectedAt: {},
   run: [],
   spentKeepsakes: [],
   shop: null,
@@ -75,6 +76,19 @@ export function normalizeProgress(value: unknown): Progress {
     spentKeepsakes: ids(saved.spentKeepsakes, trackedKeepsakes),
     sortOffers: saved.sortOffers === true,
   };
+
+  const collectedAt = record(saved.collectedAt);
+  clean.collectedAt = Object.fromEntries(
+    clean.collected.flatMap((id) => {
+      const time = collectedAt[id];
+      return typeof time === "number" &&
+        Number.isInteger(time) &&
+        time >= 0 &&
+        time <= 8.64e15
+        ? [[id, time]]
+        : [];
+    }),
+  );
 
   for (const key of Object.keys(settingOptions) as Setting[]) {
     const value = saved[key];
@@ -159,6 +173,10 @@ export function parseBackup(json: string): Progress {
 }
 
 export function exportProgress(progress: Progress) {
+  const now = new Date();
+  const year = now.getFullYear();
+  const month = String(now.getMonth() + 1).padStart(2, "0");
+  const day = String(now.getDate()).padStart(2, "0");
   const json = JSON.stringify(
     { format: backupFormat, version: backupVersion, state: progress },
     null,
@@ -169,7 +187,7 @@ export function exportProgress(progress: Progress) {
   );
   const link = document.createElement("a");
   link.href = url;
-  link.download = "hades-checklist-progresso.json";
+  link.download = `hades-checklist-progresso-${year}-${month}-${day}.json`;
   document.body.append(link);
   link.click();
   link.remove();

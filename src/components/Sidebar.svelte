@@ -2,7 +2,7 @@
   import { Button } from "$lib/components/ui/button/index.js";
   import { Card } from "$lib/components/ui/card/index.js";
   import { Progress as CollectionProgress } from "$lib/components/ui/progress/index.js";
-  import { reward, totalEntries } from "../catalog/display";
+  import { allUnlocks, reward, totalEntries } from "../catalog/display";
   import { boons, hammerUpgrades } from "../catalog/index.ts";
   import { isGod, rewardIds } from "../catalog/options";
   import type { Checklist } from "../checklist.svelte";
@@ -21,7 +21,7 @@
         "BookOpen",
         "var(--gold)",
       ],
-      list: boons,
+      list: allUnlocks,
     },
     ...rewardIds.map((id) => ({
       id,

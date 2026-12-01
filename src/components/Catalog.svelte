@@ -6,6 +6,7 @@
   import { NativeSelect } from "$lib/components/ui/native-select/index.js";
   import { tick } from "svelte";
   import {
+    allUnlocks,
     byName,
     entryName,
     equipmentName,
@@ -30,10 +31,11 @@
   let missingOnly = $state(false);
   let listElement: HTMLDivElement;
   let god = $derived(model.progress.catalogGod);
+  let all = $derived(god === "All");
   let heading = $derived(
     god === "All"
       ? ([
-          t("catalog.allGods"),
+          t("catalog.allUnlocks"),
           "BookOpen",
           "var(--gold)",
         ] as const)
@@ -41,24 +43,26 @@
   );
   let hammer = $derived(god === "Hammer");
   let wasHammer: boolean | undefined;
-  let scoped = $derived(
-    hammer
-      ? hammerUpgrades.filter((entry) => !weapon || entry.weapon === weapon)
-      : boons.filter(
-          (entry) =>
-            (god === "All" || (god !== "Hammer" && entry.gods.includes(god))) &&
-            (!category || category === entry.type),
-        ),
-  );
+  let scoped = $derived.by(() => {
+    const selection = god;
+    if (selection === "All") return allUnlocks;
+    if (selection === "Hammer") {
+      return hammerUpgrades.filter(
+        (entry) => !weapon || entry.weapon === weapon,
+      );
+    }
+    return boons.filter((entry) => entry.gods.includes(selection));
+  });
   let visible = $derived.by(() => {
     const entries = scoped.filter(
       (entry) =>
+        (hammer || !category || category === entry.type) &&
         (!missingOnly || !model.collected.has(entry.id)) &&
         matches(entry, query),
     );
     return hammer ? entries : entries.sort(byName);
   });
-  let counted = $derived(hammer ? scoped : visible);
+  let counted = $derived(all || hammer ? scoped : visible);
   let count = $derived(
     counted.filter((entry) => model.collected.has(entry.id)).length,
   );
@@ -76,6 +80,10 @@
     }
     wasHammer = nextHammer;
     listElement.scrollTop = 0;
+  });
+
+  $effect(() => {
+    if (!all && category === "hammer") category = "";
   });
 
   async function collect(id: string, checked: boolean) {
@@ -170,10 +178,14 @@
         class="col-span-full bg-background lg:flex-1"
         aria-label={hammer
           ? t("catalog.searchHammerUpgrades")
-          : t("catalog.searchBoons")}
+          : all
+            ? t("catalog.searchUnlocks")
+            : t("catalog.searchBoons")}
         placeholder={hammer
           ? t("catalog.searchUpgradesByName")
-          : t("catalog.searchBoonsByName")}
+          : all
+            ? t("catalog.searchUnlocksByName")
+            : t("catalog.searchBoonsByName")}
         bind:value={query}
       />
       {#if hammer}
@@ -192,13 +204,18 @@
       {:else}
         <NativeSelect
           class="lg:w-auto"
-          aria-label={t("catalog.boonType")}
+          aria-label={t(all ? "catalog.unlockType" : "catalog.boonType")}
           bind:value={category}
         >
-          <option value="">{t("catalog.allBoons")}</option>
+          <option value=""
+            >{t(all ? "catalog.allUnlocks" : "catalog.allBoons")}</option
+          >
           <option value="normal">{t("catalog.common")}</option>
           <option value="legendary">{t("catalog.legendary")}</option>
           <option value="duo">{t("catalog.duo")}</option>
+          {#if all}
+            <option value="hammer">{t("boonType.hammer")}</option>
+          {/if}
         </NativeSelect>
       {/if}
       <label
@@ -219,7 +236,9 @@
     >
       {#if !visible.length}
         <p class="empty">
-          {t("catalog.noMatches", { kind: hammer ? "hammer" : "boon" })}
+          {t("catalog.noMatches", {
+            kind: hammer ? "hammer" : all ? "unlock" : "boon",
+          })}
         </p>
       {:else if hammer}
         {#each groups as { id, entries } (id)}

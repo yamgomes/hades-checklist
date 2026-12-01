@@ -18,6 +18,7 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
+	appData := filepath.Join(localData, "app.hadeschecklist.codice.wails")
 
 	app := application.New(application.Options{
 		Name:        "The Fated Checklist",
@@ -34,12 +35,12 @@ func main() {
 			},
 		},
 		Windows: application.WindowsOptions{
-			WebviewUserDataPath: filepath.Join(localData, "app.hadeschecklist.codice.wails", "WebView2"),
+			WebviewUserDataPath: filepath.Join(appData, "WebView2"),
 		},
 		Mac: application.MacOptions{ApplicationShouldTerminateAfterLastWindowClosed: true},
 	})
 
-	app.Window.NewWithOptions(application.WebviewWindowOptions{
+	newMainWindow(app, filepath.Join(appData, "window-placement.json"), application.WebviewWindowOptions{
 		Title:            "The Fated Checklist - Hades I",
 		Width:            1180,
 		Height:           820,

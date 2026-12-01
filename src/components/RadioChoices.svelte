@@ -1,4 +1,5 @@
 <script lang="ts" generics="T extends string">
+  import { cn } from "$lib/utils";
   import type { Snippet } from "svelte";
 
   let {
@@ -10,6 +11,7 @@
     option,
     after,
     columns = false,
+    class: layout,
   }: {
     name: string;
     choices: readonly T[];
@@ -19,13 +21,15 @@
     option?: Snippet<[T]>;
     after?: Snippet;
     columns?: boolean;
+    class?: string;
   } = $props();
 </script>
 
 <div
-  class={columns
-    ? "grid grid-cols-2 gap-1"
-    : "flex flex-wrap items-center gap-1"}
+  class={cn(
+    columns ? "grid grid-cols-2 gap-1" : "flex flex-wrap items-center gap-1",
+    layout,
+  )}
 >
   {#each choices as value (value)}
     <label

@@ -29,7 +29,7 @@ import { routes, runPanes, type Pane } from "./navigation";
 
 export type DialogContent =
   | { kind: "detail"; entry: Collectible }
-  | { kind: "offers" | "plan" | "forecast" | "settings" | "backup" };
+  | { kind: "offers" | "plan" | "forecast" | "settings" | "backup" | "history" };
 
 export async function focus(id: string, preventScroll = false) {
   await tick();
@@ -176,14 +176,26 @@ export class Checklist {
     this.storageAvailable = storeProgress(this.progress);
   }
 
+  private updateCollection(id: string, checked: boolean) {
+    if (this.collected.has(id) === checked) return false;
+    if (checked) {
+      this.progress.collected.push(id);
+      this.progress.collectedAt[id] = Date.now();
+    } else {
+      this.progress.collected = this.progress.collected.filter(
+        (item) => item !== id,
+      );
+      delete this.progress.collectedAt[id];
+    }
+    return true;
+  }
+
   setCollected(id: string, checked: boolean) {
-    this.progress.collected = checked
-      ? [
-          ...this.progress.collected,
-          id,
-        ]
-      : this.progress.collected.filter((item) => item !== id);
-    this.save();
+    if (this.updateCollection(id, checked)) this.save();
+  }
+
+  undoUnlock(id: string) {
+    if (this.updateCollection(id, false)) this.save(true);
   }
 
   setEquipment(weapon: Weapon | "", aspect: string) {
@@ -290,8 +302,7 @@ export class Checklist {
       this.setEquipment(entry.weapon, "Other_Aspect");
     const previous = this.progress.run;
     this.progress.run = [...withBoon(previous, entry)];
-    if (!this.collected.has(entry.id))
-      this.progress.collected.push(entry.id);
+    this.updateCollection(entry.id, true);
     const removed = previous.find((id) => !this.progress.run.includes(id));
     this.notify(() =>
       removed

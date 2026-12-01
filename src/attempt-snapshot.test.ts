@@ -55,3 +55,34 @@ test("version 1 backups validate settings and infer a missing weapon from its as
   assert.equal(saved.godsLegacy, "7");
   assert.equal(saved.approvalProcess, "0");
 });
+
+test("backups keep collection order and dates for the unlock history", () => {
+  const state = {
+    collected: [
+      "Lightning_Strike",
+      "Electric_Shot",
+    ],
+    run: ["Electric_Shot"],
+    spentKeepsakes: [],
+  };
+  const backup = (state: unknown) =>
+    parseBackup(
+      JSON.stringify({ format: "hades-checklist", version: 1, state }),
+    );
+
+  const legacy = backup(state);
+  assert.deepEqual(legacy.collected, state.collected);
+  assert.deepEqual(legacy.collectedAt, {});
+
+  const time = Date.UTC(2026, 11, 1);
+  const saved = backup({
+    ...state,
+    collectedAt: {
+      Lightning_Strike: 9e15,
+      Electric_Shot: time,
+      Thunder_Flourish: time,
+    },
+  });
+  assert.deepEqual(saved.collected, state.collected);
+  assert.deepEqual(saved.collectedAt, { Electric_Shot: time });
+});

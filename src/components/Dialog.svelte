@@ -7,6 +7,7 @@
   import OffersDialog from "./dialogs/OffersDialog.svelte";
   import PlanDialog from "./dialogs/PlanDialog.svelte";
   import SettingsDialog from "./dialogs/SettingsDialog.svelte";
+  import UnlockHistoryDialog from "./dialogs/UnlockHistoryDialog.svelte";
 
   let { model }: { model: Checklist } = $props();
   // Keep the active dialog mounted until its close and focus handlers finish.
@@ -35,6 +36,8 @@
     <SettingsDialog {model} />
   {:else if content?.kind === "backup"}
     <BackupDialog {model} />
+  {:else if content?.kind === "history"}
+    <UnlockHistoryDialog {model} />
   {:else if content?.kind === "forecast"}
     <ForecastDialog />
   {/if}
