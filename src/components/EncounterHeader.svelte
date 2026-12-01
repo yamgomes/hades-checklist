@@ -15,14 +15,16 @@
 
 <header class="room-heading mb-3 border-b border-border pb-3">
   <Button
-    variant="link"
-    size="sm"
+    variant="outline"
+    size="lg"
     type="button"
     onclick={() => model.backToRoom()}
-    >{model.inShop
-      ? t("encounterHeader.backToOffers")
-      : t("encounterHeader.backToDoors")}</Button
   >
+    <Icon name="ArrowLeft" />
+    {model.inShop
+      ? t("encounterHeader.backToOffers")
+      : t("encounterHeader.backToDoors")}
+  </Button>
   {#if !model.inShop}
     <fieldset class="w-full min-w-0">
       <legend class="mb-1 text-sm"
@@ -34,7 +36,15 @@
         selected={model.selectedReward}
         label={(id) => reward(id)[0]}
         choose={(id) => model.enterEncounter(id)}
-      />
+      >
+        {#snippet option(id)}
+          {@const [name, icon, accent] = reward(id)}
+          <span class="inline-flex text-base text-god" style:--god={accent}>
+            <Icon name={icon} />
+          </span>
+          <span>{name}</span>
+        {/snippet}
+      </RadioChoices>
     </fieldset>
   {/if}
 </header>

@@ -143,7 +143,7 @@
     {#if shopMarked && doorResult.status === "ready"}
       <Card as="article" class="door-result" style="--god: var(--gold)">
         <div class="door-name">
-          <Icon name="Store" class="god-icon" />
+          <Icon name="Store" class="text-god" />
           <h3>{t("room.charonsShop")}</h3>
         </div>
         <p class="text-muted-foreground">

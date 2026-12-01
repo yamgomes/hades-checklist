@@ -10,7 +10,7 @@ export const gods: Record<God, RewardInfo> = {
   ],
   Ares: [
     "Ares",
-    "Swords",
+    "Sword",
     "#ff866f",
   ],
   Artemis: [
@@ -25,7 +25,7 @@ export const gods: Record<God, RewardInfo> = {
   ],
   Demeter: [
     "Deméter",
-    "Snowflake",
+    "Wheat",
     "#91dbff",
   ],
   Dionysus: [
@@ -35,12 +35,12 @@ export const gods: Record<God, RewardInfo> = {
   ],
   Hermes: [
     "Hermes",
-    "Feather",
+    "Wing",
     "#ffad60",
   ],
   Poseidon: [
     "Poseidon",
-    "Waves",
+    "Trident",
     "#6ce0c3",
   ],
   Zeus: [
@@ -50,7 +50,7 @@ export const gods: Record<God, RewardInfo> = {
   ],
   Chaos: [
     "Caos",
-    "Eclipse",
+    "DivergingArrows",
     "#acaaff",
   ],
 };

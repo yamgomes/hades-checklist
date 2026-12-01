@@ -87,7 +87,7 @@
 
 {#snippet sourceIcon(name: string, icon: string, accent: string)}
   <span class="inline-flex shrink-0" style:--god={accent} title={name}>
-    <Icon name={icon} class="god-icon" />
+    <Icon name={icon} class="text-god" />
   </span>
 {/snippet}
 

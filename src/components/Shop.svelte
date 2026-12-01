@@ -87,7 +87,7 @@
           {#if shop.stock.includes("Random")}
             <Card as="article" class="door-result" style="--god: var(--gold)">
               <div class="door-name">
-                <Icon name="Shuffle" class="god-icon" />
+                <Icon name="Shuffle" class="text-god" />
                 <h3>{t("shop.randomOffer")}</h3>
               </div>
               <p class="text-muted-foreground">

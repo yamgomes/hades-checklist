@@ -45,7 +45,7 @@
   style={"--god: " + accent}
 >
   <div class="door-name">
-    <Icon name={icon} class="god-icon" />
+    <Icon name={icon} class="text-god" />
     <h3>{name}</h3>
     {#if priority}<span class="text-xs font-bold text-primary"
         ><Icon name="Sparkles" /> {priority}</span
