@@ -264,6 +264,7 @@
   "sidebar.collectionProgress": "Collection progress",
   "sidebar.exportProgress": "Export progress",
   "sidebar.all": "All",
+  "sidebar.allBoonsCollected": "All boons collected",
   "sidebar.godsAndHammer": "Gods",
   "sidebar.importProgress": "Import progress",
   "sidebar.localData": "Local data",

@@ -4,7 +4,7 @@
   import { Progress as CollectionProgress } from "$lib/components/ui/progress/index.js";
   import { reward, totalEntries } from "../catalog/display";
   import { boons, hammerUpgrades } from "../catalog/index.ts";
-  import { rewardIds } from "../catalog/options";
+  import { isGod, rewardIds } from "../catalog/options";
   import type { Checklist } from "../checklist.svelte";
   import type { CatalogSelection, Collectible, RewardInfo } from "../domain";
   import { t } from "../i18n";
@@ -95,10 +95,12 @@
     tabindex="0"
   >
     {#each entries as { id, info: [name, icon, accent], list } (id)}
+      {@const count = list.filter((entry) => model.collected.has(entry.id)).length}
+      {@const complete = isGod(id) && list.length > 0 && count === list.length}
       <Button
         type="button"
         variant="ghost"
-        class="grid w-full grid-cols-[1.5rem_1fr_auto] items-center gap-2 px-2 text-left hover:border-god aria-pressed:border-god aria-pressed:bg-god/20 max-sm:grid-cols-[auto_auto] max-sm:gap-1 max-sm:px-1.5"
+        class="grid w-full grid-cols-[1.5rem_1fr_auto] items-center gap-2 px-2 text-left hover:border-god aria-pressed:border-god aria-pressed:bg-god/20 [@media(max-width:640px)]:flex [@media(max-width:640px)]:gap-1 [@media(max-width:640px)]:px-1.5"
         data-god={id}
         style={"--god: " + accent}
         aria-pressed={model.progress.catalogGod === id}
@@ -110,11 +112,24 @@
           <Icon name={icon} />
         </span>
         <span>{name}</span>
-        <span
-          class="text-xs tabular-nums text-muted-foreground [@media(max-width:640px)]:hidden"
-          >{list.filter((entry) => model.collected.has(entry.id))
-            .length}/{list.length}</span
-        >
+        <span class={[
+          "inline-flex items-center gap-1",
+          !complete && "[@media(max-width:640px)]:hidden",
+        ]}>
+          {#if complete}
+            <span
+              class="inline-flex text-success"
+              title={t("sidebar.allBoonsCollected")}
+            >
+              <Icon name="Check" />
+              <span class="sr-only">{t("sidebar.allBoonsCollected")}</span>
+            </span>
+          {/if}
+          <span
+            class="text-xs tabular-nums text-muted-foreground [@media(max-width:640px)]:hidden"
+            >{count}/{list.length}</span
+          >
+        </span>
       </Button>
     {/each}
   </nav>
